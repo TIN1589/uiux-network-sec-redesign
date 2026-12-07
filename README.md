@@ -381,3 +381,15 @@ Hệ thống được thiết kế theo nguyên lý **Minimal Footprint Architec
 - **ASSUMPTION-03 (RBAC 3-Tier & Standalone Preview)**: Phân quyền Dynamic gồm SecOps Admin, Tier-2 Analyst và Tier-1 Responder; không có guest bypass. File `index.html` vẫn là **Preview demo** công khai với dữ liệu mô phỏng và không được xem là bằng chứng xác thực.
 - **ASSUMPTION-04 (CSV Formula Injection Guard - REQ-FR-11)**: Toàn bộ dữ liệu xuất báo cáo CSV được làm sạch bằng cách tự động chèn tiền tố dấu nháy đơn (`'`) trước các ô bắt đầu bằng `=`, `+`, `-`, `@`, `|`, `%`, ngăn chặn phần mềm bảng tính thực thi mã độc máy tính.
 - **ASSUMPTION-05 (Audit Trail for Acknowledgements)**: Ghi nhận định danh người tiếp nhận sự cố (`ackedBy`) và mốc thời gian ISO UTC (`ackedAt`) phục vụ công tác thanh tra và hậu kiểm an toàn thông tin.
+
+---
+
+### 4. Tích hợp `/api/v1` Console (Bearer In-Memory SPA)
+
+Khởi chạy UI server kết nối tới Operational API (`/api/v1`) qua route `/console` (hoặc đặt `APP_MODE=api_v1` để phục vụ trực tiếp tại `/`):
+
+```powershell
+$env:APP_MODE="api_v1"
+$env:API_BASE_URL="http://localhost:8000/api/v1"
+uvicorn app.main:app --host 127.0.0.1 --port 8080
+```

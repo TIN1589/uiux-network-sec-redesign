@@ -774,7 +774,7 @@ export function createAlertsController(ctx) {
     ctx.openDrawer(`Incident ${alertId.slice(0, 12)}…`, el('div', { text: 'Loading alert & evidence…' }));
     const body = ctx.getDrawerBody();
 
-    async function loadDrawer() {
+    async function loadDrawer(statusMessage = '') {
       clearEl(body);
       try {
         const [alert, evidence] = await Promise.all([
@@ -810,7 +810,7 @@ export function createAlertsController(ctx) {
             statusOpts.unshift({ value: 'new', label: 'new (reopen)' });
           }
           const statusSel = makeSelect('v1-alert-status-select', statusOpts, alert.status || 'acknowledged');
-          const actionMsg = el('div', { id: 'v1-alert-action-msg', className: 'v1-page-sub' });
+          const actionMsg = el('div', { id: 'v1-alert-action-msg', className: 'v1-page-sub', text: statusMessage });
 
           const actionCard = el('div', { className: 'v1-card', style: 'display:flex; flex-direction:column; gap:8px;' },
             el('h4', { style: 'margin:0;', text: 'Incident Actions' }),
@@ -825,8 +825,7 @@ export function createAlertsController(ctx) {
                   try {
                     const note = noteInput.value.trim();
                     await ctx.api.acknowledgeAlert(alertId, note ? { note } : {});
-                    actionMsg.textContent = 'Alert acknowledged.';
-                    await loadDrawer();
+                    await loadDrawer('Alert acknowledged.');
                     if (onUpdated) onUpdated();
                   } catch (err) {
                     actionMsg.textContent = formatErrorWithRequestId(err);
@@ -843,8 +842,7 @@ export function createAlertsController(ctx) {
                   try {
                     const note = noteInput.value.trim();
                     await ctx.api.updateAlertStatus(alertId, { status: statusSel.value, ...(note ? { note } : {}) });
-                    actionMsg.textContent = `Status updated to ${statusSel.value}.`;
-                    await loadDrawer();
+                    await loadDrawer(`Status updated to ${statusSel.value}.`);
                     if (onUpdated) onUpdated();
                   } catch (err) {
                     actionMsg.textContent = formatErrorWithRequestId(err);
