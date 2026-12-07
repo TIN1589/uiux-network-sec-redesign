@@ -52,7 +52,7 @@
     --paper: #F1F0EB;         /* Panel phai mau am chong choi loa */
     --paper-2: #E8E7DF;       /* Nen khoi Demo accounts va pill trang thai */
     --field-border: #C9C8BF;  /* Vien o nhap: hover #8E8D84, focus #111111 */
-    --accent: #C8F31D;        /* Mau nhan dien VNPT SOC lime: chi dung tren nen toi */
+    --accent: #C8F31D;        /* Mau nhan dien Network Event Management lime: chi dung tren nen toi */
     --warn: #FFB020;          /* Canh bao muc do cao / packet canh bao */
     --danger-on-dark: #FF7A6B;/* Canh bao nghiem trong tren nen toi */
     --muted-light: #5B5A54;   /* Chu phu tren paper, dam bao do tuong phan WCAG AA 4.5:1 */

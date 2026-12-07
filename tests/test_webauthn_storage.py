@@ -115,12 +115,12 @@ def test_migration_v2_applies_without_losing_v1_users_or_sessions(tmp_path):
 def test_registration_challenge_is_session_bound_single_use_and_hashed(tmp_path):
     database = tmp_path / "challenge.sqlite3"
     store = _store(database)
-    store.create_user("soc.admin", "persistent-password", "admin")
-    session_id = store.create_session("soc.admin")
+    store.create_user("nem.admin", "persistent-password", "admin")
+    session_id = store.create_session("nem.admin")
 
     challenge = store.create_webauthn_challenge(
         "registration",
-        username="soc.admin",
+        username="nem.admin",
         session_id=session_id,
     )
     with sqlite3.connect(database) as connection:
@@ -134,24 +134,24 @@ def test_registration_challenge_is_session_bound_single_use_and_hashed(tmp_path)
         store.get_challenge(
             challenge,
             "registration",
-            username="soc.admin",
+            username="nem.admin",
             session_id=session_id,
         )["username"]
-        == "soc.admin"
+        == "nem.admin"
     )
 
     consumed = store.consume_challenge(
         challenge,
         "registration",
-        username="soc.admin",
+        username="nem.admin",
         session_id=session_id,
     )
-    assert consumed["username"] == "soc.admin"
+    assert consumed["username"] == "nem.admin"
     assert (
         store.get_challenge(
             challenge,
             "registration",
-            username="soc.admin",
+            username="nem.admin",
             session_id=session_id,
         )
         is None
@@ -160,7 +160,7 @@ def test_registration_challenge_is_session_bound_single_use_and_hashed(tmp_path)
         store.consume_challenge(
             challenge,
             "registration",
-            username="soc.admin",
+            username="nem.admin",
             session_id=session_id,
         )
         is None
@@ -188,21 +188,21 @@ def test_challenge_expiry_is_strict_and_discoverable_login_can_omit_username(
 
 def test_registration_challenge_rejects_a_different_or_revoked_session(tmp_path):
     store = _store(tmp_path / "binding.sqlite3")
-    store.create_user("soc.admin", "persistent-password", "admin")
-    store.create_user("soc.other", "persistent-password", "tier1")
-    admin_session = store.create_session("soc.admin")
-    other_session = store.create_session("soc.other")
+    store.create_user("nem.admin", "persistent-password", "admin")
+    store.create_user("nem.other", "persistent-password", "tier1")
+    admin_session = store.create_session("nem.admin")
+    other_session = store.create_session("nem.other")
 
     with pytest.raises(ValueError, match="does not match"):
         store.create_webauthn_challenge(
             "registration",
-            username="soc.admin",
+            username="nem.admin",
             session_id=other_session,
         )
 
     challenge = store.create_webauthn_challenge(
         "registration",
-        username="soc.admin",
+        username="nem.admin",
         session_id=admin_session,
     )
     store.revoke_session(admin_session)
@@ -210,7 +210,7 @@ def test_registration_challenge_rejects_a_different_or_revoked_session(tmp_path)
         store.consume_challenge(
             challenge,
             "registration",
-            username="soc.admin",
+            username="nem.admin",
             session_id=admin_session,
         )
         is None
@@ -221,15 +221,15 @@ def test_registration_challenge_rejects_a_different_or_revoked_session(tmp_path)
 def test_credential_persists_metadata_and_counter_never_regresses(tmp_path):
     database = tmp_path / "credential.sqlite3"
     store = _store(database)
-    store.create_user("soc.admin", "persistent-password", "admin")
-    user_handle = store.get_or_create_webauthn_user_handle("soc.admin")
+    store.create_user("nem.admin", "persistent-password", "admin")
+    user_handle = store.get_or_create_webauthn_user_handle("nem.admin")
     assert len(user_handle) == 32
-    assert store.get_or_create_webauthn_user_handle("soc.admin") == user_handle
-    assert store.get_username_by_webauthn_user_handle(user_handle) == "soc.admin"
+    assert store.get_or_create_webauthn_user_handle("nem.admin") == user_handle
+    assert store.get_username_by_webauthn_user_handle(user_handle) == "nem.admin"
 
     created = store.store_credential(
         "credential-a",
-        "soc.admin",
+        "nem.admin",
         b"cose-public-key",
         transports=["usb", "internal", "usb"],
         backup_eligible=True,
@@ -256,28 +256,28 @@ def test_credential_persists_metadata_and_counter_never_regresses(tmp_path):
 
 def test_credential_revocation_and_account_cascade(tmp_path):
     store = _store(tmp_path / "revocation.sqlite3")
-    store.create_user("soc.admin", "persistent-password", "admin")
-    session_id = store.create_session("soc.admin")
+    store.create_user("nem.admin", "persistent-password", "admin")
+    session_id = store.create_session("nem.admin")
     challenge = store.create_webauthn_challenge(
         "registration",
-        username="soc.admin",
+        username="nem.admin",
         session_id=session_id,
     )
-    store.store_credential("credential-a", "soc.admin", b"public-key-a")
-    store.store_credential("credential-b", "soc.admin", b"public-key-b")
+    store.store_credential("credential-a", "nem.admin", b"public-key-a")
+    store.store_credential("credential-b", "nem.admin", b"public-key-b")
 
     assert store.revoke_credential("credential-a") is True
     assert store.get_credential("credential-a") is None
-    assert len(store.list_credentials("soc.admin", include_revoked=True)) == 2
+    assert len(store.list_credentials("nem.admin", include_revoked=True)) == 2
 
-    store.set_password("soc.admin", "replacement-password")
+    store.set_password("nem.admin", "replacement-password")
     assert store.get_session(session_id) is None
-    assert store.list_credentials("soc.admin") == []
+    assert store.list_credentials("nem.admin") == []
     assert (
         store.consume_challenge(
             challenge,
             "registration",
-            username="soc.admin",
+            username="nem.admin",
             session_id=session_id,
         )
         is None
@@ -287,11 +287,11 @@ def test_credential_revocation_and_account_cascade(tmp_path):
 
 def test_disabling_account_revokes_credentials(tmp_path):
     store = _store(tmp_path / "disabled.sqlite3")
-    store.create_user("soc.admin", "persistent-password", "admin")
-    user_handle = store.get_or_create_webauthn_user_handle("soc.admin")
-    store.store_credential("credential-a", "soc.admin", b"public-key-a")
+    store.create_user("nem.admin", "persistent-password", "admin")
+    user_handle = store.get_or_create_webauthn_user_handle("nem.admin")
+    store.store_credential("credential-a", "nem.admin", b"public-key-a")
 
-    store.set_active("soc.admin", False)
+    store.set_active("nem.admin", False)
     assert store.get_credential("credential-a") is None
     assert store.get_username_by_webauthn_user_handle(user_handle) is None
     store.close()
@@ -301,10 +301,10 @@ def test_authentication_finalization_is_atomic_and_rejects_revoked_credential(
     tmp_path,
 ):
     store = _store(tmp_path / "finalize.sqlite3")
-    store.create_user("soc.admin", "persistent-password", "admin")
+    store.create_user("nem.admin", "persistent-password", "admin")
     store.store_credential(
         "credential-a",
-        "soc.admin",
+        "nem.admin",
         b"public-key-a",
     )
     challenge = store.create_webauthn_challenge("authentication")
@@ -317,7 +317,7 @@ def test_authentication_finalization_is_atomic_and_rejects_revoked_credential(
         remember=True,
     )
 
-    assert store.get_session(session_id)["username"] == "soc.admin"
+    assert store.get_session(session_id)["username"] == "nem.admin"
     assert store.get_credential("credential-a")["sign_count"] == 1
     assert (
         store.finalize_webauthn_authentication(

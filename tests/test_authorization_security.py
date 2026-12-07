@@ -1,4 +1,4 @@
-"""Authorization and CSRF regressions for sensitive SOC routes."""
+"""Authorization and CSRF regressions for sensitive monitoring routes."""
 
 import re
 from copy import deepcopy
@@ -23,7 +23,7 @@ def _authenticate(client: TestClient, username: str) -> str:
         "/login",
         data={
             "username": username,
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": _public_csrf_token(client),
         },
         follow_redirects=False,
@@ -90,7 +90,7 @@ def test_anonymous_htmx_reads_receive_login_redirect_header(
     ],
 )
 def test_anonymous_read_apis_return_json_401(client: TestClient, path: str):
-    """Direct API reads must not disclose SOC data to anonymous clients."""
+    """Direct API reads must not disclose monitoring data to anonymous clients."""
     response = client.get(path)
 
     assert response.status_code == 401

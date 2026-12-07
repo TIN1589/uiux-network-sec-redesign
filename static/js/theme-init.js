@@ -5,14 +5,14 @@
  * nham ngan ngua hien tuong Flash of Unstyled Content (FOUC).
  * 
  * Thu tu uu tien xac dinh theme:
- * 1. Gia tri nguoi dung da luu trong localStorage ('soc-theme')
+ * 1. Gia tri nguoi dung da luu trong localStorage ('nem-theme')
  * 2. Thiet lap prefers-color-scheme cua he dieu hanh
  * 3. Mac dinh 'light' (Warm Stone canvas)
  */
 (function() {
   'use strict';
 
-  var THEME_STORAGE_KEY = 'soc-theme';
+  var THEME_STORAGE_KEY = 'nem-theme';
   var theme = 'light';
 
   try {

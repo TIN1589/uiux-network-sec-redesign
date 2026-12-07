@@ -36,8 +36,8 @@ def test_users_and_sessions_survive_store_restart_without_plaintext_secrets(tmp_
     database = tmp_path / "auth.sqlite3"
     password = "persistent-password-2026"
     first = _store(database)
-    first.create_user("soc.admin", password, "admin")
-    session_id = first.create_session("soc.admin", remember=True)
+    first.create_user("nem.admin", password, "admin")
+    session_id = first.create_session("nem.admin", remember=True)
     first.close()
 
     database_bytes = database.read_bytes()
@@ -45,12 +45,12 @@ def test_users_and_sessions_survive_store_restart_without_plaintext_secrets(tmp_
     assert session_id.encode() not in database_bytes
 
     second = _store(database)
-    assert second.authenticate_user("soc.admin", password) == {
-        "username": "soc.admin",
+    assert second.authenticate_user("nem.admin", password) == {
+        "username": "nem.admin",
         "role": "admin",
         "is_demo": False,
     }
-    assert second.get_session(session_id)["username"] == "soc.admin"
+    assert second.get_session(session_id)["username"] == "nem.admin"
     second.close()
 
 
@@ -118,14 +118,14 @@ def test_demo_accounts_require_explicit_demo_authorization(tmp_path):
         {
             "admin": {
                 "role": "admin",
-                "password": "vnpt-soc-2026",
+                "password": "vnpt-nem-2026",
                 "label": "SecOps Admin",
             }
         }
     )
 
-    assert store.authenticate_user("admin", "vnpt-soc-2026", allow_demo=False) is None
-    assert store.authenticate_user("admin", "vnpt-soc-2026", allow_demo=True) == {
+    assert store.authenticate_user("admin", "vnpt-nem-2026", allow_demo=False) is None
+    assert store.authenticate_user("admin", "vnpt-nem-2026", allow_demo=True) == {
         "username": "admin",
         "role": "admin",
         "is_demo": True,

@@ -1,4 +1,4 @@
-"""Operator CLI for provisioning and recovering SOC dashboard accounts."""
+"""Operator CLI for provisioning and recovering Network Monitoring Dashboard accounts."""
 
 from __future__ import annotations
 

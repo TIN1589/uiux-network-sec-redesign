@@ -14,7 +14,7 @@ def _wait_dashboard(page) -> None:
 def _password_login(page) -> None:
     page.goto(f"{BASE_URL}/login", wait_until="networkidle")
     page.fill("#field-username", "admin")
-    page.fill("#field-password", "vnpt-soc-2026")
+    page.fill("#field-password", "vnpt-nem-2026")
     page.click("#signin-btn")
     page.wait_for_url(f"{BASE_URL}/", timeout=10000)
     _wait_dashboard(page)
@@ -64,7 +64,7 @@ def test_passkey_register_login_manage_and_revoke_in_real_chromium():
         expect(page.locator("#passkey-manager-modal")).to_be_visible()
 
         page.fill("#passkey-device-label", "E2E virtual authenticator")
-        page.fill("#passkey-current-password", "vnpt-soc-2026")
+        page.fill("#passkey-current-password", "vnpt-nem-2026")
         page.click("#passkey-register-btn")
         expect(page.locator("#passkey-manager-feedback")).to_have_text(
             "Passkey added successfully.", timeout=10000
@@ -89,7 +89,7 @@ def test_passkey_register_login_manage_and_revoke_in_real_chromium():
         page.click("#analyst-avatar-btn")
         page.click("#passkey-manager-trigger")
         expect(card).to_be_visible()
-        page.fill("#passkey-current-password", "vnpt-soc-2026")
+        page.fill("#passkey-current-password", "vnpt-nem-2026")
         page.once("dialog", lambda dialog: dialog.accept())
         card.locator(".passkey-remove-btn").click()
         expect(page.locator("#passkey-manager-feedback")).to_have_text(
@@ -118,7 +118,7 @@ def test_passkey_manager_is_keyboard_and_mobile_safe_in_real_chromium():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         context = browser.new_context(viewport={"width": 390, "height": 844})
-        context.add_init_script("localStorage.setItem('soc-theme', 'dark');")
+        context.add_init_script("localStorage.setItem('nem-theme', 'dark');")
         page = context.new_page()
         _password_login(page)
         page.click("#analyst-avatar-btn")

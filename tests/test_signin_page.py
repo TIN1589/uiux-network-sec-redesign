@@ -1,4 +1,4 @@
-"""Kiểm thử tính năng xác thực và an toàn trang đăng nhập VNPT SOC.
+"""Kiểm thử tính năng xác thực và an toàn trang đăng nhập Network Event Management.
 
 Tuân thủ nghiêm ngặt chuẩn kiểm thử N4.2:
 - Xác thực không rò rỉ dữ liệu tài khoản khi đăng nhập thất bại.
@@ -30,7 +30,7 @@ def client():
 
 
 def test_signin_page_renders_successfully(client):
-    """Mục tiêu: Đảm bảo trang đăng nhập hiển thị đầy đủ thông tin nhận diện VNPT SOC.
+    """Mục tiêu: Đảm bảo trang đăng nhập hiển thị đầy đủ thông tin nhận diện Network Event Management.
 
     Kịch bản:
         1. Gửi request GET tới /login.
@@ -40,8 +40,8 @@ def test_signin_page_renders_successfully(client):
     res = client.get("/login")
     assert res.status_code == 200
     assert "Sign in" in res.text
-    assert "Network Security Monitor" in res.text
-    assert "VNPT SOC" in res.text
+    assert "Network Event Management" in res.text
+    assert "Network Event Management" in res.text
     assert "All systems operational" in res.text
     assert "content-security-policy" in res.headers
     assert "nonce-" in res.headers["content-security-policy"]
@@ -97,7 +97,7 @@ def test_signin_rejects_missing_csrf(client):
     """Mục tiêu: Mọi POST đăng nhập thiếu CSRF đều bị từ chối."""
     res = client.post(
         "/login",
-        data={"username": "admin", "password": "vnpt-soc-2026"},
+        data={"username": "admin", "password": "vnpt-nem-2026"},
         follow_redirects=False,
     )
     assert res.status_code == 403
@@ -115,16 +115,16 @@ def test_demo_mode_disabled_does_not_leak_demo_credentials():
     templates = Jinja2Templates(directory="templates")
     demo_accounts_html = templates.get_template("auth/_demo_accounts.html").render(
         demo_mode=False,
-        demo_password="vnpt-soc-2026",
+        demo_password="vnpt-nem-2026",
     )
     dashboard_modal_html = templates.get_template("components/signin_modal.html").render(
         demo_mode=False,
-        demo_password="vnpt-soc-2026",
+        demo_password="vnpt-nem-2026",
     )
     for html in (demo_accounts_html, dashboard_modal_html):
         assert "Demo accounts" not in html
         assert 'class="signin-demo-box"' not in html
-        assert "vnpt-soc-2026" not in html
+        assert "vnpt-nem-2026" not in html
 
 
 def test_demo_credentials_cannot_create_session_when_demo_mode_is_disabled(
@@ -139,7 +139,7 @@ def test_demo_credentials_cannot_create_session_when_demo_mode_is_disabled(
         "/api/auth/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": _public_csrf_token(client),
         },
     )
@@ -147,7 +147,7 @@ def test_demo_credentials_cannot_create_session_when_demo_mode_is_disabled(
         "/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": _public_csrf_token(client),
         },
         follow_redirects=False,
@@ -237,8 +237,8 @@ def test_production_starts_with_managed_secret_and_persistent_database(tmp_path)
     env["ENV"] = "production"
     env["AUTH_SECRET_KEY"] = "production-test-secret-that-is-long-enough-2026"
     env["AUTH_DB_PATH"] = str(tmp_path / "production-auth.sqlite3")
-    env["WEBAUTHN_RP_ID"] = "soc.example.com"
-    env["WEBAUTHN_ORIGINS"] = "https://soc.example.com"
+    env["WEBAUTHN_RP_ID"] = "nem.example.com"
+    env["WEBAUTHN_ORIGINS"] = "https://nem.example.com"
     result = subprocess.run(
         [sys.executable, "-c", "import app.main"],
         cwd=Path(__file__).resolve().parents[1],

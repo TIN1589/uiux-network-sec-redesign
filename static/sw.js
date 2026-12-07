@@ -1,6 +1,6 @@
 /**
 
- * VNPT SOC COMMAND CENTER - SERVICE WORKER
+ * NETWORK EVENT MANAGEMENT - SERVICE WORKER
 
  * Version: v1.0.1 - Zero-Latency Direct Fetch Tuning
 
@@ -26,7 +26,7 @@
 
 
 
-const CACHE_NAME = 'vnpt-soc-pwa-v1.0.5-passkeys';
+const CACHE_NAME = 'vnpt-nem-pwa-v1.0.5-passkeys';
 
 
 

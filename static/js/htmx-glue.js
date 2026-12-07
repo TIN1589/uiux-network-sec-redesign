@@ -1,5 +1,5 @@
 /**
- * Điều phối vòng đời và xử lý hoán đổi phân mảnh HTMX cho trang đăng nhập VNPT SOC.
+ * Điều phối vòng đời và xử lý hoán đổi phân mảnh HTMX cho trang đăng nhập Network Event Management.
  *
  * Mặc định HTMX từ chối hoán đổi DOM đối với các mã lỗi HTTP 4xx.
  * Bộ lắng nghe này can thiệp vào sự kiện htmx:beforeSwap, cho phép hoán đổi

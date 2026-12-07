@@ -1,4 +1,4 @@
-/* VARIABLES & DESIGN TOKENS - NETWORK SECURITY MONITOR SOC COMMAND CENTER - Modern Vanilla CSS3 Custom Properties */
+/* VARIABLES & DESIGN TOKENS - NETWORK EVENT MANAGEMENT - Modern Vanilla CSS3 Custom Properties */
 
 /* Local typography shared by Dynamic and file:// Standalone modes. */
 @font-face {
@@ -58,7 +58,7 @@
   --color-surface-highlight: #F4F7E6;    /* Soft lime highlight */
   
   --color-obsidian-950: #0C0D0E;         /* Deepest black */
-  --color-obsidian-900: #121212;         /* side/bg: Primary SOC matte dark (#121212) */
+  --color-obsidian-900: #121212;         /* side/bg: Primary matte dark (#121212) */
   --color-obsidian-850: #1C1E20;         /* Secondary dark / hover */
   --color-obsidian-800: #262626;         /* side/active: Active nav item (#262626) */
   
@@ -167,7 +167,7 @@
   --transition-drawer: 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* DARK THEME DESIGN TOKENS (SOC 24/7 Operations Room & Video Wall) */
+/* DARK THEME DESIGN TOKENS (24/7 Operations Room & Video Wall) */
 html[data-theme="dark"] {
   /* Form & Interactive Component Tokens (Quy chuẩn màu đặc và tương phản tối ưu WCAG AA) */
   --bg-input: #12151a;

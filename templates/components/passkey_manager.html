@@ -7,7 +7,7 @@
         <h2 id="passkey-manager-title">Passkeys &amp; trusted devices</h2>
         <p>Use biometric, PIN, or a security key. Password remains available for recovery.</p>
       </div>
-      <button type="button" id="passkey-manager-close" class="soc-btn soc-btn-outline soc-btn-icon"
+      <button type="button" id="passkey-manager-close" class="nem-btn nem-btn-outline nem-btn-icon"
         aria-label="Close passkey manager">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
@@ -21,7 +21,7 @@
           <h3 id="registered-passkeys-heading">Registered passkeys</h3>
           <p>Removing a passkey takes effect immediately.</p>
         </div>
-        <span id="passkey-count" class="soc-badge">0</span>
+        <span id="passkey-count" class="nem-badge">0</span>
       </div>
       <div id="passkey-credential-list" class="passkey-list" aria-live="polite">
         <p class="passkey-list__empty">Loading passkeys...</p>
@@ -36,16 +36,16 @@
         </div>
       </div>
       <label for="passkey-device-label">Device label <span>(optional)</span></label>
-      <input id="passkey-device-label" class="soc-input" maxlength="128"
-        autocomplete="off" placeholder="e.g. SOC workstation" />
+      <input id="passkey-device-label" class="nem-input" maxlength="128"
+        autocomplete="off" placeholder="e.g. NEM workstation" />
 
       <label for="passkey-current-password">Current password</label>
-      <input id="passkey-current-password" class="soc-input" type="password" maxlength="1024"
+      <input id="passkey-current-password" class="nem-input" type="password" maxlength="1024"
         required autocomplete="current-password" placeholder="Required to add or remove" />
 
       <div class="passkey-manager__actions">
-        <button type="button" id="passkey-manager-cancel" class="soc-btn soc-btn-outline">Close</button>
-        <button type="submit" id="passkey-register-btn" class="soc-btn soc-btn-primary">
+        <button type="button" id="passkey-manager-cancel" class="nem-btn nem-btn-outline">Close</button>
+        <button type="submit" id="passkey-register-btn" class="nem-btn nem-btn-primary">
           Add passkey
         </button>
       </div>

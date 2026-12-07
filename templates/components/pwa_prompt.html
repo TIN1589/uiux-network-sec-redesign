@@ -1,15 +1,15 @@
 {# Component: iOS PWA Installation Guidance Banner
-   Hướng dẫn người dùng iPhone cài đặt ứng dụng SOC ra màn hình chính (Add to Home Screen)
+   Hướng dẫn người dùng iPhone cài đặt ứng dụng ra màn hình chính (Add to Home Screen)
    chạy ở chế độ Standalone không thanh URL.
 #}
 <div id="ios-pwa-banner" class="ios-pwa-banner hidden" role="dialog" aria-labelledby="ios-pwa-title" aria-describedby="ios-pwa-desc">
   <div class="ios-pwa-content">
     <div class="ios-pwa-header">
       <div class="ios-pwa-icon" aria-hidden="true">
-        <img src="/static/img/favicon/nsm-apple-icon-180.png" alt="VNPT SOC Icon" width="36" height="36" />
+        <img src="/static/img/favicon/nsm-apple-icon-180.png" alt="Network Event Management Icon" width="36" height="36" />
       </div>
       <div class="ios-pwa-title-wrap">
-        <h3 id="ios-pwa-title" class="ios-pwa-title">Cài đặt VNPT SOC trên iPhone</h3>
+        <h3 id="ios-pwa-title" class="ios-pwa-title">Cài đặt Network Event Management trên iPhone</h3>
         <p id="ios-pwa-desc" class="ios-pwa-subtitle">Chạy toàn màn hình, mượt mà và tối ưu RAM</p>
       </div>
       <button type="button" class="ios-pwa-close-btn" onclick="dismissIosPwaBanner(true)" aria-label="Đóng thông báo">
@@ -191,7 +191,7 @@
   (function initIosPwaBanner() {
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-    const isDismissed = localStorage.getItem('soc_ios_pwa_dismissed') === 'true';
+    const isDismissed = localStorage.getItem('nem_ios_pwa_dismissed') === 'true';
 
     // Chỉ hiển thị trên thiết bị iOS chưa cài đặt standalone và chưa nhấn "Đã hiểu"
     if (isIos && !isStandalone && !isDismissed) {
@@ -206,7 +206,7 @@
       const banner = document.getElementById('ios-pwa-banner');
       if (banner) banner.classList.add('hidden');
       if (persist) {
-        localStorage.setItem('soc_ios_pwa_dismissed', 'true');
+        localStorage.setItem('nem_ios_pwa_dismissed', 'true');
       }
     };
   })();

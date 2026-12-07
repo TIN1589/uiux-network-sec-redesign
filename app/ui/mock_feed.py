@@ -1,4 +1,4 @@
-"""Bộ phát dữ liệu giả lập phục vụ trang giám sát công khai VNPT SOC.
+"""Bộ phát dữ liệu giả lập phục vụ trang giám sát công khai Network Event Management.
 
 Tuân thủ nghiêm ngặt nguyên tắc dữ liệu công khai:
 Mọi địa chỉ IP chỉ nằm trong các dải TEST-NET được bảo lưu theo chuẩn RFC 5737

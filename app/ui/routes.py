@@ -1,4 +1,4 @@
-"""Bộ định tuyến cho các thành phần giao diện động VNPT SOC (Log feed, Topology)."""
+"""Bộ định tuyến cho các thành phần giao diện động Network Event Management (Log feed, Topology)."""
 
 import time
 from pathlib import Path
@@ -16,7 +16,7 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 @router.get("/log-feed", response_class=HTMLResponse, name="ui.log_feed")
 async def log_feed(request: Request, response: Response, size: int = 5):
-    """Cung cấp dòng nhật ký giám sát SOC giả lập phục vụ cơ chế HTMX stream polling.
+    """Cung cấp dòng nhật ký giám sát giả lập phục vụ cơ chế HTMX stream polling.
 
     Dữ liệu được kẹp trong ngưỡng an toàn 1..5 dòng. Bổ sung header cấm lưu cache
     nhằm đảm bảo tính trực tiếp và tránh công cụ tìm kiếm lập chỉ mục endpoint công khai.

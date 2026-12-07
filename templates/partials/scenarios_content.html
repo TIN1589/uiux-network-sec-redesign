@@ -9,7 +9,7 @@
         Record detection tests and compare them with your rules.
       </p>
     </div>
-    <a data-min-role="tier2" href="/api/export/scenarios.csv" download="soc_attack_scenarios.csv" class="soc-btn soc-btn-outline">
+    <a data-min-role="tier2" href="/api/export/scenarios.csv" download="nem_attack_scenarios.csv" class="nem-btn nem-btn-outline">
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
       Export CSV
     </a>
@@ -40,16 +40,16 @@
   </div>
 
   <!-- Chốt chặn 2: MITRE ATT&CK Network Coverage Matrix Card (CSS Grid 6 cột thuần) -->
-  <div class="soc-card soc-card-pad" style="margin-bottom: 24px;">
+  <div class="nem-card nem-card-pad" style="margin-bottom: 24px;">
     <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
       <div>
-        <h2 class="soc-card-title">MITRE ATT&CK Network Coverage Matrix</h2>
+        <h2 class="nem-card-title">MITRE ATT&CK Network Coverage Matrix</h2>
         <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
           Active rule detection coverage across 6 network infrastructure tactics &amp; 10 techniques.
         </p>
       </div>
-      <span class="soc-badge" style="background: #e2e8f0; color: #334155; font-family: var(--font-mono); font-size: 11px;">
-        VNPT SOC N4.2 Network Profile
+      <span class="nem-badge" style="background: #e2e8f0; color: #334155; font-family: var(--font-mono); font-size: 11px;">
+        Network Event Management N4.2 Network Profile
       </span>
     </div>
 
@@ -81,7 +81,7 @@
                    hx-get="/views/alerts?technique={{ tech.id }}"
                    hx-target="#main-content"
                    hx-push-url="/alerts?technique={{ tech.id }}"
-                   class="soc-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px; cursor: pointer; text-decoration: none;"
+                   class="nem-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px; cursor: pointer; text-decoration: none;"
                    title="Filter {{ tech.hits }} alerts">
                   {{ tech.hits }} hit{% if tech.hits > 1 %}s{% endif %}
                 </a>
@@ -114,22 +114,22 @@
   </div>
 
   <!-- New / Edit Test Card (Admin only — ASSUMPTION-03) -->
-  <div id="sc-form-card" data-min-role="admin" class="soc-card soc-card-pad sc-accordion-card">
+  <div id="sc-form-card" data-min-role="admin" class="nem-card nem-card-pad sc-accordion-card">
     <!-- Mobile Accordion Trigger Button (< 768px) -->
     <button type="button" id="sc-accordion-toggle-btn" onclick="toggleScenarioFormAccordion()"
             class="sc-accordion-trigger" aria-expanded="false" aria-controls="sc-form-collapsible-body">
       <div style="display: flex; align-items: center; gap: 8px;">
         <i class="fa-solid fa-plus-circle" style="color: var(--color-accent-lime-dark, #4D7C0F); font-size: 16px;" aria-hidden="true"></i>
         <span style="font-weight: 700; font-size: 14px; color: var(--color-text-primary);">+ Run / Record New Test</span>
-        <span id="sc-editing-badge-mobile" class="soc-badge badge-high hidden" style="margin-left: 4px;">Editing</span>
+        <span id="sc-editing-badge-mobile" class="nem-badge badge-high hidden" style="margin-left: 4px;">Editing</span>
       </div>
       <i id="sc-accordion-chevron" class="fa-solid fa-chevron-down" style="font-size: 12px; color: var(--color-text-muted); transition: transform 0.2s;" aria-hidden="true"></i>
     </button>
 
     <!-- Desktop Header (hidden on mobile accordion) -->
     <div class="sc-form-desktop-header" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 20px;">
-      <h2 id="sc-form-heading" class="soc-card-title">New test</h2>
-      <span id="sc-editing-badge" class="soc-badge badge-high hidden">
+      <h2 id="sc-form-heading" class="nem-card-title">New test</h2>
+      <span id="sc-editing-badge" class="nem-badge badge-high hidden">
         Editing existing test
       </span>
     </div>
@@ -144,31 +144,31 @@
         <input type="hidden" id="sc-edit-id-input" name="id" value="" />
 
         <div class="sc-inputs-grid">
-          <div class="soc-form-group">
-            <label for="sc-technique" class="soc-label">Attack technique</label>
-            <div class="soc-input-wrap">
+          <div class="nem-form-group">
+            <label for="sc-technique" class="nem-label">Attack technique</label>
+            <div class="nem-input-wrap">
               <!-- B9: Dropdown Attack technique hien thi day du chu va cap nhat tooltip title khi chon -->
-              <select id="sc-technique" name="code" onchange="handleScenarioTechniqueChange(); this.title = this.options[this.selectedIndex].text;" title="T1046 – Network Service Scanning" class="soc-select">
+              <select id="sc-technique" name="code" onchange="handleScenarioTechniqueChange(); this.title = this.options[this.selectedIndex].text;" title="T1046 – Network Service Scanning" class="nem-select">
                 <option value="T1046">T1046 – Network Service Scanning</option>
                 <option value="T1110">T1110 – SSH Credential Brute Force</option>
                 <option value="T1557">T1557 – Spanning-Tree BPDU Spoofing</option>
                 <option value="T1498">T1498 – SYN Flood Denial of Service</option>
               </select>
             </div>
-            <span class="soc-form-hint">MITRE ATT&amp;CK</span>
+            <span class="nem-form-hint">MITRE ATT&amp;CK</span>
           </div>
 
-          <div class="soc-form-group">
-            <label for="sc-tool" class="soc-label">Tool</label>
-            <div class="soc-input-wrap">
-              <input type="text" id="sc-tool" name="tool" value="nmap 7.94" class="soc-input" />
+          <div class="nem-form-group">
+            <label for="sc-tool" class="nem-label">Tool</label>
+            <div class="nem-input-wrap">
+              <input type="text" id="sc-tool" name="tool" value="nmap 7.94" class="nem-input" />
             </div>
           </div>
 
-          <div class="soc-form-group">
-            <label for="sc-rule" class="soc-label">Expected rule</label>
-            <div class="soc-input-wrap">
-              <select id="sc-rule" name="rule" onchange="handleScenarioRuleChange()" class="soc-select font-mono">
+          <div class="nem-form-group">
+            <label for="sc-rule" class="nem-label">Expected rule</label>
+            <div class="nem-input-wrap">
+              <select id="sc-rule" name="rule" onchange="handleScenarioRuleChange()" class="nem-select font-mono">
                 <option value="100200">100200</option>
                 <option value="100210">100210</option>
                 <option value="100999">100999</option>
@@ -177,18 +177,18 @@
             </div>
           </div>
 
-          <div class="soc-form-group">
-            <label for="sc-linked-alert" class="soc-label">Linked live alert</label>
-            <div class="soc-input-wrap">
+          <div class="nem-form-group">
+            <label for="sc-linked-alert" class="nem-label">Linked live alert</label>
+            <div class="nem-input-wrap">
               <!-- B9: Dropdown Linked live alert cap nhat tooltip title khi chon -->
-              <select id="sc-linked-alert" name="linkedEventId" onchange="updateComputedDeltaWell(); this.title = this.options[this.selectedIndex].text;" title="Rule 100200 · Port scan detected · 01:10:47.8" class="soc-select font-mono">
+              <select id="sc-linked-alert" name="linkedEventId" onchange="updateComputedDeltaWell(); this.title = this.options[this.selectedIndex].text;" title="Rule 100200 · Port scan detected · 01:10:47.8" class="nem-select font-mono">
                 <option value="EVT-2610-089">Rule 100200 · Port scan detected · 01:10:47.8</option>
                 <option value="EVT-2610-092">Rule 100210 · SSH Brute-force attempt · 01:07:11.4</option>
                 <option value="EVT-2610-099">Rule 100999 · Root Bridge BPDU inject · 01:12:04.6</option>
                 <option value="EVT-2610-095">Rule 100305 · SYN flood threshold · 01:08:42.1</option>
               </select>
             </div>
-            <span class="soc-form-hint">sets detection time</span>
+            <span class="nem-form-hint">sets detection time</span>
           </div>
         </div>
 
@@ -198,7 +198,7 @@
             <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary);">
               DETECTION TIME · COMPUTED FROM THE LINKED ALERT
             </span>
-            <span id="sc-target-badge" class="soc-badge badge-resolved">
+            <span id="sc-target-badge" class="nem-badge badge-resolved">
               Within target
             </span>
           </div>
@@ -237,21 +237,21 @@
       <div class="sc-submit-row">
         <div style="padding-bottom: 10px;">
           <label for="sc-detected-check" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; min-height: 36px; padding: 4px 0;">
-            <input type="checkbox" id="sc-detected-check" name="detected" checked class="soc-checkbox" />
+            <input type="checkbox" id="sc-detected-check" name="detected" checked class="nem-checkbox" />
             <span style="font-size: 14px; font-weight: 600; color: var(--color-text-primary);">Detected</span>
           </label>
         </div>
 
-        <div class="soc-form-group" style="flex: 1; min-width: 260px;">
-          <label for="sc-notes" class="soc-label">Notes</label>
-          <textarea id="sc-notes" name="notes" rows="2" placeholder="What happened, what was observed" spellcheck="false" autocapitalize="off" autocomplete="off" class="soc-textarea" style="min-height: 72px; resize: vertical;">Kịch bản kiểm thử E2E tự động hóa Playwright đạt chuẩn nghiệm thu VNPT N4.2.</textarea>
+        <div class="nem-form-group" style="flex: 1; min-width: 260px;">
+          <label for="sc-notes" class="nem-label">Notes</label>
+          <textarea id="sc-notes" name="notes" rows="2" placeholder="What happened, what was observed" spellcheck="false" autocapitalize="off" autocomplete="off" class="nem-textarea" style="min-height: 72px; resize: vertical;">Kịch bản kiểm thử E2E tự động hóa Playwright đạt chuẩn nghiệm thu VNPT N4.2.</textarea>
         </div>
 
         <div class="sc-actions-group">
-          <button type="button" id="sc-cancel-edit-btn" onclick="cancelScenarioEdit()" class="soc-btn soc-btn-outline hidden">
+          <button type="button" id="sc-cancel-edit-btn" onclick="cancelScenarioEdit()" class="nem-btn nem-btn-outline hidden">
             Cancel edit
           </button>
-          <button type="submit" id="sc-submit-btn" class="soc-btn soc-btn-primary" style="height: 40px;">
+          <button type="submit" id="sc-submit-btn" class="nem-btn nem-btn-primary" style="height: 40px;">
             Record test
           </button>
         </div>

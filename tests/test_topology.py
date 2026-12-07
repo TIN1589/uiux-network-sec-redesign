@@ -1,4 +1,4 @@
-"""Kiểm thử mô hình dữ liệu đồ thị và gói tin Topology mạng VNPT SOC."""
+"""Kiểm thử mô hình dữ liệu đồ thị và gói tin Topology mạng Network Event Management."""
 
 from app.ui.topology import (
     DESKTOP_EDGES,

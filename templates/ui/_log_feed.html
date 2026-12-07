@@ -1,4 +1,4 @@
-{# Fragment dòng log SOC trực tiếp hỗ trợ HTMX stream polling #}
+{# Fragment dòng log trực tiếp hỗ trợ HTMX stream polling #}
 {% set is_compact = compact|default(false) %}
 {% for l in lines %}
   <div class="log-row{% if loop.last and not is_compact %} is-new{% endif %}" data-tag="{{ l.tag|lower }}">

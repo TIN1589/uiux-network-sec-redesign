@@ -1,5 +1,5 @@
 """
-Network Security Monitor – SOC Command Center
+Network Event Management
 Backend Architecture: FastAPI + Jinja2 + HTMX
 """
 
@@ -54,10 +54,29 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 STATIC_DIR = BASE_DIR / "static"
 TEMPLATES_DIR = BASE_DIR / "templates"
 
-# Cấu hình môi trường vận hành an toàn VNPT SOC
+# Cấu hình môi trường vận hành an toàn Network Event Management
 DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")
 ENV = os.getenv("ENV", "development").lower()
 SHOW_BUILD_VERSION = os.getenv("SHOW_BUILD_VERSION", "false").lower() in ("1", "true", "yes")
+
+
+def _api_base_url() -> str:
+    """Return normalized /api/v1 base URL without trailing slash."""
+    raw = os.getenv("API_BASE_URL", "http://localhost:8000/api/v1").strip().rstrip("/")
+    return raw or "http://localhost:8000/api/v1"
+
+
+def _app_mode() -> str:
+    """Return active UI runtime mode ('legacy' or 'api_v1')."""
+    return os.getenv("APP_MODE", "legacy").strip().lower() or "legacy"
+
+
+def _api_connect_origin() -> str:
+    """Extract scheme://host[:port] from API_BASE_URL for CSP connect-src."""
+    parts = urllib.parse.urlsplit(_api_base_url())
+    if parts.scheme in ("http", "https") and parts.netloc:
+        return f"{parts.scheme}://{parts.netloc}"
+    return ""
 
 # Tiêu chuẩn an ninh nghiêm ngặt: Từ chối khởi động nếu DEMO_MODE bật trong môi trường production
 if DEMO_MODE and ENV == "production":
@@ -170,7 +189,7 @@ def _webauthn_origins(value: str, rp_id: str) -> tuple[str, ...]:
 _WEBAUTHN_RP_ID = _webauthn_rp_id(os.getenv("WEBAUTHN_RP_ID", "localhost"))
 _WEBAUTHN_RP_NAME = os.getenv(
     "WEBAUTHN_RP_NAME",
-    "VNPT SOC Command Center",
+    "Network Event Management",
 ).strip()
 if not _WEBAUTHN_RP_NAME:
     raise RuntimeError("WEBAUTHN_RP_NAME must not be empty.")
@@ -211,15 +230,15 @@ class WebAuthnCredentialRevokeRequest(BaseModel):
 
     password: str = Field(min_length=1, max_length=1024)
 
-# Demo credentials cho môi trường kiểm thử/nghiệm thu VNPT SOC N4.2
+# Demo credentials cho môi trường kiểm thử/nghiệm thu Network Event Management N4.2
 # Hỗ trợ 3 vai trò: SecOps Admin, Tier-2 Analyst, Tier-1 Responder
 _DEMO_ACCOUNTS = {
-    "admin": {"role": "admin", "password": "vnpt-soc-2026", "label": "SecOps Admin"},
-    "tier2": {"role": "tier2", "password": "vnpt-soc-2026", "label": "Tier-2 Analyst"},
-    "tier1": {"role": "tier1", "password": "vnpt-soc-2026", "label": "Tier-1 Responder"},
+    "admin": {"role": "admin", "password": "vnpt-nem-2026", "label": "SecOps Admin"},
+    "tier2": {"role": "tier2", "password": "vnpt-nem-2026", "label": "Tier-2 Analyst"},
+    "tier1": {"role": "tier1", "password": "vnpt-nem-2026", "label": "Tier-1 Responder"},
 }
 _ADMIN_USERNAME = "admin"
-_ADMIN_PWD_PLAIN = "vnpt-soc-2026"          # Backward compatibility
+_ADMIN_PWD_PLAIN = "vnpt-nem-2026"          # Backward compatibility
 
 _AUTH_STORE = AuthStore(
     _AUTH_DB_PATH,
@@ -249,7 +268,7 @@ _PUBLIC_ROUTE_PATHS = {
 }
 _PUBLIC_ROUTE_PREFIXES = ("/static/",)
 
-app = FastAPI(title="Network Security Monitor – SOC Command Center")
+app = FastAPI(title="Network Event Management")
 
 # Content Security Policy Middleware: Cấp phát CSP Nonce ngẫu nhiên cho từng request
 def _is_public_route(path: str) -> bool:
@@ -258,6 +277,10 @@ def _is_public_route(path: str) -> bool:
     Dashboard pages, HTMX fragments, read APIs, API documentation, and future
     routes are protected by default unless they are explicitly allowlisted.
     """
+    if path == "/console" or path.startswith("/console/"):
+        return True
+    if _app_mode() == "api_v1" and path == "/":
+        return True
     return path in _PUBLIC_ROUTE_PATHS or path.startswith(_PUBLIC_ROUTE_PREFIXES)
 
 
@@ -296,6 +319,8 @@ async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
 
     path = request.url.path
+    api_origin = _api_connect_origin()
+    connect_sources = f"'self' {api_origin}" if api_origin else "'self'"
     if path.startswith(("/login", "/auth", "/ui")):
         # Strict CSP cho trang đăng nhập công khai mới (triệt tiêu inline scripts và style attributes)
         csp = (
@@ -304,7 +329,7 @@ async def security_headers_middleware(request: Request, call_next):
             f"style-src 'self' 'nonce-{nonce}'; "
             f"font-src 'self'; "
             f"img-src 'self' data:; "
-            f"connect-src 'self'; "
+            f"connect-src {connect_sources}; "
             f"worker-src 'self'; "
             f"manifest-src 'self'; "
             f"frame-ancestors 'none'; "
@@ -312,14 +337,14 @@ async def security_headers_middleware(request: Request, call_next):
             f"form-action 'self';"
         )
     else:
-        # Tương thích ngược cho các trang dashboard SOC hiện hữu (không chèn nonce để trình duyệt không vô hiệu hóa unsafe-inline)
+        # Tương thích ngược cho các trang dashboard hiện hữu (không chèn nonce để trình duyệt không vô hiệu hóa unsafe-inline)
         csp = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; "
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; "
             "img-src 'self' data:; "
-            "connect-src 'self'; "
+            f"connect-src {connect_sources}; "
             "worker-src 'self'; "
             "manifest-src 'self'; "
             "frame-ancestors 'none'; "
@@ -456,7 +481,7 @@ NETWORK_MITRE_TECHNIQUES = [
     }
 ]
 
-# Nhật ký kiểm toán thao tác vận hành SOC (Audit Logs in-memory)
+# Nhật ký kiểm toán thao tác vận hành (Audit Logs in-memory)
 # Activity Schema: { timestamp: "UTC ISO-8601", targetEventId: str, activityType: str, actor: str, role: str, summary: str, details: str }
 AUDIT_LOGS: list[dict] = [
     {
@@ -477,7 +502,7 @@ AUDIT_LOGS: list[dict] = [
         "actor": "tier1",
         "role": "tier1",
         "summary": "Alert acknowledged by Tier-1 responder",
-        "details": "Triage verified anomalous login attempt against soc_duty_02 account.",
+        "details": "Triage verified anomalous login attempt against nem_duty_02 account.",
         "username": "tier1",
         "action": "ACKNOWLEDGE_ALERT"
     },
@@ -520,7 +545,7 @@ AUDIT_LOGS: list[dict] = [
         "activityType": "INVESTIGATION_STARTED",
         "actor": "tier2",
         "role": "tier2",
-        "summary": "Investigation escalated to Tier-2 SOC Analyst",
+        "summary": "Investigation escalated to Tier-2 Analyst",
         "details": "Correlating CDP/LLDP telemetry and upstream MAC tables.",
         "username": "tier2",
         "action": "CHANGE_ALERT_STATE"
@@ -547,7 +572,7 @@ def log_audit(
     activity_type: str | None = None,
     summary: str | None = None
 ) -> None:
-    """Ghi nhận nhật ký kiểm toán và dòng thời gian xử lý sự cố an ninh SOC."""
+    """Ghi nhận nhật ký kiểm toán và dòng thời gian xử lý sự cố an ninh mạng."""
     act_type = activity_type or action
     if act_type == "ACKNOWLEDGE_ALERT":
         act_type = "ALERT_ACKNOWLEDGED"
@@ -639,7 +664,7 @@ def get_incident_timeline(event_id: str) -> list[dict]:
         })
     return formatted
 
-# In-memory SOC data repository
+# In-memory monitoring data repository
 
 INITIAL_ALERTS = [
     {
@@ -863,8 +888,8 @@ INITIAL_ALERTS = [
         "testStartTs": "00:37:10.0",
         "testObsTs": "00:37:12.1",
         "testDeltaSec": 2.1,
-        "rawSyslog": "Oct 26 00:37:12 vnpt-edge-fw-01 openvpn[4412]: TLS Auth OK: user=soc_duty_02 rip=192.0.2.88:61023 GeoIP=Unknown-ASN.",
-        "playbook": "1. Verify MFA token approval with analyst soc_duty_02.\n2. Revoke active VPN session if unrecognized."
+        "rawSyslog": "Oct 26 00:37:12 vnpt-edge-fw-01 openvpn[4412]: TLS Auth OK: user=nem_duty_02 rip=192.0.2.88:61023 GeoIP=Unknown-ASN.",
+        "playbook": "1. Verify MFA token approval with analyst nem_duty_02.\n2. Revoke active VPN session if unrecognized."
     },
     {
         "eventId": "EVT-2610-081",
@@ -1507,7 +1532,7 @@ def _require_authenticated_session(session_id: str | None) -> dict:
 
 
 def _require_role(session_id: str | None, minimum_role: str) -> dict:
-    """Require an authenticated session with at least the requested SOC role.
+    """Require an authenticated session with at least the requested system role.
 
     Args:
         session_id: Session cookie supplied by the client.
@@ -1885,7 +1910,7 @@ def filter_alerts(
     state: str = "ALL",
     technique: str | None = None
 ) -> list:
-    """Lọc danh sách cảnh báo SOC theo từ khóa, thời gian, mức độ, luật và thiết bị.
+    """Lọc danh sách cảnh báo theo từ khóa, thời gian, mức độ, luật và thiết bị.
 
     Args:
         q: Từ khóa tìm kiếm tự do (khớp với tiêu đề, mã rule, asset, IP nguồn, ID sự kiện).
@@ -1939,17 +1964,40 @@ def filter_alerts(
 
 # Full page routes for direct navigation and refresh
 
+@app.get("/console", response_class=HTMLResponse)
+@app.get("/console/{subpath:path}", response_class=HTMLResponse)
+async def get_v1_console_page(request: Request, subpath: str = ""):
+    """Serve the Bearer-authenticated /api/v1 Network Event Management console shell."""
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/console_v1.html",
+        context={
+            "api_base_url": _api_base_url(),
+            "app_mode": _app_mode(),
+        },
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 async def get_overview_page(request: Request, window: str = "24h"):
-    """Hiển thị toàn bộ trang Tổng quan (SOC Command Center Overview) kèm Layout Master.
+    """Hiển thị toàn bộ trang Tổng quan (Network Monitoring Dashboard Overview) kèm Layout Master.
 
     Args:
         request: FastAPI Request instance.
         window: Khung thời gian phân tích ('1h', '24h', '7d').
 
     Returns:
-        HTMLResponse: Giao diện hoàn chỉnh render từ template `pages/index.html`.
+        HTMLResponse: Giao diện hoàn chỉnh render từ template `pages/index.html` (hoặc `pages/console_v1.html` khi `APP_MODE=api_v1`).
     """
+    if _app_mode() == "api_v1":
+        return templates.TemplateResponse(
+            request=request,
+            name="pages/console_v1.html",
+            context={
+                "api_base_url": _api_base_url(),
+                "app_mode": _app_mode(),
+            },
+        )
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
     return templates.TemplateResponse(
         request=request,
@@ -2189,7 +2237,7 @@ async def get_scenarios_view(request: Request):
 
 @app.get("/api/overview/stats", response_class=HTMLResponse)
 async def get_overview_stats(request: Request, window: str = "24h"):
-    """Tổng hợp số liệu thống kê tổng quan SOC và trả về fragment HTML cho HTMX.
+    """Tổng hợp số liệu thống kê tổng quan và trả về fragment HTML cho HTMX.
 
     Args:
         request: FastAPI Request instance.
@@ -2224,7 +2272,7 @@ async def filter_alerts_endpoint(
     state: str | None = "ALL",
     technique: str | None = None
 ):
-    """Lọc danh sách cảnh báo SOC theo tiêu chí tìm kiếm và trả về bảng HTML cho HTMX.
+    """Lọc danh sách cảnh báo theo tiêu chí tìm kiếm và trả về bảng HTML cho HTMX.
 
     Args:
         request: FastAPI Request instance.
@@ -2480,7 +2528,7 @@ async def resolve_alert_with_disposition(
 
 @app.get("/api/audit-logs", response_class=JSONResponse)
 async def get_audit_logs(session_id: str | None = Cookie(None)):
-    """Truy xuất danh sách nhật ký kiểm toán thao tác an ninh mạng SOC (Chốt chặn 4)."""
+    """Truy xuất danh sách nhật ký kiểm toán thao tác an ninh mạng (Chốt chặn 4)."""
     _require_role(session_id, "admin")
     return {"total": len(AUDIT_LOGS), "logs": AUDIT_LOGS}
 
@@ -2535,7 +2583,7 @@ async def save_scenario(
     notes: str = Form(...),
     session_id: str | None = Cookie(None),
 ):
-    """Lưu hoặc cập nhật một kịch bản kiểm thử tấn công trong phòng thí nghiệm SOC.
+    """Lưu hoặc cập nhật một kịch bản kiểm thử tấn công trong phòng thí nghiệm.
 
     Args:
         request: FastAPI Request instance.
@@ -2545,7 +2593,7 @@ async def save_scenario(
         rule: Luật phát hiện tương ứng.
         linkedEventId: Mã sự cố cảnh báo liên kết để tính độ trễ SLA.
         detected: Cờ ghi nhận hệ thống phát hiện thành công hay không.
-        notes: Ghi chú phân tích chi tiết của kỹ sư SOC.
+        notes: Ghi chú phân tích chi tiết của kỹ sư vận hành.
 
     Returns:
         HTMLResponse: Bảng kịch bản mới cập nhật render từ `partials/scenarios_table.html`.
@@ -2667,7 +2715,7 @@ async def calculate_delta(linked_id: str):
     """Tính toán thời gian kiểm thử và độ trễ phát hiện (Detection Delta SLA) từ cảnh báo liên kết.
 
     Công thức đo lường viễn thông & SLA nghiệm thu VNPT N4.2 theo Rule 3.5:
-    Delta = Thời điểm SOC ghi nhận cảnh báo (Alert observed) - Thời điểm bắt đầu kích hoạt tấn công (Test started).
+    Delta = Thời điểm hệ thống ghi nhận cảnh báo (Alert observed) - Thời điểm bắt đầu kích hoạt tấn công (Test started).
     Ngưỡng SLA cam kết của VNPT N4.2 là <= 5.0 giây.
     Nếu delta <= 5.0s, gán nhãn trạng thái 'Within target', ngược lại đánh dấu 'Exceeded SLA'.
 
@@ -3055,7 +3103,7 @@ async def login(
 ):
     """Xác thực tài khoản người dùng theo chuẩn PBKDF2-HMAC-SHA256.
 
-    Hỗ trợ 3 tài khoản demo cho môi trường kiểm thử SOC (admin, tier2, tier1).
+    Hỗ trợ 3 tài khoản demo cho môi trường kiểm thử (admin, tier2, tier1).
     Thiết lập cookie phiên HttpOnly và trả về thông tin vai trò khi thành công.
 
     Args:
@@ -3108,7 +3156,7 @@ async def get_me(session_id: str | None = Cookie(None)):
         return {"authenticated": True, "username": session["username"], "role": session["role"]}
     return {"authenticated": False}
 
-# Redesigned public sign-in and UI routes (VNPT SOC N4.2)
+# Redesigned public sign-in and UI routes (Network Event Management N4.2)
 
 from app.ui import mock_feed, topology
 from app.ui.routes import router as ui_router
@@ -3119,7 +3167,7 @@ app.include_router(ui_router)
 @app.get("/login", response_class=HTMLResponse, name="auth.login")
 @app.get("/auth/login", response_class=HTMLResponse)
 async def signin_page(request: Request, session_id: str | None = Cookie(None)):
-    """Hiển thị toàn bộ trang đăng nhập công khai (VNPT SOC Sign-in Screen).
+    """Hiển thị toàn bộ trang đăng nhập công khai (Network Event Management Sign-in Screen).
 
     Tự động chuyển hướng về trang chủ nếu người dùng đã có phiên đăng nhập hợp lệ.
     Dữ liệu hiển thị (stats, log stream, topology) đều là dữ liệu giả lập từ mock_feed.
@@ -3161,7 +3209,7 @@ async def login_post(
 ):
     """Xử lý xác thực người dùng cho cả luồng HTMX lẫn Non-JS (Progressive Enhancement).
 
-    Tuân thủ nguyên tắc an ninh SOC: Mọi nhánh lỗi xác thực đều trả về cùng một thông báo
+    Tuân thủ nguyên tắc an ninh Ops: Mọi nhánh lỗi xác thực đều trả về cùng một thông báo
     chung ('Incorrect username or password.') nhằm ngăn chặn kỹ thuật vét cạn tài khoản.
 
     Args:
@@ -3228,7 +3276,7 @@ async def login_post(
 
 @app.get("/auth/forgot", name="auth.forgot")
 async def forgot_get(request: Request):
-    """Xử lý yêu cầu hỗ trợ quên thông tin đăng nhập trong môi trường kiểm thử SOC.
+    """Xử lý yêu cầu hỗ trợ quên thông tin đăng nhập trong môi trường kiểm thử.
 
     Args:
         request: FastAPI Request instance.
@@ -3242,13 +3290,13 @@ async def forgot_get(request: Request):
 
 @app.get("/api/export/alerts.csv")
 async def export_alerts_csv(session_id: str | None = Cookie(None)):
-    """Xuất danh sách toàn bộ cảnh báo SOC ra định dạng CSV với cơ chế bảo vệ Formula Injection.
+    """Xuất danh sách toàn bộ cảnh báo ra định dạng CSV với cơ chế bảo vệ Formula Injection.
 
     Phòng vệ CSV Injection (Rule 3.3): Mọi hàng dữ liệu đều được lọc qua hàm csv_safe_row()
     để thêm tiền tố (') trước các ký tự nguy hiểm (=, +, -, @), triệt tiêu rủi ro thực thi lệnh máy tính.
 
     Returns:
-        StreamingResponse: Luồng dữ liệu tệp 'soc_alerts_export.csv'.
+        StreamingResponse: Luồng dữ liệu tệp 'nem_alerts_export.csv'.
     """
     _require_role(session_id, "tier2")
     output = io.StringIO()
@@ -3270,7 +3318,7 @@ async def export_alerts_csv(session_id: str | None = Cookie(None)):
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=soc_alerts_export.csv"}
+        headers={"Content-Disposition": "attachment; filename=nem_alerts_export.csv"}
     )
 
 @app.get("/api/export/scenarios.csv")
@@ -3278,7 +3326,7 @@ async def export_scenarios_csv(session_id: str | None = Cookie(None)):
     """Xuất kết quả kiểm thử kịch bản tấn công MITRE ATT&CK ra định dạng CSV có bảo vệ an toàn.
 
     Returns:
-        StreamingResponse: Luồng dữ liệu tệp 'soc_attack_scenarios.csv'.
+        StreamingResponse: Luồng dữ liệu tệp 'nem_attack_scenarios.csv'.
     """
     _require_role(session_id, "tier2")
     output = io.StringIO()
@@ -3300,7 +3348,7 @@ async def export_scenarios_csv(session_id: str | None = Cookie(None)):
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=soc_attack_scenarios.csv"}
+        headers={"Content-Disposition": "attachment; filename=nem_attack_scenarios.csv"}
     )
 
 if __name__ == "__main__":

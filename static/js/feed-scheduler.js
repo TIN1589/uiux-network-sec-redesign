@@ -1,5 +1,5 @@
 /**
- * Điều phối lịch trình cập nhật dòng log SOC trực tiếp (Feed Scheduler).
+ * Điều phối lịch trình cập nhật dòng log trực tiếp (Feed Scheduler).
  *
  * Tách biệt rõ ràng: HTMX đảm nhiệm kết nối mạng và hoán đổi DOM fragment;
  * Module JavaScript thuần này chỉ duy trì một đồng hồ setInterval duy nhất,

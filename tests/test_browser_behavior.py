@@ -32,7 +32,7 @@ def _sign_in(page, username: str = "admin") -> None:
     """Create a real browser session before exercising privileged controls."""
     page.goto(f"{BASE_URL}/login", wait_until="networkidle")
     page.fill("#field-username", username)
-    page.fill("#field-password", "vnpt-soc-2026")
+    page.fill("#field-password", "vnpt-nem-2026")
     page.click("#signin-btn")
     page.wait_for_url(f"{BASE_URL}/", timeout=10000)
     _wait_for_dashboard_ready(page)
@@ -221,7 +221,7 @@ def test_desktop_computed_contrast_dark_mode(browser_instance):
            - Tiêu đề .q-title đạt tương phản >= 7.0:1 (WCAG AAA).
            - Nhãn meta .q-meta đạt tương phản >= 4.5:1 (WCAG AA).
         4. Mở ngăn kéo chi tiết sự cố:
-           - Nền .soc-drawer là than chì tối.
+           - Nền .nem-drawer là than chì tối.
            - Playbook title đạt tương phản >= 4.5:1 (WCAG AA).
            - Playbook body đạt tương phản >= 7.0:1 (WCAG AAA).
     """
@@ -234,8 +234,8 @@ def test_desktop_computed_contrast_dark_mode(browser_instance):
     page.wait_for_timeout(300)
 
     # 1. Queue row contrast
-    row_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.queue-row.normal') || document.querySelector('.soc-table tr.clickable')).backgroundColor")
-    q_title_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.q-title') || document.querySelector('.soc-table tr.clickable td:nth-child(3)')).color")
+    row_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.queue-row.normal') || document.querySelector('.nem-table tr.clickable')).backgroundColor")
+    q_title_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.q-title') || document.querySelector('.nem-table tr.clickable td:nth-child(3)')).color")
     contrast_row = _contrast_ratio_rgb(q_title_color, row_bg)
     assert contrast_row >= 4.5, f"Desktop alert title contrast {contrast_row:.2f}:1 fails WCAG AA"
 
@@ -244,7 +244,7 @@ def test_desktop_computed_contrast_dark_mode(browser_instance):
     page.wait_for_selector("#alert-drawer-backdrop.active", timeout=5000)
     page.wait_for_timeout(300)
 
-    page.evaluate("() => window.getComputedStyle(document.querySelector('.soc-drawer')).backgroundColor")
+    page.evaluate("() => window.getComputedStyle(document.querySelector('.nem-drawer')).backgroundColor")
     pb_title_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.playbook-well-title')).color")
     pb_well_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.playbook-well')).backgroundColor")
 
@@ -329,7 +329,7 @@ def test_cold_load_fouc_prevention(browser_instance):
     """Mục tiêu: Đảm bảo ngăn ngừa triệt để Flash of Unstyled Content (FOUC) khi tải nguội Dark Mode.
 
     Kịch bản:
-        1. Lưu 'soc-theme' = 'dark' trong localStorage.
+        1. Lưu 'nem-theme' = 'dark' trong localStorage.
         2. Tải trang từ trạng thái mới (reload).
         3. Xác nhận tại domcontentloaded (trước khi DOM paint hoàn tất):
            - Thuộc tính data-theme trên html là 'dark'.
@@ -340,7 +340,7 @@ def test_cold_load_fouc_prevention(browser_instance):
 
     _sign_in(page)
     page.goto(f"{BASE_URL}/", wait_until="networkidle")
-    page.evaluate("() => localStorage.setItem('soc-theme', 'dark')")
+    page.evaluate("() => localStorage.setItem('nem-theme', 'dark')")
 
     page.reload(wait_until="domcontentloaded")
     early_theme = page.evaluate("() => document.documentElement.getAttribute('data-theme')")
@@ -357,7 +357,7 @@ def test_search_input_wrapper_and_pills_contrast_dark_mode(browser_instance):
 
     Kịch bản:
         1. Đăng nhập rồi mở trang /alerts tại viewport 1440x900 trong Dark Mode.
-        2. Kiểm tra wrapper .soc-input-icon-wrap không có nền trắng #FFFFFF, dùng nền than chì tối.
+        2. Kiểm tra wrapper .nem-input-icon-wrap không có nền trắng #FFFFFF, dùng nền than chì tối.
         3. Tỷ lệ tương phản giữa chữ nhập và nền wrapper phải >= 7.0:1 (WCAG AAA).
         4. Kiểm tra nhóm nút lọc Segmented Pills .segmented-pill-group:
            - Nền container là dark surface, không bị kẹt màu xám sáng.
@@ -371,8 +371,8 @@ def test_search_input_wrapper_and_pills_contrast_dark_mode(browser_instance):
     page.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
     page.wait_for_timeout(300)
 
-    wrap_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.soc-input-icon-wrap')).backgroundColor")
-    inp_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.soc-input-icon-wrap input')).color")
+    wrap_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.nem-input-icon-wrap')).backgroundColor")
+    inp_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.nem-input-icon-wrap input')).color")
     assert wrap_bg != "rgb(255, 255, 255)", f"Search wrapper must not be white in dark mode, got {wrap_bg}"
     contrast_input = _contrast_ratio_rgb(inp_color, wrap_bg)
     assert contrast_input >= 7.0, f"Search input contrast {contrast_input:.2f}:1 fails WCAG AAA (7.0:1)"
@@ -457,7 +457,7 @@ def test_charts_legend_and_signin_panel_contrast_dark_mode(browser_instance):
     page.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
     page.wait_for_timeout(300)
 
-    card_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.donut-chart-container').closest('.soc-card')).backgroundColor")
+    card_bg = page.evaluate("() => window.getComputedStyle(document.querySelector('.donut-chart-container').closest('.nem-card')).backgroundColor")
     donut_label_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.donut-center-metric .metric-label')).color")
     legend_label_color = page.evaluate("() => window.getComputedStyle(document.querySelector('.chart-legend-label')).color")
 
@@ -524,7 +524,7 @@ def test_signin_history_restore_clears_loading_state_and_respects_session(browse
     session_page = session_context.new_page()
     session_page.goto(f"{BASE_URL}/login", wait_until="networkidle")
     session_page.fill("#field-username", "admin")
-    session_page.fill("#field-password", "vnpt-soc-2026")
+    session_page.fill("#field-password", "vnpt-nem-2026")
     session_page.click("#signin-btn")
     session_page.wait_for_url(f"{BASE_URL}/", timeout=10000)
 
@@ -630,7 +630,7 @@ def test_service_worker_offline_cache_match_with_query_params(browser_instance):
     Kịch bản:
         1. Đăng nhập rồi mở trang / trên Chromium để kích hoạt đăng ký Service Worker /sw.js.
         2. Chờ Service Worker sẵn sàng (navigator.serviceWorker.ready) và precache hoàn tất
-           vào đúng cache 'vnpt-soc-pwa-v1.0.5-passkeys'.
+           vào đúng cache 'vnpt-nem-pwa-v1.0.5-passkeys'.
         3. Chuyển context trình duyệt sang chế độ OFFLINE (context.set_offline(True)).
         4. Thực hiện fetch('/static/js/icons.js?v=1.0.0'):
            - Service Worker intercept request trong mạng offline.
@@ -648,7 +648,7 @@ def test_service_worker_offline_cache_match_with_query_params(browser_instance):
     sw_status = page.evaluate("""async () => {
         if (!('serviceWorker' in navigator)) return { supported: false };
         await navigator.serviceWorker.ready;
-        const cacheName = 'vnpt-soc-pwa-v1.0.5-passkeys';
+        const cacheName = 'vnpt-nem-pwa-v1.0.5-passkeys';
         const cache = await caches.open(cacheName);
         for (let i = 0; i < 20; i++) {
             const keys = await cache.keys();

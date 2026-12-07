@@ -25,7 +25,7 @@ STANDALONE_URL = Path("index.html").resolve().as_uri()
 LOCAL_HOSTS = {"127.0.0.1", "localhost", None}
 
 ROUTES = {
-    "overview": ("/", "SOC Command Center"),
+    "overview": ("/", "Network Monitoring Dashboard"),
     "alerts": ("/alerts", "Alert queue"),
     "devices": ("/devices", "Devices"),
     "scenarios": ("/scenarios", "Attack scenarios"),
@@ -77,14 +77,14 @@ def _browser_page(
 def _theme_init(context: BrowserContext, theme: str = "light") -> None:
     context.add_init_script(
         f"""
-        localStorage.setItem('soc-theme', {theme!r});
+        localStorage.setItem('nem-theme', {theme!r});
         """
     )
 
 
 def _preview_init(context: BrowserContext, theme: str = "light") -> None:
     _theme_init(context, theme)
-    context.add_init_script("sessionStorage.setItem('soc_preview_mode', 'true');")
+    context.add_init_script("sessionStorage.setItem('nem_preview_mode', 'true');")
 
 
 def _wait_dashboard(page: Page) -> None:
@@ -113,7 +113,7 @@ def _assert_runtime_clean(issues: dict[str, list[str]]) -> None:
 def _login_admin(page: Page) -> None:
     page.goto(f"{BASE_URL}/login", wait_until="domcontentloaded")
     page.fill("#field-username", "admin")
-    page.fill("#field-password", "vnpt-soc-2026")
+    page.fill("#field-password", "vnpt-nem-2026")
     page.click("#signin-btn")
     page.wait_for_url(f"{BASE_URL}/", timeout=10000)
     _wait_dashboard(page)
@@ -143,7 +143,7 @@ def test_invalid_demo_admin_history_and_anonymous_gate(browser_instance: Browser
     page.locator("details.demo summary").click()
     page.locator('.demo__chip[data-demo-user="admin"]').click()
     expect(page.locator("#field-username")).to_have_value("admin")
-    expect(page.locator("#field-password")).to_have_value("vnpt-soc-2026")
+    expect(page.locator("#field-password")).to_have_value("vnpt-nem-2026")
     page.click("#signin-btn")
     page.wait_for_url(f"{BASE_URL}/", timeout=10000)
     _wait_dashboard(page)
@@ -174,9 +174,9 @@ def test_client_storage_cannot_bypass_server_auth_gate(browser_instance: Browser
     context, page, issues = _browser_page(browser_instance)
     context.add_init_script(
         """
-        sessionStorage.setItem('soc_auth_user', 'admin');
-        sessionStorage.setItem('soc_auth_role', 'admin');
-        sessionStorage.setItem('soc_guest_mode', 'true');
+        sessionStorage.setItem('nem_auth_user', 'admin');
+        sessionStorage.setItem('nem_auth_role', 'admin');
+        sessionStorage.setItem('nem_guest_mode', 'true');
         """
     )
     page.goto(f"{BASE_URL}/alerts", wait_until="domcontentloaded")
@@ -287,7 +287,7 @@ def test_alert_filters_drawer_actions_bulk_keyboard_and_csv(browser_instance: Br
     page.locator('#dw-disposition-menu [data-value="False Positive - Tuning Needed"]').click()
     page.locator(".drawer-btn-resolve").click()
     expect(page.locator(".drawer-resolved-banner")).to_be_visible()
-    expect(page.locator(".soc-activity-trail")).to_be_visible()
+    expect(page.locator(".nem-activity-trail")).to_be_visible()
     page.keyboard.press("Escape")
 
     checkboxes = page.locator("#al-table-body .alert-row-checkbox")

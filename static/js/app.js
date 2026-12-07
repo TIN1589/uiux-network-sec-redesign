@@ -1,5 +1,5 @@
 /**
- * SOC COMMAND CENTER - APPLICATION COORDINATOR
+ * NETWORK EVENT MANAGEMENT - APPLICATION COORDINATOR
  * Modern Vanilla JavaScript ES6+
  */
 
@@ -382,10 +382,10 @@ export function updateComputedDeltaWell() {
       if (badgeEl) {
         if (data.testDeltaSec <= 5.0) {
           badgeEl.textContent = 'Within target';
-          badgeEl.className = 'soc-badge badge-resolved';
+          badgeEl.className = 'nem-badge badge-resolved';
         } else {
           badgeEl.textContent = 'Exceeded 5s';
-          badgeEl.className = 'soc-badge badge-critical';
+          badgeEl.className = 'nem-badge badge-critical';
         }
       }
     })
@@ -475,7 +475,7 @@ export function continueAsGuest() {
     window.location.href = '/login';
     return;
   }
-  sessionStorage.setItem('soc_preview_mode', 'true');
+  sessionStorage.setItem('nem_preview_mode', 'true');
   closeSignInModal();
   const analystNameEl = document.getElementById('topbar-analyst-name');
   if (analystNameEl && !state.isAuthenticated) {
@@ -537,7 +537,7 @@ export function toggleSignInPwd() {
 
 /**
  * Điền nhanh thông tin tài khoản demo cho người chấm hoặc giảng viên (Quick Demo Fill).
- * Hỗ trợ 3 phân quyền chuẩn SOC: SecOps Admin, Tier-2 Analyst, Tier-1 Responder.
+ * Hỗ trợ 3 phân quyền chuẩn Ops: SecOps Admin, Tier-2 Analyst, Tier-1 Responder.
  *
  * @param {'admin'|'tier2'|'tier1'} role - Vai trò cần điền tài khoản mẫu.
  */
@@ -629,9 +629,9 @@ export async function submitSignInForm(e) {
     if (!assignedRole || !Object.hasOwn(ROLE_HIERARCHY, assignedRole) || assignedRole === 'guest') {
       throw new Error('Authentication response did not include a valid role');
     }
-    sessionStorage.removeItem('soc_preview_mode');
-    sessionStorage.removeItem('soc_auth_user');
-    sessionStorage.removeItem('soc_auth_role');
+    sessionStorage.removeItem('nem_preview_mode');
+    sessionStorage.removeItem('nem_auth_user');
+    sessionStorage.removeItem('nem_auth_role');
     state.isAuthenticated = true;
     state.currentUser = data.username || user;
     state.authenticatedRole = assignedRole;
@@ -649,9 +649,9 @@ export async function submitSignInForm(e) {
     // Dual-Mode Fallback: Xử lý đăng nhập giả lập khi chạy xem trước tĩnh (file:// hoặc không chạy FastAPI cổng 8000)
     if (window.location.protocol === 'file:') {
       const assignedRole = user.toLowerCase().includes('tier2') ? 'tier2' : (user.toLowerCase().includes('tier1') ? 'tier1' : 'admin');
-      sessionStorage.removeItem('soc_preview_mode');
-      sessionStorage.setItem('soc_auth_user', user);
-      sessionStorage.setItem('soc_auth_role', assignedRole);
+      sessionStorage.removeItem('nem_preview_mode');
+      sessionStorage.setItem('nem_auth_user', user);
+      sessionStorage.setItem('nem_auth_role', assignedRole);
       state.isAuthenticated = true;
       state.currentUser = user;
       state.authenticatedRole = assignedRole;
@@ -744,9 +744,9 @@ export function handleSignOut() {
     .catch(() => {})
     .finally(() => {
       closeAnalystMenu();
-      sessionStorage.removeItem('soc_auth_user');
-      sessionStorage.removeItem('soc_auth_role');
-      sessionStorage.removeItem('soc_preview_mode');
+      sessionStorage.removeItem('nem_auth_user');
+      sessionStorage.removeItem('nem_auth_role');
+      sessionStorage.removeItem('nem_preview_mode');
       state.isAuthenticated = false;
       state.currentUser = null;
       state.authenticatedRole = null;
@@ -782,7 +782,7 @@ export function toggleAutoRefresh() {
   if (state.autoRefreshOn) {
     if (btn) {
       btn.setAttribute('aria-pressed', 'true');
-      btn.className = 'soc-btn soc-btn-outline soc-btn-sm';
+      btn.className = 'nem-btn nem-btn-outline nem-btn-sm';
     }
     if (label) {
       label.textContent = 'Auto: ON';
@@ -795,7 +795,7 @@ export function toggleAutoRefresh() {
   } else {
     if (btn) {
       btn.setAttribute('aria-pressed', 'false');
-      btn.className = 'soc-btn soc-btn-secondary soc-btn-sm';
+      btn.className = 'nem-btn nem-btn-secondary nem-btn-sm';
     }
     if (label) {
       label.textContent = 'Auto: OFF';
@@ -848,7 +848,7 @@ export function toggleScenarioFormAccordion() {
 }
 
 
-// Theme Controller (Light / Dark Mode for 24/7 SOC Video Wall)
+// Theme Controller (Light / Dark Mode for 24/7 Operations Video Wall)
 export function getCurrentTheme() {
   return document.documentElement.getAttribute('data-theme') || 'light';
 }
@@ -883,7 +883,7 @@ export function setTheme(theme) {
     document.documentElement.style.colorScheme = targetTheme;
   }
   try {
-    localStorage.setItem('soc-theme', targetTheme);
+    localStorage.setItem('nem-theme', targetTheme);
   } catch (e) {
     // Sandbox or private browsing storage error ignored
   }
@@ -950,7 +950,7 @@ document.addEventListener('click', (e) => {
 });
 
 // Global event listeners and HTMX lifecycle hooks
-// Centralized SOC Keyboard Controller (Guarded Navigation & Top-layer Escape Priority)
+// Centralized Network Event Management Keyboard Controller (Guarded Navigation & Top-layer Escape Priority)
 let selectedAlertRowIndex = -1;
 
 export function handleCentralKeyDown(e) {
@@ -1033,7 +1033,7 @@ export function handleCentralKeyDown(e) {
   // Phim tat '/': Nhay nhanh con tro vao o tim kiem Alert Search
   if (e.key === '/') {
     const searchInput = document.getElementById('al-search') ||
-                        document.querySelector('.soc-search-input');
+                        document.querySelector('.nem-search-input');
     if (searchInput) {
       e.preventDefault();
       searchInput.focus();
@@ -1105,11 +1105,11 @@ document.addEventListener('htmx:afterSwap', (evt) => {
 
 // HTMX error handler
 document.addEventListener('htmx:responseError', () => {
-  showToast('error', 'Network error: could not fetch SOC data');
+  showToast('error', 'Network error: could not fetch monitoring data');
 });
 
 // Measurement verification helper
-window.measureSOCAcceptance = function () {
+window.measureNemAcceptance = function () {
   const sb = document.getElementById('app-sidebar')?.getBoundingClientRect();
   const kpi = document.getElementById('ov-kpi-strip')?.getBoundingClientRect();
   const rows = document.querySelectorAll('#ov-queue-container .queue-row');
@@ -1147,7 +1147,7 @@ export function toggleRowMenu(menuId, event) {
     if (wrap) wrap.classList.add('menu-open');
 
     // Collision detection: check if menu overflows bottom of table wrap or window
-    const tableWrap = menu.closest('.soc-table-wrap');
+    const tableWrap = menu.closest('.nem-table-wrap');
     const btn = wrap ? wrap.querySelector('button') : menu.previousElementSibling;
     const btnRect = btn ? btn.getBoundingClientRect() : menu.parentElement.getBoundingClientRect();
     const menuHeight = menu.offsetHeight || 76;
@@ -1263,15 +1263,15 @@ function handleUnauthenticatedState(isHashSignIn) {
   state.currentUser = null;
   state.authenticatedRole = null;
   state.currentRole = 'guest';
-  sessionStorage.removeItem('soc_auth_user');
-  sessionStorage.removeItem('soc_auth_role');
+  sessionStorage.removeItem('nem_auth_user');
+  sessionStorage.removeItem('nem_auth_role');
 
   if (window.location.protocol !== 'file:') {
     window.location.href = '/login';
     return;
   }
 
-  const isPreviewMode = sessionStorage.getItem('soc_preview_mode') === 'true';
+  const isPreviewMode = sessionStorage.getItem('nem_preview_mode') === 'true';
 
   const nameEl = document.getElementById('topbar-analyst-name');
   if (nameEl) nameEl.textContent = 'Preview demo';
@@ -1290,7 +1290,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Ghi nhận cờ guest nếu được chuyển hướng từ /login
   const urlParams = new URLSearchParams(window.location.search);
   if (window.location.protocol === 'file:' && urlParams.get('preview') === '1') {
-    sessionStorage.setItem('soc_preview_mode', 'true');
+    sessionStorage.setItem('nem_preview_mode', 'true');
   }
 
   syncActiveNav(window.location.pathname);
@@ -1322,9 +1322,9 @@ window.addEventListener('DOMContentLoaded', () => {
         state.isAuthenticated = true;
         state.currentUser = data.username;
         state.authenticatedRole = data.role || null;
-        sessionStorage.removeItem('soc_preview_mode');
-        sessionStorage.removeItem('soc_auth_user');
-        sessionStorage.removeItem('soc_auth_role');
+        sessionStorage.removeItem('nem_preview_mode');
+        sessionStorage.removeItem('nem_auth_user');
+        sessionStorage.removeItem('nem_auth_role');
 
         const nameEl = document.getElementById('topbar-analyst-name');
         if (nameEl) nameEl.textContent = data.username;
@@ -1343,8 +1343,8 @@ window.addEventListener('DOMContentLoaded', () => {
     .catch(() => {
       // Static Offline / Dual-Mode Preview Fallback
       const isStandalone = window.location.protocol === 'file:';
-      const savedUser = isStandalone ? sessionStorage.getItem('soc_auth_user') : null;
-      const savedRole = isStandalone ? sessionStorage.getItem('soc_auth_role') : null;
+      const savedUser = isStandalone ? sessionStorage.getItem('nem_auth_user') : null;
+      const savedRole = isStandalone ? sessionStorage.getItem('nem_auth_role') : null;
       if (isStandalone && savedUser) {
         state.isAuthenticated = true;
         state.currentUser = savedUser;
@@ -1409,7 +1409,7 @@ export function selectDispositionOption(e, value, label) {
   // Đánh dấu mục đang chọn
   const menu = document.getElementById('dw-disposition-menu');
   if (menu) {
-    menu.querySelectorAll('.soc-custom-select-item').forEach((item) => {
+    menu.querySelectorAll('.nem-custom-select-item').forEach((item) => {
       const isSelected = item.getAttribute('data-value') === value;
       item.classList.toggle('selected', isSelected);
       item.setAttribute('aria-selected', String(isSelected));

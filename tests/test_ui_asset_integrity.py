@@ -44,7 +44,7 @@ def test_dynamic_client_does_not_embed_demo_credentials_or_guest_bypass():
     dynamic_sources.extend((ROOT / "templates").rglob("*.html"))
     combined = "\n".join(path.read_text(encoding="utf-8") for path in dynamic_sources)
 
-    assert "vnpt-soc-2026" not in combined
+    assert "vnpt-nem-2026" not in combined
     assert "?guest=1" not in combined
     assert "auth/guest" not in combined
 

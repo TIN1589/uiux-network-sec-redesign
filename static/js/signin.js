@@ -1,5 +1,5 @@
 /**
- * Điểm khởi nhập JavaScript chính (Entry Module) cho màn hình đăng nhập VNPT SOC.
+ * Điểm khởi nhập JavaScript chính (Entry Module) cho màn hình đăng nhập Network Event Management.
  * Tuân thủ tiêu chuẩn ES Modules, không sử dụng bundler hay thư viện bên thứ ba.
  */
 
