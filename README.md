@@ -7,7 +7,7 @@
 
 ## Quick Preview (Dành cho người thẩm định & Thành viên)
 
-Bạn có thể chạy dự án bằng **1 trong 2 cách** tùy vào nhu cầu:
+Bạn có thể chạy dự án bằng **1 trong 3 cách** tùy vào nhu cầu:
 
 ### Cách 1: Xem nhanh giao diện tĩnh (Zero Setup - Standalone Preview)
 *Phù hợp cho người thẩm định hoặc thành viên muốn xem nhanh UI/UX mà không cần cài đặt Python:*
@@ -35,6 +35,20 @@ Bạn có thể chạy dự án bằng **1 trong 2 cách** tùy vào nhu cầu:
    - Máy tính cá nhân (Localhost): **[http://127.0.0.1:8000/login](http://127.0.0.1:8000/login)**
    - Thiết bị di động / LAN: **`http://<LAN-IP>:8000/login`**
    - Toàn bộ trang dashboard Dynamic, HTMX partial và read API đều yêu cầu session hợp lệ phía server.
+
+### Cách 3: Chế độ `/api/v1` Console (Kết nối Backend OpenAPI 3.1.0)
+*Phù hợp khi kết nối với backend tác chiến ngoài chạy OpenAPI 3.1.0 tại `/api/v1`:*
+
+1. Mở trực tiếp route **`/console`** khi server đang chạy ở chế độ mặc định (`APP_MODE=legacy`), hoặc đặt `APP_MODE=api_v1` để phục vụ `/console` ngay tại route `/`:
+   ```powershell
+   $env:APP_MODE="api_v1"
+   $env:API_BASE_URL="http://localhost:8000/api/v1"
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8080
+   ```
+2. Cơ chế tích hợp:
+   - **Xác thực Bearer JWT trên RAM**: Token chỉ lưu trong bộ nhớ JavaScript (`credentials: 'omit'`), không lưu `localStorage`/`sessionStorage`.
+   - **Dynamic CSP `connect-src`**: Middleware tự động bổ sung origin từ `API_BASE_URL` vào `Content-Security-Policy`.
+   - **Phân quyền RBAC 3 vai trò**: Hỗ trợ `admin`, `analyst`, `viewer` trên toàn bộ view P0, P1 và P2.
 
 ### Tài khoản thật và cấu hình production
 
@@ -230,7 +244,8 @@ Dự án sử dụng kiến trúc Hypermedia-Driven hiệu năng cao, giảm thi
 redesign/
 ├── app/
 │   ├── __init__.py         # Public package interface; re-export FastAPI app cho tests/tooling
-│   ├── main.py             # FastAPI app, API endpoints & in-memory state store
+│   ├── auth_store.py       # SQLite persistent store cho users, sessions, WebAuthn credentials & challenges
+│   ├── main.py             # FastAPI app, API endpoints, /console shell & in-memory state store
 │   └── ui/
 │       ├── __init__.py         # Khởi tạo gói UI
 │       ├── mock_feed.py        # Sinh log RFC 5737 TEST-NET giả lập (Pure generator, Zero RAM leak)
@@ -245,6 +260,7 @@ redesign/
 │   │   ├── reset.css           # CSS Reset chuẩn, tùy biến scrollbar, focus ring, font 16px iOS
 │   │   ├── layout.css          # Responsive shell (Desktop 248px, Tablet 72px rail, Mobile drawer)
 │   │   ├── components.css      # Cards, badges, bảng dữ liệu, nút bấm, drawer, rules min-width 680px
+│   │   ├── console_v1.css      # Giao diện /console (/api/v1) & bố cục responsive mobile 375px
 │   │   ├── charts.css          # Kích thước khung vẽ biểu đồ & custom legend
 │   │   └── style.css           # Master stylesheet tổng hợp
 │   ├── fonts/                  # Font tự host chuẩn woff2 (Inter Variable, JetBrains Mono)
@@ -263,8 +279,20 @@ redesign/
 │       ├── feed-scheduler.js   # 1 timer duy nhất, visibility guard (Zero RAM accumulation)
 │       ├── htmx-glue.js        # Hook sự kiện HTMX 422 swap và quản lý focus
 │       ├── app.js              # Coordinator chính, điều phối drawer, dropdown & auth guard
-│       ├── charts.js           # Quản lý khởi tạo & hủy biểu đồ Chart.js (Memory leak guard, DPR <= 2)
-│       └── toast.js            # Hệ thống thông báo nổi (Accessible Toasts)
+│       ├── charts.js           # Quản lý khởi tạo & hủy biểu đồ Chart.js (Memory leak guard, đồng bộ devicePixelRatio tự nhiên)
+│       ├── passkey-manager.js  # Đăng ký, liệt kê và thu hồi Passkey (WebAuthn) trong menu tài khoản
+│       ├── theme-init.js       # Đồng bộ theme sớm trong <head> trước first paint (chống FOUC, chuẩn CSP)
+│       ├── toast.js            # Hệ thống thông báo nổi (Accessible Toasts)
+│       ├── v1/                 # Frontend SPA kết nối /api/v1 (OpenAPI 3.1.0)
+│       │   ├── api-client.js   # HTTP client Bearer in-memory, map lỗi 400..503 & CSV export
+│       │   ├── console-app.js  # Router & shell điều phối cho /console
+│       │   ├── formatters.js   # Chuẩn hóa định dạng KPI, thời gian & validate dải 90 ngày
+│       │   ├── rbac.js         # Ma trận phân quyền 3 vai trò (admin, analyst, viewer)
+│       │   ├── views-p0.js     # Views P0: Dashboard, Events, Alerts, Topology, Reports
+│       │   └── views-p1-p2.js  # Views P1/P2: Devices, Users, Rules, Audit Logs
+│       └── __tests__/          # Unit test JS (node --test)
+│           ├── api-v1-client.test.mjs  # Kiểm thử /api/v1 client, formatters & RBAC
+│           └── feed-scheduler.test.mjs # Kiểm thử Visibility Guard & polling interval
 ├── templates/
 │   ├── base.html               # Layout khung ứng dụng Network Monitoring Dashboard (PWA links, splash overlay)
 │   ├── base_public.html        # Layout trang đăng nhập công khai (No Chart.js, CSP nonce)
@@ -281,8 +309,8 @@ redesign/
 │   │   └── _status_pill.html   # Status pill trạng thái hệ thống
 │   ├── macros/
 │   │   └── fields.html         # Macro Jinja2 render form fields kèm icon
-│   ├── components/             # Các thành phần tái sử dụng dashboard (kèm pwa_prompt.html)
-│   ├── pages/                  # Các trang đầy đủ dashboard
+│   ├── components/             # Các thành phần tái sử dụng dashboard (passkey_manager.html, pwa_prompt.html, ...)
+│   ├── pages/                  # Các trang đầy đủ dashboard (gồm console_v1.html cho /console)
 │   └── partials/               # Fragment HTML phục vụ HTMX swapping
 ├── tests/                      # Bộ kiểm thử tự động Pytest
 ├── scripts/                    # Tooling tạo evidence có thể chạy lại
@@ -290,6 +318,7 @@ redesign/
 ├── scratch/                    # Chẩn đoán/thử nghiệm cục bộ; bị Git ignore
 ├── graphify-out/               # Knowledge graph sinh tự động; bị Git ignore
 ├── .graphifyignore             # Giới hạn corpus vào source/test/doc có ý nghĩa
+├── .env.example                # Mẫu biến môi trường (Auth SQLite, WebAuthn, APP_MODE, API_BASE_URL)
 ├── run.py                      # Script khởi chạy server hỗ trợ LAN IP cho mobile
 ├── index.html                  # Bản preview tĩnh độc lập (Standalone Preview)
 ├── requirements.txt            # Danh sách dependencies
@@ -341,6 +370,8 @@ Hệ thống quy chuẩn thiết kế được định nghĩa tập trung qua c�
 6. **Trang Đăng nhập độc lập chuẩn N4.2**: Thiết kế Full-page 50/50 CSS Grid với 2 hiệu ứng nền (Topology SVG packet animation và Live log feed HTMX), Progressive Enhancement hoạt động cả khi tắt JS, và bảo mật CSP Strict nonce.
 7. **PWA & Trải nghiệm Di động iOS Safari WebKit (Standalone Mode)**: Hỗ trợ cài đặt màn hình chính (Add to Home Screen - A2HS), khử chớp màn hình trắng với 11 kích thước Apple Touch Startup Splash Screens, đệm Safe-Area Inset cho Dynamic Island và Status Bar Notch, chống phóng to tự động (Auto-zoom font 16px) và trang thông báo ngoại tuyến (Offline fallback).
 8. **Hệ thống Hoạt họa Vi mô Topology Constellation (Micro-Motion Engine)**: 3 tầng hiệu ứng chuyển động GPU đạt 60 FPS (Constellation Drift 28s, Edge Breathing 8s, Node Twinkle & Core Beacon Glow 4s), khắc phục triệt để lỗi đứng hình trên Google Chrome Windows qua thuộc tính `data-motion="on"`, và tuân thủ tuyệt đối chuẩn Accessibility (`prefers-reduced-motion: reduce`).
+9. **Console vận hành `/console` (`/api/v1` OpenAPI 3.1.0)**: Tích hợp đầy đủ P0 (Dashboard, Events, Alerts, Topology, Reports), P1 (Devices), P2 Admin (Users, Rules, Audit Logs) với Bearer JWT lưu hoàn toàn trên RAM (`credentials: 'omit'`), dynamic CSP `connect-src`, và phân quyền RBAC 3 vai trò (`admin`, `analyst`, `viewer`).
+10. **Xác thực bền vững SQLite & Passkey (WebAuthn)**: Quản lý vòng đời tài khoản qua CLI `scripts/manage_auth.py`, đăng nhập discoverable Passkey không cần username, và fail-closed `DEMO_MODE=false` trên production.
 
 ---
 
@@ -370,8 +401,8 @@ Hệ thống được thiết kế theo nguyên lý **Minimal Footprint Architec
 4. **Hiệu ứng đồ họa thuần CSS (Zero JS Animation Loop)**:
    - Hiệu ứng gói tin mạng di chuyển dọc đường nối topology được thực thi 100% bằng CSS Modern `@keyframes` kết hợp `offset-path: path(...)`. Trình duyệt tính toán trực tiếp trên GPU Compositor mà không tiêu hao CPU/RAM của JavaScript main thread.
    - Khi người dùng bật `prefers-reduced-motion: reduce`, toàn bộ hoạt họa và packet SVG tự động chuyển thành `display: none;`, triệt tiêu 100% tài nguyên tính toán.
-5. **Tối ưu RAM Canvas & Phòng chống tiêu diệt tiến trình iOS Jetsam**:
-   - Trên màn hình Apple Super Retina XDR (3x pixel ratio), thuộc tính `Chart.defaults.devicePixelRatio` được giới hạn tối đa là `2`. Giải pháp này giảm hơn 50% dung lượng bộ nhớ đệm bitmap canvas trong khi vẫn duy trì độ sắc nét hoàn mỹ.
+5. **Đồng bộ Retina Canvas & Phòng chống tiêu diệt tiến trình iOS Jetsam**:
+   - Trong `static/js/charts.js`, thuộc tính `Chart.defaults.devicePixelRatio` được đồng bộ theo `window.devicePixelRatio || 1` để tránh lệch tọa độ canvas trên màn hình Retina/High-DPI.
    - Trình nghe sự kiện `visibilitychange` tự động ngắt chu kỳ auto-refresh khi tab chuyển sang trạng thái ẩn (`document.hidden`), bảo vệ thời lượng pin và ngăn chặn hệ điều hành iOS kích hoạt cơ chế Jetsam dọn dẹp tab nền.
 
 ### 3. Danh mục 5 Giả định Kỹ thuật (Assumptions Reference)
@@ -391,5 +422,26 @@ Khởi chạy UI server kết nối tới Operational API (`/api/v1`) qua route 
 ```powershell
 $env:APP_MODE="api_v1"
 $env:API_BASE_URL="http://localhost:8000/api/v1"
-uvicorn app.main:app --host 127.0.0.1 --port 8080
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8080
+```
+
+Phạm vi view & bảo mật của `/console`:
+- **P0 (Operational)**: Dashboard, Events, Alerts, Topology, Reports (xuất CSV đọc `Content-Disposition` và header `X-Report-Truncated`).
+- **P1 & P2 (Admin)**: Devices, Users, Rules, Audit Logs.
+- **Bảo mật**: Token Bearer lưu trong closure JS (`credentials: 'omit'`), mã `401` xóa token ngay, mã `403` giữ token và báo thiếu quyền, đồng thời `security_headers_middleware` tự động bổ sung origin từ `API_BASE_URL` vào CSP `connect-src`.
+
+### 5. Kiểm thử tự động (Verification Suites)
+
+```powershell
+# 1. Unit & integration tests (Python)
+.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_browser_behavior.py --ignore=tests/test_passkey_e2e.py --ignore=tests/test_api_v1_console.py
+
+# 2. Playwright E2E tests (chạy khi đã bật server local ở cổng 8000 với ENV=test, DEMO_MODE=true)
+.\.venv\Scripts\python.exe -m pytest -q tests/test_api_v1_console.py tests/test_browser_behavior.py tests/test_passkey_e2e.py
+
+# 3. Bộ nghiệm thu tự động cô lập + sinh minh chứng ngoài Git (evidence/manual_acceptance_auto/)
+.\.venv\Scripts\python.exe scripts/run_manual_acceptance.py --require-clean
+
+# 4. Unit tests cho JavaScript modules
+node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-scheduler.test.mjs
 ```
