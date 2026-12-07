@@ -1415,7 +1415,7 @@
 
     </div>
 
-    <a data-min-role="tier2" href="/api/export/alerts.csv" download="soc_alerts_export.csv" class="nem-btn nem-btn-outline">
+    <a data-min-role="tier2" href="/api/export/alerts.csv" download="nem_alerts_export.csv" class="nem-btn nem-btn-outline">
 
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
 
@@ -3048,7 +3048,7 @@
 
     </div>
 
-    <a data-min-role="tier2" href="/api/export/scenarios.csv" download="soc_attack_scenarios.csv" class="nem-btn nem-btn-outline">
+    <a data-min-role="tier2" href="/api/export/scenarios.csv" download="nem_attack_scenarios.csv" class="nem-btn nem-btn-outline">
 
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
 
@@ -4561,7 +4561,7 @@
 
         </h1>
 
-        <p style="color: #A8A29E; font-size: 16px; margin-top: 16px;">Security Operations Center</p>
+        <p style="color: #A8A29E; font-size: 16px; margin-top: 16px;">Network Event Management</p>
 
       </div>
 
@@ -5326,7 +5326,7 @@
 
           window.continueAsGuest = function() {
 
-            sessionStorage.setItem('soc_preview_mode', 'true');
+            sessionStorage.setItem('nem_preview_mode', 'true');
 
             window.closeSignInModal();
 
@@ -5578,11 +5578,11 @@
 
             const assignedRole = user.toLowerCase().includes('tier2') ? 'tier2' : (user.toLowerCase().includes('tier1') ? 'tier1' : 'admin');
 
-            sessionStorage.removeItem('soc_preview_mode');
+            sessionStorage.removeItem('nem_preview_mode');
 
-            sessionStorage.setItem('soc_auth_user', user);
+            sessionStorage.setItem('nem_auth_user', user);
 
-            sessionStorage.setItem('soc_auth_role', assignedRole);
+            sessionStorage.setItem('nem_auth_role', assignedRole);
 
             const analystNameEl = document.getElementById('topbar-analyst-name');
 
@@ -5606,11 +5606,11 @@
 
           window.handleSignOut = function() {
 
-            sessionStorage.removeItem('soc_auth_user');
+            sessionStorage.removeItem('nem_auth_user');
 
-            sessionStorage.removeItem('soc_auth_role');
+            sessionStorage.removeItem('nem_auth_role');
 
-            sessionStorage.removeItem('soc_preview_mode');
+            sessionStorage.removeItem('nem_preview_mode');
 
             const nameEl = document.getElementById('topbar-analyst-name');
 
@@ -5699,9 +5699,9 @@
 
         } else {
 
-          const savedUser = sessionStorage.getItem('soc_auth_user');
+          const savedUser = sessionStorage.getItem('nem_auth_user');
 
-          const isPreviewMode = sessionStorage.getItem('soc_preview_mode') === 'true';
+          const isPreviewMode = sessionStorage.getItem('nem_preview_mode') === 'true';
 
           if (savedUser) {
 
