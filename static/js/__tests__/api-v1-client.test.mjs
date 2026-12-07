@@ -140,8 +140,8 @@ test('KPI formatters and 90-day range validation follow contract strictly', () =
   assert.equal(formatLinkAvailability(null), 'N/A');
   assert.equal(formatLinkAvailability(99.5), '99.50%');
 
-  const sev = normalizeCounts({ critical: 3 }, ['critical', 'high', 'medium', 'low', 'info']);
-  assert.deepEqual(sev, { critical: 3, high: 0, medium: 0, low: 0, info: 0 });
+  const sev = normalizeCounts({ critical: 3 }, ['critical', 'high', 'medium', 'low']);
+  assert.deepEqual(sev, { critical: 3, high: 0, medium: 0, low: 0 });
 
   const tooLong = buildTimeRangeParams({
     period: 'custom',

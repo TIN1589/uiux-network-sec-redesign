@@ -2,8 +2,24 @@
  * Pure formatting, KPI normalization, RFC 3339 UTC window helpers, and XSS-safe DOM builders.
  */
 
-export const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low', 'info'];
-export const CATEGORY_KEYS = ['routing', 'interface', 'security', 'system', 'availability'];
+export const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low'];
+export const CATEGORY_KEYS = ['interface', 'routing', 'authentication', 'firewall', 'configuration', 'security'];
+export const EVENT_TYPE_KEYS = [
+  'link_up',
+  'link_down',
+  'port_flap',
+  'routing_neighbor_down',
+  'routing_neighbor_up',
+  'routing_neighbor_state_change',
+  'configuration_change',
+  'login_failure',
+  'acl_deny',
+  'port_security',
+];
+export const EVENT_VENDOR_KEYS = ['cisco', 'mikrotik', 'pfsense'];
+export const DEVICE_TYPE_KEYS = ['router', 'switch', 'firewall', 'server', 'segment', 'other'];
+export const ALERT_STATUS_KEYS = ['new', 'acknowledged', 'resolved'];
+export const RULE_GROUP_BY_KEYS = ['device_name', 'interface_name', 'source_ip', 'vendor'];
 export const OSPF_STATES = ['up', 'down', 'transitioning', 'unknown'];
 export const DEVICE_STATUS_KEYS = ['active', 'stale', 'unknown', 'disabled'];
 

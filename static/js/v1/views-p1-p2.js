@@ -3,6 +3,12 @@
  */
 
 import {
+  CATEGORY_KEYS,
+  DEVICE_TYPE_KEYS,
+  EVENT_TYPE_KEYS,
+  EVENT_VENDOR_KEYS,
+  RULE_GROUP_BY_KEYS,
+  SEVERITY_KEYS,
   buildTimeRangeParams,
   clearEl,
   el,
@@ -51,17 +57,19 @@ export function createDevicesController(ctx) {
       const addrs = Array.isArray(device.source_addresses) ? device.source_addresses : [];
       body.appendChild(
         el('div', { className: 'v1-card' },
-          el('div', { style: 'font-weight:700; margin-bottom:6px;', text: device.device_name || device.hostname || deviceId }),
+          el('div', { style: 'font-weight:700; margin-bottom:6px;', text: device.name || device.hostname || deviceId }),
           el('div', { text: `Device ID: ${device.device_id || deviceId}` }),
-          el('div', { text: `Vendor / Role: ${device.vendor || '—'} / ${device.role || '—'}` }),
+          el('div', { text: `Type / Vendor: ${device.device_type || '—'} / ${device.vendor || '—'}` }),
           el('div', { text: `Management IP: ${device.management_ip || '—'}` }),
           el('div', { text: `Source Addresses: ${addrs.length ? addrs.join(', ') : '—'}` }),
-          el('div', { text: `Enabled: ${device.enabled === false ? 'disabled' : 'enabled'}` }),
+          el('div', { text: `Status: ${device.status || 'unknown'} · Enabled: ${device.enabled === false ? 'disabled' : 'enabled'}` }),
         ),
       );
 
       if (ctx.caps.deviceWrite) {
-        const nameIn = el('input', { id: 'v1-dev-edit-name', className: 'nem-input', value: device.device_name || device.hostname || '' });
+        const nameIn = el('input', { id: 'v1-dev-edit-name', className: 'nem-input', value: device.name || '' });
+        const typeSel = makeSelect('v1-dev-edit-type', DEVICE_TYPE_KEYS.map((t) => ({ value: t, label: t })), device.device_type || 'router');
+        const vendorSel = makeSelect('v1-dev-edit-vendor', [{ value: '', label: 'None' }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], device.vendor || '');
         const ipIn = el('input', { id: 'v1-dev-edit-ip', className: 'nem-input', value: device.management_ip || '' });
         const srcIn = el('input', { id: 'v1-dev-edit-sources', className: 'nem-input', value: addrs.join(', '), placeholder: 'Comma-separated source IPs' });
         const enChk = el('input', { id: 'v1-dev-edit-enabled', type: 'checkbox', className: 'nem-checkbox', checked: device.enabled !== false });
@@ -74,9 +82,11 @@ export function createDevicesController(ctx) {
             onSubmit: async (e) => {
               e.preventDefault();
               try {
-                // Always send complete source_addresses array on PATCH
+                // Always send complete source_addresses array on PATCH; strictly match DevicePatch schema
                 await ctx.api.updateDevice(deviceId, {
-                  device_name: nameIn.value.trim(),
+                  name: nameIn.value.trim(),
+                  device_type: typeSel.value,
+                  vendor: vendorSel.value || null,
                   management_ip: ipIn.value.trim() || null,
                   source_addresses: parseAddresses(srcIn.value),
                   enabled: enChk.checked,
@@ -88,7 +98,9 @@ export function createDevicesController(ctx) {
             },
           },
             el('h4', { style: 'margin:0;', text: 'Edit Device (sends full source_addresses)' }),
-            el('label', { text: 'Device Name' }), nameIn,
+            el('label', { text: 'Name' }), nameIn,
+            el('label', { text: 'Device Type' }), typeSel,
+            el('label', { text: 'Vendor' }), vendorSel,
             el('label', { text: 'Management IP' }), ipIn,
             el('label', { text: 'Source Addresses (full array sent on PATCH)' }), srcIn,
             el('label', { style: 'display:flex; align-items:center; gap:6px;' }, enChk, el('span', { text: 'Enabled' })),
@@ -163,6 +175,7 @@ export function createDevicesController(ctx) {
         const table = el('table', { className: 'v1-table' },
           el('thead', {}, el('tr', {},
             el('th', { text: 'Name' }),
+            el('th', { text: 'Type' }),
             el('th', { text: 'Vendor' }),
             el('th', { text: 'Management IP' }),
             el('th', { text: 'Source Addresses' }),
@@ -170,14 +183,15 @@ export function createDevicesController(ctx) {
             el('th', { text: 'Action' }),
           )),
           el('tbody', {}, ...pageData.items.map((d) => {
-            const did = d.device_id || d.id;
+            const did = d.device_id;
             const srcs = Array.isArray(d.source_addresses) ? d.source_addresses.join(', ') : '—';
             return el('tr', {},
-              el('td', { text: d.device_name || d.hostname || '—' }),
+              el('td', { text: d.name || d.hostname || '—' }),
+              el('td', { text: d.device_type || '—' }),
               el('td', { text: d.vendor || '—' }),
               el('td', { text: d.management_ip || '—' }),
               el('td', { text: srcs || '—' }),
-              el('td', { text: d.enabled === false ? 'disabled' : 'enabled' }),
+              el('td', { text: `${d.status || 'unknown'} (${d.enabled === false ? 'disabled' : 'enabled'})` }),
               el('td', {},
                 el('button', {
                   type: 'button',
@@ -197,7 +211,8 @@ export function createDevicesController(ctx) {
 
     if (ctx.caps.deviceWrite) {
       const cName = el('input', { id: 'v1-dev-new-name', className: 'nem-input', placeholder: 'edge-rtr-01', required: true });
-      const cVendor = el('input', { id: 'v1-dev-new-vendor', className: 'nem-input', placeholder: 'cisco' });
+      const cType = makeSelect('v1-dev-new-type', DEVICE_TYPE_KEYS.map((t) => ({ value: t, label: t })), 'router');
+      const cVendor = makeSelect('v1-dev-new-vendor', [{ value: '', label: 'None' }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], 'cisco');
       const cIp = el('input', { id: 'v1-dev-new-ip', className: 'nem-input', placeholder: '10.10.1.1' });
       const cSrc = el('input', { id: 'v1-dev-new-sources', className: 'nem-input', placeholder: '10.10.1.1, 10.10.1.2' });
       const cMsg = el('div', { id: 'v1-dev-create-msg', className: 'v1-page-sub' });
@@ -209,9 +224,10 @@ export function createDevicesController(ctx) {
             e.preventDefault();
             try {
               await ctx.api.createDevice({
-                device_name: cName.value.trim(),
-                vendor: cVendor.value.trim() || undefined,
-                management_ip: cIp.value.trim() || undefined,
+                name: cName.value.trim(),
+                device_type: cType.value,
+                vendor: cVendor.value || null,
+                management_ip: cIp.value.trim() || null,
                 source_addresses: parseAddresses(cSrc.value),
                 enabled: true,
               });
@@ -224,6 +240,7 @@ export function createDevicesController(ctx) {
           },
         },
           el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-name', text: 'New Device Name' }), cName),
+          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-type', text: 'Device Type' }), cType),
           el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-vendor', text: 'Vendor' }), cVendor),
           el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-ip', text: 'Management IP' }), cIp),
           el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-sources', text: 'Source Addresses' }), cSrc),
@@ -361,7 +378,7 @@ export function createUsersController(ctx) {
             return;
           }
           try {
-            await ctx.api.createUser({ username: newU.value.trim(), role: newRole.value, password, enabled: true });
+            await ctx.api.createUser({ username: newU.value.trim(), role: newRole.value, password });
             newU.value = '';
             statusBox.className = 'v1-banner v1-banner--info';
             statusBox.textContent = 'User created.';
@@ -415,18 +432,21 @@ export function createRulesController(ctx) {
         const table = el('table', { className: 'v1-table' },
           el('thead', {}, el('tr', {},
             el('th', { text: 'Rule ID' }),
+            el('th', { text: 'Name' }),
             el('th', { text: 'Origin' }),
-            el('th', { text: 'Severity' }),
+            el('th', { text: 'Severity / Category' }),
             el('th', { text: 'Enabled' }),
             el('th', { text: 'Actions' }),
           )),
           el('tbody', {}, ...rules.map((r) => {
-            const rid = r.rule_id || r.id;
-            const isBuiltIn = Boolean(r.built_in);
+            const rid = r.id;
+            const isBuiltIn = r.origin === 'built_in';
+            const def = r.definition && typeof r.definition === 'object' ? r.definition : {};
             return el('tr', {},
               el('td', { style: 'font-family:monospace;', text: rid }),
+              el('td', { text: def.name || def.scope || rid }),
               el('td', {}, el('span', { className: 'v1-pill', text: isBuiltIn ? 'built_in' : 'custom' })),
-              el('td', { text: r.severity || '—' }),
+              el('td', { text: `${def.severity || '—'} / ${def.category || '—'}` }),
               el('td', { text: r.enabled === false ? 'disabled' : 'enabled' }),
               el('td', { style: 'display:flex; gap:6px; flex-wrap:wrap;' },
                 el('button', {
@@ -488,12 +508,10 @@ export function createRulesController(ctx) {
 
     const rId = el('input', { id: 'v1-rule-new-id', className: 'nem-input', placeholder: 'custom-ospf-flap', required: true });
     const rName = el('input', { id: 'v1-rule-new-name', className: 'nem-input', placeholder: 'OSPF Flap Threshold', required: true });
-    const rSev = makeSelect('v1-rule-new-sev', [
-      { value: 'critical', label: 'critical' },
-      { value: 'high', label: 'high' },
-      { value: 'medium', label: 'medium' },
-      { value: 'low', label: 'low' },
-    ], 'high');
+    const rSev = makeSelect('v1-rule-new-sev', SEVERITY_KEYS.map((s) => ({ value: s, label: s })), 'high');
+    const rCat = makeSelect('v1-rule-new-cat', CATEGORY_KEYS.map((c) => ({ value: c, label: c })), 'routing');
+    const rEvType = makeSelect('v1-rule-new-event-type', EVENT_TYPE_KEYS.map((t) => ({ value: t, label: t })), 'routing_neighbor_down');
+    const rGroupBy = makeSelect('v1-rule-new-group-by', RULE_GROUP_BY_KEYS.map((g) => ({ value: g, label: g })), 'device_name');
 
     root.appendChild(
       el('form', {
@@ -503,10 +521,15 @@ export function createRulesController(ctx) {
           e.preventDefault();
           try {
             await ctx.api.createRule({
-              rule_id: rId.value.trim(),
-              name: rName.value.trim(),
-              severity: rSev.value,
+              id: rId.value.trim(),
               enabled: true,
+              definition: {
+                name: rName.value.trim(),
+                severity: rSev.value,
+                category: rCat.value,
+                event_types: [rEvType.value],
+                group_by: [rGroupBy.value],
+              },
             });
             rId.value = '';
             rName.value = '';
@@ -522,6 +545,9 @@ export function createRulesController(ctx) {
         el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-id', text: 'Rule ID' }), rId),
         el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-name', text: 'Rule Name' }), rName),
         el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-sev', text: 'Severity' }), rSev),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-cat', text: 'Category' }), rCat),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-event-type', text: 'Event Type' }), rEvType),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-group-by', text: 'Group By' }), rGroupBy),
         el('button', { type: 'submit', id: 'v1-rule-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Create Rule' }),
       ),
     );
@@ -593,15 +619,17 @@ export function createAuditLogsController(ctx) {
             el('th', { text: 'Actor' }),
             el('th', { text: 'Action' }),
             el('th', { text: 'Outcome' }),
-            el('th', { text: 'Target' }),
+            el('th', { text: 'Resource' }),
+            el('th', { text: 'Request ID' }),
           )),
           el('tbody', {}, ...pageData.items.map((log) =>
             el('tr', {},
               el('td', { text: formatTimestamp(log.timestamp) }),
-              el('td', { text: log.actor || '—' }),
+              el('td', { text: log.actor_id || '—' }),
               el('td', { text: log.action || '—' }),
               el('td', { text: log.outcome || '—' }),
-              el('td', { text: log.target || log.resource || '—' }),
+              el('td', { text: `${log.resource_type || '—'}${log.resource_id ? `:${log.resource_id}` : ''}` }),
+              el('td', { text: log.request_id || '—' }),
             ),
           )),
         );

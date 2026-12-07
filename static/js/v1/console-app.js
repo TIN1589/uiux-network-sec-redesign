@@ -187,7 +187,7 @@ function bootstrap() {
       const health = await api.getStorageHealth();
       const status = String(health.status || 'unknown').toLowerCase();
       healthPill.textContent = `Storage: ${status} (Loki: ${health.loki || '?'}, PG: ${health.postgres || '?'})`;
-      healthPill.className = `v1-pill ${status === 'ok' || status === 'healthy' ? 'v1-pill--ok' : 'v1-pill--degraded'}`;
+      healthPill.className = `v1-pill ${status === 'ok' ? 'v1-pill--ok' : 'v1-pill--degraded'}`;
       return health;
     } catch (err) {
       healthPill.textContent = `Storage: unavailable (${err.status || 503})`;

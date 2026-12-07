@@ -8,8 +8,11 @@
  */
 
 import {
+  ALERT_STATUS_KEYS,
   CATEGORY_KEYS,
   DEVICE_STATUS_KEYS,
+  EVENT_TYPE_KEYS,
+  EVENT_VENDOR_KEYS,
   OSPF_STATES,
   SEVERITY_KEYS,
   buildTimeRangeParams,
@@ -151,13 +154,14 @@ export function createDashboardController(ctx) {
     container.appendChild(
       el('div', { className: 'v1-banner v1-banner--info', id: 'v1-coverage-start' },
         el('span', {
-          text: `PostgreSQL coverage_start: ${formatTimestamp(summary.coverage_start)} · Window: ${formatTimestamp(summary.window_start || summary.start)} → ${formatTimestamp(summary.window_end || summary.end)}`,
+          text: `PostgreSQL coverage_start: ${formatTimestamp(summary.coverage_start)} · Window: ${formatTimestamp(summary.start)} → ${formatTimestamp(summary.end)}`,
         }),
       ),
     );
 
     const totalEvents = Number(summary.total_events ?? 0);
-    const totalAlerts = Number(summary.total_alerts ?? summary.open_incidents ?? 0);
+    const activeIncidents = Number(summary.active_incidents ?? 0);
+    const resolvedIncidents = Number(summary.resolved_incidents ?? 0);
 
     // Primary KPI strip
     const kpiGrid = el('div', { className: 'v1-kpi-grid' },
@@ -166,8 +170,8 @@ export function createDashboardController(ctx) {
         el('div', { className: 'v1-kpi-value', id: 'kpi-total-events', text: String(totalEvents) }),
       ),
       el('div', { className: 'v1-card' },
-        el('div', { className: 'v1-kpi-label', text: 'Alerts / Incidents' }),
-        el('div', { className: 'v1-kpi-value', id: 'kpi-total-alerts', text: String(totalAlerts) }),
+        el('div', { className: 'v1-kpi-label', text: 'Active / Resolved Incidents' }),
+        el('div', { className: 'v1-kpi-value', id: 'kpi-total-alerts', text: `${activeIncidents} / ${resolvedIncidents}` }),
       ),
       el('div', { className: 'v1-card' },
         el('div', { className: 'v1-kpi-label', text: 'Registered Devices' }),
@@ -238,7 +242,7 @@ export function createDashboardController(ctx) {
           )),
           el('tbody', {}, ...summary.significant_events.map((ev) =>
             el('tr', {},
-              el('td', { text: formatTimestamp(ev.timestamp) }),
+              el('td', { text: formatTimestamp(ev.event_timestamp) }),
               el('td', { text: ev.device_name || '—' }),
               el('td', { text: ev.severity || '—' }),
               el('td', { text: ev.message || '—' }),
@@ -391,8 +395,9 @@ export function createEventsController(ctx) {
       try {
         const [detail, related] = await Promise.all([
           ctx.api.getEventDetail(eventId, { ...rangeParams, include_raw: includeRaw ? 'true' : 'false' }),
-          ctx.api.getRelatedEvents(eventId, { ...rangeParams, limit: 20 }).catch(() => ({ items: [] })),
+          ctx.api.getRelatedEvents(eventId, { ...rangeParams, limit: 20 }).catch(() => ({ incident_ids: [], related_event_ids: [] })),
         ]);
+        const ev = detail.event && typeof detail.event === 'object' ? detail.event : {};
 
         if (detail.payload_status === 'unavailable') {
           body.appendChild(
@@ -404,17 +409,18 @@ export function createEventsController(ctx) {
 
         const metaCard = el('div', { className: 'v1-card' },
           el('div', { style: 'font-size: 12px; color: var(--color-text-muted); margin-bottom: 6px;', text: `Event ID: ${detail.event_id || eventId}` }),
-          el('div', { text: `Timestamp: ${formatTimestamp(detail.timestamp)}` }),
-          el('div', { text: `Device: ${detail.device_name || '—'} (${detail.device_id || 'unmapped'})` }),
-          el('div', { text: `Severity / Category: ${detail.severity || '—'} / ${detail.category || '—'}` }),
-          el('div', { text: `Event Type / Vendor: ${detail.event_type || '—'} / ${detail.vendor || '—'}` }),
+          el('div', { text: `Timestamp: ${formatTimestamp(ev.event_timestamp)}` }),
+          el('div', { text: `Device: ${ev.device_name || '—'} (${ev.device_id || 'unmapped'})` }),
+          el('div', { text: `Severity / Category: ${ev.severity || '—'} / ${ev.category || '—'}` }),
+          el('div', { text: `Event Type / Vendor: ${ev.event_type || '—'} / ${ev.vendor || '—'}` }),
+          el('div', { text: `Parsing / Correlation: ${detail.parsing_status || '—'} / ${detail.correlation_status || '—'}` }),
           el('div', { text: `Payload Status: ${detail.payload_status || 'available'}` }),
         );
         body.appendChild(metaCard);
 
         // XSS-safe plain text message
         body.appendChild(el('h4', { style: 'margin: 4px 0;', text: 'Normalized Message' }));
-        body.appendChild(el('pre', { className: 'v1-mono-pre', id: 'v1-event-message-pre', text: detail.message || '—' }));
+        body.appendChild(el('pre', { className: 'v1-mono-pre', id: 'v1-event-message-pre', text: ev.message || '—' }));
 
         if (ctx.caps.includeRaw) {
           const rawHeader = el('div', { style: 'display:flex; justify-content:space-between; align-items:center; gap:8px;' },
@@ -435,20 +441,17 @@ export function createEventsController(ctx) {
           }));
         }
 
-        const relItems = Array.isArray(related?.items) ? related.items : (Array.isArray(related) ? related : []);
-        body.appendChild(el('h4', { style: 'margin: 8px 0 4px;', text: `Related Events (${relItems.length})` }));
-        if (relItems.length === 0) {
-          body.appendChild(el('div', { className: 'v1-page-sub', text: 'No related events found.' }));
+        const relIncidentIds = Array.isArray(related?.incident_ids) ? related.incident_ids : [];
+        const relEventIds = Array.isArray(related?.related_event_ids) ? related.related_event_ids : [];
+        body.appendChild(el('h4', { style: 'margin: 8px 0 4px;', text: `Related Incidents (${relIncidentIds.length}) & Events (${relEventIds.length})` }));
+        if (relIncidentIds.length === 0 && relEventIds.length === 0) {
+          body.appendChild(el('div', { className: 'v1-page-sub', text: 'No related incidents or events found.' }));
         } else {
-          const list = el('div', { style: 'display:flex; flex-direction:column; gap:6px;' },
-            ...relItems.map((rel) =>
-              el('div', { className: 'v1-card', style: 'padding: 10px;' },
-                el('div', { style: 'font-size: 12px; font-weight: 600;', text: `${rel.event_type || 'event'} · ${rel.severity || '—'} · ${formatTimestamp(rel.timestamp)}` }),
-                el('div', { style: 'font-size: 12px;', text: rel.message || rel.event_id || '' }),
-              ),
-            ),
-          );
-          body.appendChild(list);
+          body.appendChild(el('pre', {
+            className: 'v1-mono-pre',
+            id: 'v1-event-relations-pre',
+            text: JSON.stringify({ incident_ids: relIncidentIds, related_event_ids: relEventIds }, null, 2),
+          }));
         }
       } catch (err) {
         body.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
@@ -495,8 +498,8 @@ export function createEventsController(ctx) {
       const devNameInput = el('input', { id: 'v1-ev-device-name', className: 'nem-input', placeholder: 'Device name', value: catalogState.device_name });
       const sevSel = makeSelect('v1-ev-severity', [{ value: '', label: 'All' }, ...SEVERITY_KEYS.map((s) => ({ value: s, label: s }))], catalogState.severity);
       const catSel = makeSelect('v1-ev-category', [{ value: '', label: 'All' }, ...CATEGORY_KEYS.map((c) => ({ value: c, label: c }))], catalogState.category);
-      const typeInput = el('input', { id: 'v1-ev-type', className: 'nem-input', placeholder: 'event_type', value: catalogState.event_type });
-      const vendorInput = el('input', { id: 'v1-ev-vendor', className: 'nem-input', placeholder: 'vendor', value: catalogState.vendor });
+      const typeInput = makeSelect('v1-ev-type', [{ value: '', label: 'All event types' }, ...EVENT_TYPE_KEYS.map((t) => ({ value: t, label: t }))], catalogState.event_type);
+      const vendorInput = makeSelect('v1-ev-vendor', [{ value: '', label: 'All vendors' }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], catalogState.vendor);
       const searchInput = el('input', { id: 'v1-ev-search', className: 'nem-input', placeholder: 'Search message…', value: catalogState.search });
       const sortSel = makeSelect('v1-ev-sort', [{ value: 'desc', label: 'Newest first (desc)' }, { value: 'asc', label: 'Oldest first (asc)' }], catalogState.sort);
       const sizeInput = el('input', { id: 'v1-ev-page-size', type: 'number', min: 1, max: 200, className: 'nem-input', value: catalogState.page_size });
@@ -562,7 +565,7 @@ export function createEventsController(ctx) {
             )),
             el('tbody', {}, ...pageData.items.map((ev) =>
               el('tr', {},
-                el('td', { text: formatTimestamp(ev.timestamp) }),
+                el('td', { text: formatTimestamp(ev.event_timestamp) }),
                 el('td', { text: ev.device_name || '—' }),
                 el('td', { text: ev.severity || '—' }),
                 el('td', { text: ev.category || '—' }),
@@ -793,7 +796,7 @@ export function createAlertsController(ctx) {
               id: 'v1-alert-grafana-btn',
               className: 'nem-btn nem-btn-outline nem-btn-sm',
               text: 'Mở trên Grafana',
-              onClick: () => openGrafanaIncident(alert.alert_id || alertId),
+              onClick: () => openGrafanaIncident(alert.aggregate_id || alertId),
             }),
           ),
         );
@@ -803,7 +806,6 @@ export function createAlertsController(ctx) {
           const noteInput = el('input', { id: 'v1-alert-note-input', className: 'nem-input', placeholder: 'Operator note (optional)' });
           const statusOpts = [
             { value: 'acknowledged', label: 'acknowledged' },
-            { value: 'investigating', label: 'investigating' },
             { value: 'resolved', label: 'resolved' },
           ];
           if (ctx.caps.reopenAlertNew) {
@@ -893,10 +895,7 @@ export function createAlertsController(ctx) {
     const sevSel = makeSelect('v1-al-severity', [{ value: '', label: 'All' }, ...SEVERITY_KEYS.map((s) => ({ value: s, label: s }))], state.severity);
     const statusSel = makeSelect('v1-al-status', [
       { value: '', label: 'All' },
-      { value: 'new', label: 'new' },
-      { value: 'acknowledged', label: 'acknowledged' },
-      { value: 'investigating', label: 'investigating' },
-      { value: 'resolved', label: 'resolved' },
+      ...ALERT_STATUS_KEYS.map((st) => ({ value: st, label: st })),
     ], state.status);
     const devInput = el('input', { id: 'v1-al-device', className: 'nem-input', placeholder: 'Device name', value: state.device_name });
     const ruleInput = el('input', { id: 'v1-al-rule', className: 'nem-input', placeholder: 'Rule ID', value: state.rule_id });
@@ -935,7 +934,7 @@ export function createAlertsController(ctx) {
             el('th', { text: 'Actions' }),
           )),
           el('tbody', {}, ...pageData.items.map((a) => {
-            const aid = a.alert_id || a.aggregate_id || '';
+            const aid = a.aggregate_id || '';
             return el('tr', {},
               el('td', { style: 'font-family:monospace;', text: aid.slice(0, 12) }),
               el('td', { text: a.rule_id || '—' }),
@@ -1025,15 +1024,15 @@ export function createTopologyController(ctx) {
         inspectorCard.appendChild(el('div', { text: 'Synthetic placeholder for links where target is null (kind="unmapped").' }));
         return;
       }
-      inspectorCard.appendChild(el('div', { text: `Loading node ${node.device_id || node.id}…` }));
+      inspectorCard.appendChild(el('div', { text: `Loading node ${node.id}…` }));
       try {
-        const detail = await ctx.api.getTopologyNode(node.device_id || node.id);
+        const detail = await ctx.api.getTopologyNode(node.id);
         clearEl(inspectorCard);
-        inspectorCard.appendChild(el('h3', { style: 'margin:0 0 8px;', text: detail.label || detail.device_name || detail.device_id || node.id }));
-        inspectorCard.appendChild(el('div', { text: `Device ID: ${detail.device_id || detail.id || node.id}` }));
+        inspectorCard.appendChild(el('h3', { style: 'margin:0 0 8px;', text: detail.name || detail.id || node.id }));
+        inspectorCard.appendChild(el('div', { text: `Node ID: ${detail.id || node.id}` }));
         inspectorCard.appendChild(el('div', { text: `Management IP: ${detail.management_ip ? detail.management_ip : '—'}` }));
-        inspectorCard.appendChild(el('div', { text: `OSPF State: ${detail.ospf_state || detail.status || 'unknown'}` }));
-        inspectorCard.appendChild(el('div', { text: `Vendor / Role: ${detail.vendor || '—'} / ${detail.role || detail.kind || '—'}` }));
+        inspectorCard.appendChild(el('div', { text: `Node Status: ${detail.status || 'unknown'} · Active Incidents: ${detail.active_incident_count ?? 0}` }));
+        inspectorCard.appendChild(el('div', { text: `Vendor / Device Type: ${detail.vendor || '—'} / ${detail.device_type || '—'}` }));
       } catch (err) {
         clearEl(inspectorCard);
         inspectorCard.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
@@ -1063,13 +1062,13 @@ export function createTopologyController(ctx) {
       // Build node list safely adding "Unmapped / Unknown" when any link has target === null / kind === "unmapped"
       const nodes = rawNodes.map((n, idx) => ({
         ...n,
-        _nid: n.device_id || n.id || `node-${idx}`,
-        _label: n.label || n.device_name || n.device_id || n.id || `node-${idx}`,
+        _nid: n.id || `node-${idx}`,
+        _label: n.name || n.id || `node-${idx}`,
       }));
       const nodeMap = new Map(nodes.map((n) => [n._nid, n]));
       const needsUnmapped = rawLinks.some((l) => l.kind === 'unmapped' || l.target === null || l.target === undefined);
       if (needsUnmapped && !nodeMap.has('__unmapped__')) {
-        const unmappedNode = { _nid: '__unmapped__', _label: 'Unmapped / Unknown', kind: 'unmapped', ospf_state: 'unknown' };
+        const unmappedNode = { _nid: '__unmapped__', _label: 'Unmapped / Unknown', kind: 'unmapped', status: 'unknown' };
         nodes.push(unmappedNode);
         nodeMap.set('__unmapped__', unmappedNode);
       }
@@ -1102,8 +1101,8 @@ export function createTopologyController(ctx) {
         const targetId = (link.kind === 'unmapped' || link.target === null || link.target === undefined) ? '__unmapped__' : link.target;
         const dst = nodeMap.get(targetId);
         if (!src || !dst) continue;
-        const state = OSPF_STATES.includes(String(link.ospf_state || link.status || '').toLowerCase())
-          ? String(link.ospf_state || link.status).toLowerCase()
+        const state = OSPF_STATES.includes(String(link.status || '').toLowerCase())
+          ? String(link.status).toLowerCase()
           : 'unknown';
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('x1', String(src._x));
