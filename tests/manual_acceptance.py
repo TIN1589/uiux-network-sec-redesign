@@ -84,7 +84,7 @@ def _theme_init(context: BrowserContext, theme: str = "light") -> None:
 
 def _preview_init(context: BrowserContext, theme: str = "light") -> None:
     _theme_init(context, theme)
-    context.add_init_script("sessionStorage.setItem('soc_preview_mode', 'true');")
+    context.add_init_script("sessionStorage.setItem('nem_preview_mode', 'true');")
 
 
 def _wait_dashboard(page: Page) -> None:
@@ -174,9 +174,9 @@ def test_client_storage_cannot_bypass_server_auth_gate(browser_instance: Browser
     context, page, issues = _browser_page(browser_instance)
     context.add_init_script(
         """
-        sessionStorage.setItem('soc_auth_user', 'admin');
-        sessionStorage.setItem('soc_auth_role', 'admin');
-        sessionStorage.setItem('soc_guest_mode', 'true');
+        sessionStorage.setItem('nem_auth_user', 'admin');
+        sessionStorage.setItem('nem_auth_role', 'admin');
+        sessionStorage.setItem('nem_guest_mode', 'true');
         """
     )
     page.goto(f"{BASE_URL}/alerts", wait_until="domcontentloaded")

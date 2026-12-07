@@ -502,7 +502,7 @@ AUDIT_LOGS: list[dict] = [
         "actor": "tier1",
         "role": "tier1",
         "summary": "Alert acknowledged by Tier-1 responder",
-        "details": "Triage verified anomalous login attempt against soc_duty_02 account.",
+        "details": "Triage verified anomalous login attempt against nem_duty_02 account.",
         "username": "tier1",
         "action": "ACKNOWLEDGE_ALERT"
     },
@@ -888,8 +888,8 @@ INITIAL_ALERTS = [
         "testStartTs": "00:37:10.0",
         "testObsTs": "00:37:12.1",
         "testDeltaSec": 2.1,
-        "rawSyslog": "Oct 26 00:37:12 vnpt-edge-fw-01 openvpn[4412]: TLS Auth OK: user=soc_duty_02 rip=192.0.2.88:61023 GeoIP=Unknown-ASN.",
-        "playbook": "1. Verify MFA token approval with analyst soc_duty_02.\n2. Revoke active VPN session if unrecognized."
+        "rawSyslog": "Oct 26 00:37:12 vnpt-edge-fw-01 openvpn[4412]: TLS Auth OK: user=nem_duty_02 rip=192.0.2.88:61023 GeoIP=Unknown-ASN.",
+        "playbook": "1. Verify MFA token approval with analyst nem_duty_02.\n2. Revoke active VPN session if unrecognized."
     },
     {
         "eventId": "EVT-2610-081",
@@ -3296,7 +3296,7 @@ async def export_alerts_csv(session_id: str | None = Cookie(None)):
     để thêm tiền tố (') trước các ký tự nguy hiểm (=, +, -, @), triệt tiêu rủi ro thực thi lệnh máy tính.
 
     Returns:
-        StreamingResponse: Luồng dữ liệu tệp 'soc_alerts_export.csv'.
+        StreamingResponse: Luồng dữ liệu tệp 'nem_alerts_export.csv'.
     """
     _require_role(session_id, "tier2")
     output = io.StringIO()
@@ -3318,7 +3318,7 @@ async def export_alerts_csv(session_id: str | None = Cookie(None)):
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=soc_alerts_export.csv"}
+        headers={"Content-Disposition": "attachment; filename=nem_alerts_export.csv"}
     )
 
 @app.get("/api/export/scenarios.csv")
@@ -3326,7 +3326,7 @@ async def export_scenarios_csv(session_id: str | None = Cookie(None)):
     """Xuất kết quả kiểm thử kịch bản tấn công MITRE ATT&CK ra định dạng CSV có bảo vệ an toàn.
 
     Returns:
-        StreamingResponse: Luồng dữ liệu tệp 'soc_attack_scenarios.csv'.
+        StreamingResponse: Luồng dữ liệu tệp 'nem_attack_scenarios.csv'.
     """
     _require_role(session_id, "tier2")
     output = io.StringIO()
@@ -3348,7 +3348,7 @@ async def export_scenarios_csv(session_id: str | None = Cookie(None)):
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=soc_attack_scenarios.csv"}
+        headers={"Content-Disposition": "attachment; filename=nem_attack_scenarios.csv"}
     )
 
 if __name__ == "__main__":

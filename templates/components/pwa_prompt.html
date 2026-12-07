@@ -191,7 +191,7 @@
   (function initIosPwaBanner() {
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-    const isDismissed = localStorage.getItem('soc_ios_pwa_dismissed') === 'true';
+    const isDismissed = localStorage.getItem('nem_ios_pwa_dismissed') === 'true';
 
     // Chỉ hiển thị trên thiết bị iOS chưa cài đặt standalone và chưa nhấn "Đã hiểu"
     if (isIos && !isStandalone && !isDismissed) {
@@ -206,7 +206,7 @@
       const banner = document.getElementById('ios-pwa-banner');
       if (banner) banner.classList.add('hidden');
       if (persist) {
-        localStorage.setItem('soc_ios_pwa_dismissed', 'true');
+        localStorage.setItem('nem_ios_pwa_dismissed', 'true');
       }
     };
   })();

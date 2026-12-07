@@ -475,7 +475,7 @@ export function continueAsGuest() {
     window.location.href = '/login';
     return;
   }
-  sessionStorage.setItem('soc_preview_mode', 'true');
+  sessionStorage.setItem('nem_preview_mode', 'true');
   closeSignInModal();
   const analystNameEl = document.getElementById('topbar-analyst-name');
   if (analystNameEl && !state.isAuthenticated) {
@@ -629,9 +629,9 @@ export async function submitSignInForm(e) {
     if (!assignedRole || !Object.hasOwn(ROLE_HIERARCHY, assignedRole) || assignedRole === 'guest') {
       throw new Error('Authentication response did not include a valid role');
     }
-    sessionStorage.removeItem('soc_preview_mode');
-    sessionStorage.removeItem('soc_auth_user');
-    sessionStorage.removeItem('soc_auth_role');
+    sessionStorage.removeItem('nem_preview_mode');
+    sessionStorage.removeItem('nem_auth_user');
+    sessionStorage.removeItem('nem_auth_role');
     state.isAuthenticated = true;
     state.currentUser = data.username || user;
     state.authenticatedRole = assignedRole;
@@ -649,9 +649,9 @@ export async function submitSignInForm(e) {
     // Dual-Mode Fallback: Xử lý đăng nhập giả lập khi chạy xem trước tĩnh (file:// hoặc không chạy FastAPI cổng 8000)
     if (window.location.protocol === 'file:') {
       const assignedRole = user.toLowerCase().includes('tier2') ? 'tier2' : (user.toLowerCase().includes('tier1') ? 'tier1' : 'admin');
-      sessionStorage.removeItem('soc_preview_mode');
-      sessionStorage.setItem('soc_auth_user', user);
-      sessionStorage.setItem('soc_auth_role', assignedRole);
+      sessionStorage.removeItem('nem_preview_mode');
+      sessionStorage.setItem('nem_auth_user', user);
+      sessionStorage.setItem('nem_auth_role', assignedRole);
       state.isAuthenticated = true;
       state.currentUser = user;
       state.authenticatedRole = assignedRole;
@@ -744,9 +744,9 @@ export function handleSignOut() {
     .catch(() => {})
     .finally(() => {
       closeAnalystMenu();
-      sessionStorage.removeItem('soc_auth_user');
-      sessionStorage.removeItem('soc_auth_role');
-      sessionStorage.removeItem('soc_preview_mode');
+      sessionStorage.removeItem('nem_auth_user');
+      sessionStorage.removeItem('nem_auth_role');
+      sessionStorage.removeItem('nem_preview_mode');
       state.isAuthenticated = false;
       state.currentUser = null;
       state.authenticatedRole = null;
@@ -1109,7 +1109,7 @@ document.addEventListener('htmx:responseError', () => {
 });
 
 // Measurement verification helper
-window.measureSOCAcceptance = function () {
+window.measureNemAcceptance = function () {
   const sb = document.getElementById('app-sidebar')?.getBoundingClientRect();
   const kpi = document.getElementById('ov-kpi-strip')?.getBoundingClientRect();
   const rows = document.querySelectorAll('#ov-queue-container .queue-row');
@@ -1263,15 +1263,15 @@ function handleUnauthenticatedState(isHashSignIn) {
   state.currentUser = null;
   state.authenticatedRole = null;
   state.currentRole = 'guest';
-  sessionStorage.removeItem('soc_auth_user');
-  sessionStorage.removeItem('soc_auth_role');
+  sessionStorage.removeItem('nem_auth_user');
+  sessionStorage.removeItem('nem_auth_role');
 
   if (window.location.protocol !== 'file:') {
     window.location.href = '/login';
     return;
   }
 
-  const isPreviewMode = sessionStorage.getItem('soc_preview_mode') === 'true';
+  const isPreviewMode = sessionStorage.getItem('nem_preview_mode') === 'true';
 
   const nameEl = document.getElementById('topbar-analyst-name');
   if (nameEl) nameEl.textContent = 'Preview demo';
@@ -1290,7 +1290,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Ghi nhận cờ guest nếu được chuyển hướng từ /login
   const urlParams = new URLSearchParams(window.location.search);
   if (window.location.protocol === 'file:' && urlParams.get('preview') === '1') {
-    sessionStorage.setItem('soc_preview_mode', 'true');
+    sessionStorage.setItem('nem_preview_mode', 'true');
   }
 
   syncActiveNav(window.location.pathname);
@@ -1322,9 +1322,9 @@ window.addEventListener('DOMContentLoaded', () => {
         state.isAuthenticated = true;
         state.currentUser = data.username;
         state.authenticatedRole = data.role || null;
-        sessionStorage.removeItem('soc_preview_mode');
-        sessionStorage.removeItem('soc_auth_user');
-        sessionStorage.removeItem('soc_auth_role');
+        sessionStorage.removeItem('nem_preview_mode');
+        sessionStorage.removeItem('nem_auth_user');
+        sessionStorage.removeItem('nem_auth_role');
 
         const nameEl = document.getElementById('topbar-analyst-name');
         if (nameEl) nameEl.textContent = data.username;
@@ -1343,8 +1343,8 @@ window.addEventListener('DOMContentLoaded', () => {
     .catch(() => {
       // Static Offline / Dual-Mode Preview Fallback
       const isStandalone = window.location.protocol === 'file:';
-      const savedUser = isStandalone ? sessionStorage.getItem('soc_auth_user') : null;
-      const savedRole = isStandalone ? sessionStorage.getItem('soc_auth_role') : null;
+      const savedUser = isStandalone ? sessionStorage.getItem('nem_auth_user') : null;
+      const savedRole = isStandalone ? sessionStorage.getItem('nem_auth_role') : null;
       if (isStandalone && savedUser) {
         state.isAuthenticated = true;
         state.currentUser = savedUser;
