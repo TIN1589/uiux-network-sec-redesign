@@ -1,4 +1,4 @@
-"""Kiểm thử nghiệm thu các hạng mục chuẩn hóa SIEM (VNPT SOC v2.4 / N4.2).
+"""Kiểm thử nghiệm thu các hạng mục chuẩn hóa SIEM (Network Event Management v2.4 / N4.2).
 
 Tuân thủ quy chuẩn kiểm thử tại .agents/rules/testing-and-evidence.md.
 Bao gồm đầy đủ 3 thành tố: Mục tiêu - Kịch bản - Minh chứng.
@@ -28,7 +28,7 @@ def client():
         "/api/auth/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": public_token,
         },
     )
@@ -84,7 +84,7 @@ def test_theme_foundation_and_tokens(client):
     # 2. Endpoint static theme-init.js
     res_script = client.get("/static/js/theme-init.js")
     assert res_script.status_code == 200
-    assert "soc-theme" in res_script.text
+    assert "nem-theme" in res_script.text
     assert "prefers-color-scheme" in res_script.text
 
     # 3. Biến Dark Mode
@@ -293,7 +293,7 @@ def test_dark_theme_contrast_rules(client):
 
     Kịch bản:
         1. Gọi GET /static/css/layout.css và xác nhận có rule dark mode cho .queue-row.normal và .queue-row.critical-first.
-        2. Gọi GET /static/css/components.css và xác nhận có rule dark mode cho .soc-drawer và .playbook-well.
+        2. Gọi GET /static/css/components.css và xác nhận có rule dark mode cho .nem-drawer và .playbook-well.
         3. Xác minh --color-text-inverse trong html[data-theme="dark"] là #FFFFFF (giữ độ tương phản sidebar obsidian).
         4. Đo lường tỷ lệ tương phản thực tế:
            - #9E9B93 (q-meta) trên #16181A (dark card) >= 4.5:1 (đạt WCAG AA).
@@ -307,7 +307,7 @@ def test_dark_theme_contrast_rules(client):
 
     res_comp = client.get("/static/css/components.css")
     assert res_comp.status_code == 200
-    assert 'html[data-theme="dark"] .soc-drawer' in res_comp.text
+    assert 'html[data-theme="dark"] .nem-drawer' in res_comp.text
     assert 'html[data-theme="dark"] .playbook-well' in res_comp.text
     assert '.playbook-well-title' in res_comp.text
 

@@ -1,4 +1,4 @@
-"""Lazy public package interface for the SOC Command Center backend.
+"""Lazy public package interface for the Network Monitoring Dashboard backend.
 
 Keeping ``app.main`` lazy lets account-management tooling import the auth store
 without booting the web application or requiring the web process secret.

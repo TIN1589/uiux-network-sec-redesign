@@ -1,5 +1,5 @@
 # SỔ TAY KỊCH BẢN THUYẾT TRÌNH & ĐẶC TẢ ĐẤU NỐI HỆ THỐNG
-## NETWORK SECURITY MONITOR – SOC COMMAND CENTER (v2.4 / VNPT N4.2)
+## NETWORK SECURITY MONITOR – NETWORK EVENT MANAGEMENT (v2.4 / VNPT N4.2)
 
 > **Mục tiêu tài liệu**: Tài liệu này đóng gói toàn bộ kịch bản thao tác từng bước (step-by-step walkthrough) kèm lời thoại thuyết minh chuyên nghiệp và bảng đối chiếu mã nguồn chuyên sâu. Tài liệu giúp kỹ sư trình bày tự tin chứng minh sự am hiểu 100% codebase và giải thích tường tận cho nhóm (team) về **vai trò của repository này cũng như cơ chế đấu nối với hệ thống lõi an ninh mạng bên kia**.
 
@@ -33,7 +33,7 @@ flowchart LR
         S3["Netmiko / RESTCONF / Ansible\n(Thực thi lệnh mạng)"]
     end
 
-    subgraph This_Repo["REPO NÀY: SOC COMMAND CENTER (FastAPI + HTMX)"]
+    subgraph This_Repo["REPO NÀY: NETWORK EVENT MANAGEMENT (FastAPI + HTMX)"]
         BFF["FastAPI Core Engine\n(app/main.py)"]
         Bridge["State Bridge Adapter\n(ASSUMPTION-01)"]
         Dedup["15-Min Sliding Window\nDeduplication"]
@@ -56,7 +56,7 @@ flowchart LR
 ```
 
 ### 3 Nguyên lý kiến trúc định vị Repo
-1. **Không phải SIEM thụ động (Passive Dashboard)**: Các SIEM truyền thống (Kibana/Wazuh) hoạt động như "bể chứa dữ liệu", nhồi nhét hàng chục biểu đồ gây kiệt quệ cảnh báo (*Alert Fatigue*). Repo này là **Trung tâm Tác chiến Điều hành (Action-Oriented SOC Command Center)**: gom cụm bão log, nhận diện sự cố trong 3 giây và hỗ trợ các nút cô lập mạng tức thì.
+1. **Không phải SIEM thụ động (Passive Dashboard)**: Các SIEM truyền thống (Kibana/Wazuh) hoạt động như "bể chứa dữ liệu", nhồi nhét hàng chục biểu đồ gây kiệt quệ cảnh báo (*Alert Fatigue*). Repo này là **Trung tâm Tác chiến Điều hành (Action-Oriented Network Monitoring Dashboard)**: gom cụm bão log, nhận diện sự cố trong 3 giây và hỗ trợ các nút cô lập mạng tức thì.
 2. **Kiến trúc Hypermedia-Driven (FastAPI + Jinja2 + HTMX 2.0)**:
    - Loại bỏ hoàn toàn Node.js build pipeline và thư mục `node_modules` cồng kềnh (triệt tiêu rủi ro *Supply Chain Attacks*).
    - Mức tiêu thụ bộ nhớ siêu nhẹ: chỉ **~35 – 45 MB RAM** (so với 200–400 MB của React/Next.js), thời gian khởi động **< 0.8 giây**, hoàn hảo cho môi trường thiết bị máy chủ biên viễn thông (Edge Computing).
@@ -71,7 +71,7 @@ Khi làm việc với nhóm phụ trách hệ thống lõi bên kia (Core Detect
 
 | STT | Điểm chạm đấu nối | Vấn đề kỹ thuật xử lý | Giải pháp trong Codebase của Repo này | File & Vị trí Mã Nguồn |
 | :---: | :--- | :--- | :--- | :--- |
-| **01** | **Cầu nối Trạng thái Sự cố (State Bridge)** | SQLite bên kia chỉ có 2 cờ nhị phân (`acknowledged`, `suppressed`), trong khi giao diện SOC nghiệp vụ yêu cầu 4 trạng thái chuẩn NIST (`New`, `Investigating`, `Acknowledged`, `Resolved`). | Hàm chuyển đổi 2 chiều `state_to_db_flags()` và `db_flags_to_state()` map `acknowledged=0` $\leftrightarrow$ `New`, `acknowledged=1, suppressed=0` $\leftrightarrow$ `Acknowledged`, `suppressed=1` $\leftrightarrow$ `Resolved`. | [`app/main.py`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/app/main.py#L400-L435) *(ASSUMPTION-01)* |
+| **01** | **Cầu nối Trạng thái Sự cố (State Bridge)** | SQLite bên kia chỉ có 2 cờ nhị phân (`acknowledged`, `suppressed`), trong khi giao diện nghiệp vụ yêu cầu 4 trạng thái chuẩn NIST (`New`, `Investigating`, `Acknowledged`, `Resolved`). | Hàm chuyển đổi 2 chiều `state_to_db_flags()` và `db_flags_to_state()` map `acknowledged=0` $\leftrightarrow$ `New`, `acknowledged=1, suppressed=0` $\leftrightarrow$ `Acknowledged`, `suppressed=1` $\leftrightarrow$ `Resolved`. | [`app/main.py`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/app/main.py#L400-L435) *(ASSUMPTION-01)* |
 | **02** | **Chống Bão Log (Alert Deduplication)** | Suricata và Syslog bên kia bắn hàng ngàn log giống nhau mỗi phút khi có tấn công quét cổng (Nmap) hoặc bão gói tin SYN Flood. | Áp dụng Composite Key `(srcIp, dstIp, ruleId)` với cửa sổ trượt 15 phút. Biến hàng ngàn log lặp thành 1 cảnh báo duy nhất kèm bộ đếm `count += 1` và cập nhật `lastSeen`. | [`templates/partials/alerts_table.html`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/templates/partials/alerts_table.html) |
 | **03** | **Tác chiến Mạng Tự động (SOAR Containment)** | Trực ban phát hiện tấn công cần cô lập cổng switch hoặc chặn IP ngay mà không phải mở terminal gõ tay từng lệnh Cisco/Juniper. | Nút bấm gửi HTMX POST tới `/api/alerts/{id}/action/{action_name}`. Trong demo ghi vết `AUDIT_LOGS`, khi nối thật backend sẽ gọi thư viện **Netmiko / RESTCONF** SSH vào switch shutdown cổng hoặc đẩy BGP Null0. | [`app/main.py`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/app/main.py#L2022-L2075), [`alert_drawer.html`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/templates/partials/alert_drawer.html) |
 | **04** | **Nghiệm thu Chỉ tiêu SLA Viễn thông** | Cần công cụ đối soát khách quan chứng minh độ trễ phát hiện từ lúc phát động tấn công đến khi cảnh báo xuất hiện trên màn hình $\le 5.0\text{s}$. | Module Scenarios Lab ghi nhận $t_{\text{start}}$ (thời điểm bắn payload) và $t_{\text{observed}}$ (thời điểm Suricata phát hiện), tự động tính $\Delta t = t_{\text{observed}} - t_{\text{start}}$, gắn nhãn `Within target` và xuất CSV sạch chống Formula Injection. | [`app/main.py`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/app/main.py#L2175-L2265) & [L2588-L2645](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/app/main.py#L2588-L2645) *(ASSUMPTION-04)* |
@@ -87,7 +87,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 | **1** | **Khởi chạy Backend** | Chạy lệnh trong terminal: `python run.py`. | Server phản hồi `Uvicorn running on http://0.0.0.0:8000`. |
 | **2** | **Sẵn sàng Bản Standalone** | Mở sẵn 1 tab trình duyệt trỏ vào file: `d:/.../redesign/index.html`. | Giao diện nạp trong 0ms, sẵn sàng dự phòng khi mất mạng. |
 | **3** | **Kiểm tra Developer Console** | Nhấn `F12` trên trình duyệt mở tab **Console**. | Tuyệt đối **0 Error** (không có lỗi đỏ nào của JS/CSS). |
-| **4** | **Tài khoản Demo Sẵn sàng** | Chuẩn bị danh sách tài khoản demo: | `admin` (SecOps Admin), `tier2` (Analyst), `tier1` (Responder) — Mật khẩu chung: `vnpt-soc-2026`. Hoặc truy cập nhanh `/?guest=1`. |
+| **4** | **Tài khoản Demo Sẵn sàng** | Chuẩn bị danh sách tài khoản demo: | `admin` (SecOps Admin), `tier2` (Analyst), `tier1` (Responder) — Mật khẩu chung: `vnpt-nem-2026`. Hoặc truy cập nhanh `/?guest=1`. |
 
 ---
 
@@ -101,7 +101,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
   - Trang nạp tức thì trong chớp mắt.
   - Tuyệt đối không có hiện tượng chớp trắng màn hình (Zero Flash of Unstyled Content - Zero FOUC).
 * **Lời thoại thuyết trình mẫu**:
-  > *"Kính chào thầy cô và các bạn trong nhóm, hôm nay mình xin đại diện trình bày về kiến trúc và giao diện điều hành của hệ thống SOC Command Center v2.4 theo tiêu chuẩn VNPT N4.2.*
+  > *"Kính chào thầy cô và các bạn trong nhóm, hôm nay mình xin đại diện trình bày về kiến trúc và giao diện điều hành của hệ thống Network Event Management v2.4 theo tiêu chuẩn VNPT N4.2.*
   > 
   > *Điểm đột phá đầu tiên về mặt kỹ thuật: Dự án này hoàn toàn không đi theo lối mòn sử dụng React hay Next.js cồng kềnh với hàng trăm megabyte `node_modules`. Toàn bộ hệ thống vận hành trên kiến trúc **FastAPI + Jinja2 + HTMX 2.0**. Mức chiếm dụng bộ nhớ chỉ rơi vào khoảng **35 đến 45 MB RAM**, khởi động nguội chưa đầy **0.8 giây** và màn hình tải tức thì không hề có hiện tượng chớp trắng (Zero-FOUC). Đây là giải pháp tối ưu triệt để dành riêng cho các máy chủ biên viễn thông."*
 * **Bằng chứng mã nguồn chứng minh am hiểu code**:
@@ -119,7 +119,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
      - `admin` (SecOps Admin): Toàn quyền.
      - `tier2` (Tier-2 Analyst): Quyền điều tra, đóng án và thực thi cô lập mạng.
      - `tier1` (Tier-1 Responder): Tiếp nhận ban đầu (Acknowledge).
-  5. Đăng nhập với tài khoản `admin` / `vnpt-soc-2026`.
+  5. Đăng nhập với tài khoản `admin` / `vnpt-nem-2026`.
 * **Điểm mục quan sát trên UI**:
   - Panel đăng nhập phong cách Dark Theme than chì `#16181A` sang trọng.
   - Ô nhập mật khẩu có nút toggle con mắt (ẩn/hiện mật khẩu) và đèn báo CapsLock thông minh.
@@ -289,4 +289,4 @@ Dưới đây là các câu hỏi "hóc búa" mà giảng viên hoặc thành vi
 ---
 
 > **Kết luận thuyết trình**:
-> *"Bản thiết kế SOC Command Center v2.4 này không chỉ là một bản mockup giao diện đẹp mắt, mà là một hệ thống đã được chuẩn hóa kiến trúc từ phân cấp thị giác, chống mỏi mắt ca trực, tối ưu RAM máy chủ biên, cho đến thiết kế sẵn toàn bộ cầu nối API để tích hợp ngay lập tức với hệ thống phát hiện an ninh mạng lõi."*
+> *"Bản thiết kế Network Event Management v2.4 này không chỉ là một bản mockup giao diện đẹp mắt, mà là một hệ thống đã được chuẩn hóa kiến trúc từ phân cấp thị giác, chống mỏi mắt ca trực, tối ưu RAM máy chủ biên, cho đến thiết kế sẵn toàn bộ cầu nối API để tích hợp ngay lập tức với hệ thống phát hiện an ninh mạng lõi."*

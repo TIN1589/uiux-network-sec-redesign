@@ -19,7 +19,7 @@ function getThemeChartConfig() {
 
 /**
  * CHART.JS INTEGRATION MODULE
- * Pure Vanilla ES6+ wrapper managing responsive SOC visual analytics
+ * Pure Vanilla ES6+ wrapper managing responsive Network Event Management visual analytics
  */
 
 let severityDonutInstance = null;

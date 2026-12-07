@@ -1,4 +1,4 @@
-"""Mô hình dữ liệu và thuật toán đồ thị Topology mạng VNPT SOC.
+"""Mô hình dữ liệu và thuật toán đồ thị Topology mạng Network Event Management.
 
 Nguồn sự thật duy nhất (Single Source of Truth) định nghĩa tọa độ trạm mạng,
 đường nối quang/cáp và gói tin dữ liệu chuyển động.

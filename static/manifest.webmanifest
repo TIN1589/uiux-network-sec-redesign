@@ -1,7 +1,7 @@
 {
-  "name": "Network Security Monitor – VNPT SOC Command Center",
-  "short_name": "VNPT SOC",
-  "description": "Trung tâm điều hành và giám sát an ninh mạng thời gian thực VNPT SOC",
+  "name": "Network Event Management",
+  "short_name": "NEM",
+  "description": "Trung tâm điều hành và giám sát an ninh mạng thời gian thực Network Event Management",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -8,7 +8,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-  <title>SOC Command Center – Network Security Monitor</title>
+  <title>Network Monitoring Dashboard – Network Event Management</title>
 
 
 
@@ -80,17 +80,17 @@
 
       <div style="display: flex; align-items: center; gap: 12px;">
 
-        <div class="sidebar-brand-logo" title="Network Security Monitor">
+        <div class="sidebar-brand-logo" title="Network Event Management">
 
-          <img src="./static/img/favicon/nsm-favicon.svg" alt="Network Security Monitor logo" style="width: 32px; height: 32px; object-fit: contain;" />
+          <img src="./static/img/favicon/nsm-favicon.svg" alt="Network Event Management logo" style="width: 32px; height: 32px; object-fit: contain;" />
 
         </div>
 
         <div class="sidebar-brand-text">
 
-          <div>Network Security</div>
+          <div>Network Event</div>
 
-          <div>Monitor</div>
+          <div>Management</div>
 
         </div>
 
@@ -240,7 +240,7 @@
 
     <div style="font-size: 11px; color: #A8A49B; font-family: var(--font-mono);">
 
-      VNPT SOC v2.4 · E2E
+      Network Event Management · v2.4
 
     </div>
 
@@ -270,7 +270,7 @@
 
     <button type="button" id="topbar-menu-btn" onclick="openMobileSidebar()" aria-label="Open navigation menu"
 
-      class="soc-btn soc-btn-secondary soc-btn-icon">
+      class="nem-btn nem-btn-secondary nem-btn-icon">
 
       <i class="fa-solid fa-bars" aria-hidden="true"></i>
 
@@ -280,15 +280,15 @@
 
     <!-- Logo nhận diện thương hiệu trên Mobile -->
 
-    <div class="topbar-brand-mobile" title="Network Security Monitor">
+    <div class="topbar-brand-mobile" title="Network Event Management">
 
-      <img src="./static/img/favicon/nsm-favicon.svg" alt="Network Security Monitor logo" style="width: 24px; height: 24px; object-fit: contain;" />
+      <img src="./static/img/favicon/nsm-favicon.svg" alt="Network Event Management logo" style="width: 24px; height: 24px; object-fit: contain;" />
 
     </div>
 
 
 
-    <div id="live-status-pill" role="status" aria-live="polite" class="soc-badge" style="background-color: #FFFFFF; border: 1px solid var(--color-border-card); color: var(--color-text-secondary); box-shadow: var(--shadow-2xs); padding: 5px 10px;">
+    <div id="live-status-pill" role="status" aria-live="polite" class="nem-badge" style="background-color: #FFFFFF; border: 1px solid var(--color-border-card); color: var(--color-text-secondary); box-shadow: var(--shadow-2xs); padding: 5px 10px;">
 
       <span id="live-status-dot" class="status-dot dot-live pulse-dot" aria-hidden="true"></span>
 
@@ -308,18 +308,18 @@
 
   <div class="topbar-right">
 
-    <!-- Theme Toggle Button (Light / Dark Mode for 24/7 SOC Video Wall) -->
+    <!-- Theme Toggle Button (Light / Dark Mode for 24/7 Operations Video Wall) -->
     <button type="button" onclick="toggleTheme()" id="btn-theme-toggle"
       aria-label="Toggle theme (Light / Dark Mode)"
       title="Toggle Light / Dark Mode"
-      class="soc-btn soc-btn-outline soc-btn-sm soc-btn-icon"
+      class="nem-btn nem-btn-outline nem-btn-sm nem-btn-icon"
       style="width: 36px; height: 36px; min-height: 36px; min-width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
       <i id="theme-toggle-icon" class="fa-solid fa-moon" style="font-size: 15px; width: 16px; height: 16px;" aria-hidden="true"></i>
     </button>
 
     <button type="button" onclick="toggleAutoRefresh()" id="btn-autorefresh" aria-pressed="true"
 
-      class="soc-btn soc-btn-outline soc-btn-sm" style="min-height: 32px; padding: 4px 10px;">
+      class="nem-btn nem-btn-outline nem-btn-sm" style="min-height: 32px; padding: 4px 10px;">
 
       <span id="autorefresh-label">Auto: ON</span>
 
@@ -487,9 +487,9 @@
 
       <main id="main-content" class="content-shell" style="flex: 1;">
 
-        <!-- OVERVIEW (SOC COMMAND CENTER) -->
+        <!-- OVERVIEW (NETWORK EVENT MANAGEMENT) -->
 
-<section id="tab-overview" class="stack-blocks" aria-label="SOC Command Center Overview" data-window="24h">
+<section id="tab-overview" class="stack-blocks" aria-label="Network Monitoring Dashboard Overview" data-window="24h">
 
 
 
@@ -499,7 +499,7 @@
 
     <div>
 
-      <h1 class="fluid-h1">SOC Command Center</h1>
+      <h1 class="fluid-h1">Network Monitoring Dashboard</h1>
 
       <p style="font-size: 15px; color: var(--color-text-secondary); margin-top: 2px;">
 
@@ -719,13 +719,13 @@
 
     <!-- Investigation Queue Card -->
 
-    <div id="ov-queue-card" class="soc-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div id="ov-queue-card" class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
 
       <div>
 
-        <div class="soc-card-header">
+        <div class="nem-card-header">
 
-          <h2 class="soc-card-title">Investigation queue</h2>
+          <h2 class="nem-card-title">Investigation queue</h2>
 
           <a href="/alerts"
 
@@ -735,7 +735,7 @@
 
              hx-push-url="/alerts"
 
-             class="soc-btn-link">
+             class="nem-btn-link">
 
             View all alerts
 
@@ -757,7 +757,7 @@
 
             <div class="q-badge">
 
-              <span class="soc-badge badge-critical">Critical</span>
+              <span class="nem-badge badge-critical">Critical</span>
 
             </div>
 
@@ -771,7 +771,7 @@
 
             <div class="q-status">
 
-              <span class="soc-badge badge-new">New</span>
+              <span class="nem-badge badge-new">New</span>
 
               <span class="q-status-time">just now</span>
 
@@ -789,7 +789,7 @@
 
                       hx-swap="outerHTML"
 
-                      class="soc-btn soc-btn-outline">
+                      class="nem-btn nem-btn-outline">
 
                 Acknowledge
 
@@ -811,7 +811,7 @@
 
             <div class="q-badge">
 
-              <span class="soc-badge badge-critical">Critical</span>
+              <span class="nem-badge badge-critical">Critical</span>
 
             </div>
 
@@ -825,7 +825,7 @@
 
             <div class="q-status">
 
-              <span class="soc-badge badge-investigating">Investigating</span>
+              <span class="nem-badge badge-investigating">Investigating</span>
 
               <span class="q-status-time">2 min ago</span>
 
@@ -835,7 +835,7 @@
 
               
 
-              <button type="button" onclick="openAlertDrawer('EVT-2610-095')" class="soc-btn soc-btn-outline">
+              <button type="button" onclick="openAlertDrawer('EVT-2610-095')" class="nem-btn nem-btn-outline">
 
                 Open
 
@@ -857,7 +857,7 @@
 
             <div class="q-badge">
 
-              <span class="soc-badge badge-high">High</span>
+              <span class="nem-badge badge-high">High</span>
 
             </div>
 
@@ -871,7 +871,7 @@
 
             <div class="q-status">
 
-              <span class="soc-badge badge-new">New</span>
+              <span class="nem-badge badge-new">New</span>
 
               <span class="q-status-time">2 min ago</span>
 
@@ -889,7 +889,7 @@
 
                       hx-swap="outerHTML"
 
-                      class="soc-btn soc-btn-outline">
+                      class="nem-btn nem-btn-outline">
 
                 Acknowledge
 
@@ -913,9 +913,9 @@
 
     <!-- Severity Mix Card -->
 
-    <div class="soc-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
 
-      <h2 class="soc-card-title">Severity mix</h2>
+      <h2 class="nem-card-title">Severity mix</h2>
 
 
 
@@ -999,13 +999,13 @@
 
     <!-- Alerts per hour Card -->
 
-    <div class="soc-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
 
-      <div class="soc-card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+      <div class="nem-card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
 
         <div style="display: flex; align-items: baseline; gap: 8px;">
 
-          <h2 class="soc-card-title">Alerts per hour</h2>
+          <h2 class="nem-card-title">Alerts per hour</h2>
 
           <span id="ov-hourly-sub" style="font-size: 12px; color: var(--color-text-muted);"></span>
 
@@ -1061,11 +1061,11 @@
 
     <!-- Right Combined Card: Top Source IPs + By device type -->
 
-    <div class="soc-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
 
       <div>
 
-        <h2 class="soc-card-title" style="margin-bottom: 14px;">Top source IPs</h2>
+        <h2 class="nem-card-title" style="margin-bottom: 14px;">Top source IPs</h2>
 
         <div class="distribution-list">
 
@@ -1127,7 +1127,7 @@
 
       <div class="distribution-divider">
 
-        <h2 class="soc-card-title" style="margin-bottom: 14px;">By device type</h2>
+        <h2 class="nem-card-title" style="margin-bottom: 14px;">By device type</h2>
 
         <div class="distribution-list">
 
@@ -1192,76 +1192,76 @@
 
 
   <!-- Simplified Topology Card (Core Infrastructure Nodes — P2) -->
-  <div class="soc-card soc-card-pad" style="margin-bottom: 24px;">
+  <div class="nem-card nem-card-pad" style="margin-bottom: 24px;">
     <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
       <div>
-        <h2 class="soc-card-title">Core infrastructure topology</h2>
+        <h2 class="nem-card-title">Core infrastructure topology</h2>
         <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
           Telemetry status of 5 key backbone nodes across VNPT Network architecture.
         </p>
       </div>
-      <a href="#devices" onclick="switchTab('devices')" class="soc-btn-link" style="font-size: 13px;">
+      <a href="#devices" onclick="switchTab('devices')" class="nem-btn-link" style="font-size: 13px;">
         View all monitored devices →
       </a>
     </div>
 
     <!-- 5 Key Nodes Grid -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
-      <div class="soc-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-sev-critical);">
+      <div class="nem-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-sev-critical);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="status-dot dot-critical" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Router</span>
           </div>
-          <span class="soc-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">1 alert</span>
+          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">1 alert</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">vnpt-core-router-01</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">TenGigE0/0/0 · Core PoP</div>
       </div>
 
-      <div class="soc-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-status-live);">
+      <div class="nem-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-status-live);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="status-dot dot-live" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Firewall</span>
           </div>
-          <span class="soc-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">Reporting</span>
+          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">Reporting</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">vnpt-edge-fw-01</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">eth0/1 · Edge Perimeter</div>
       </div>
 
-      <div class="soc-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-sev-critical);">
+      <div class="nem-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-sev-critical);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="status-dot dot-critical" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Switch</span>
           </div>
-          <span class="soc-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">1 alert</span>
+          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">1 alert</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">vnpt-agg-switch-05</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Gi0/24 · Aggregation Tier</div>
       </div>
 
-      <div class="soc-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-status-live);">
+      <div class="nem-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-status-live);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="status-dot dot-live" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">BNG</span>
           </div>
-          <span class="soc-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">Reporting</span>
+          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">Reporting</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">vnpt-bng-01</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Subscriber Gateway</div>
       </div>
 
-      <div class="soc-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-status-paused);">
+      <div class="nem-card" style="padding: 14px; background: var(--color-surface-card-subtle); border-left: 3px solid var(--color-status-paused);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="status-dot dot-paused" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Switch</span>
           </div>
-          <span class="soc-badge badge-silent font-mono" style="font-size: 10px; padding: 1px 6px;">Silent</span>
+          <span class="nem-badge badge-silent font-mono" style="font-size: 10px; padding: 1px 6px;">Silent</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">vnpt-dist-switch-02</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Access Distribution</div>
@@ -1271,13 +1271,13 @@
 
   <!-- Bottom Card: Top Triggered Rules -->
 
-  <div class="soc-card">
+  <div class="nem-card">
 
-    <h2 class="soc-card-title" style="margin-bottom: 16px;">Top triggered rules</h2>
+    <h2 class="nem-card-title" style="margin-bottom: 16px;">Top triggered rules</h2>
 
-    <div class="soc-table-wrap">
+    <div class="nem-table-wrap">
 
-      <table class="soc-table rules-table">
+      <table class="nem-table rules-table">
 
         <thead>
 
@@ -1309,7 +1309,7 @@
 
             <td class="sev-col">
 
-              <span class="soc-badge badge-critical">Critical</span>
+              <span class="nem-badge badge-critical">Critical</span>
 
             </td>
 
@@ -1329,7 +1329,7 @@
 
             <td class="sev-col">
 
-              <span class="soc-badge badge-critical">Critical</span>
+              <span class="nem-badge badge-critical">Critical</span>
 
             </td>
 
@@ -1349,7 +1349,7 @@
 
             <td class="sev-col">
 
-              <span class="soc-badge badge-high">High</span>
+              <span class="nem-badge badge-high">High</span>
 
             </td>
 
@@ -1369,7 +1369,7 @@
 
             <td class="sev-col">
 
-              <span class="soc-badge badge-high">High</span>
+              <span class="nem-badge badge-high">High</span>
 
             </td>
 
@@ -1415,7 +1415,7 @@
 
     </div>
 
-    <a data-min-role="tier2" href="/api/export/alerts.csv" download="soc_alerts_export.csv" class="soc-btn soc-btn-outline">
+    <a data-min-role="tier2" href="/api/export/alerts.csv" download="soc_alerts_export.csv" class="nem-btn nem-btn-outline">
 
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
 
@@ -1583,19 +1583,19 @@
 
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
 
-      <button type="button" data-min-role="tier1" onclick="executeBulkState('Acknowledged')" class="soc-btn soc-btn-sm" style="background-color: #FFFFFF; color: var(--color-obsidian-900);">
+      <button type="button" data-min-role="tier1" onclick="executeBulkState('Acknowledged')" class="nem-btn nem-btn-sm" style="background-color: #FFFFFF; color: var(--color-obsidian-900);">
 
         Acknowledge
 
       </button>
 
-      <button type="button" data-min-role="tier2" onclick="executeBulkState('Investigating')" class="soc-btn soc-btn-sm" style="border: 1px solid #78716C; color: #FFFFFF;">
+      <button type="button" data-min-role="tier2" onclick="executeBulkState('Investigating')" class="nem-btn nem-btn-sm" style="border: 1px solid #78716C; color: #FFFFFF;">
 
         Mark investigating
 
       </button>
 
-      <button type="button" data-min-role="tier2" onclick="executeBulkState('Resolved')" class="soc-btn soc-btn-sm" style="border: 1px solid #78716C; color: #FFFFFF;">
+      <button type="button" data-min-role="tier2" onclick="executeBulkState('Resolved')" class="nem-btn nem-btn-sm" style="border: 1px solid #78716C; color: #FFFFFF;">
 
         Resolve
 
@@ -1614,24 +1614,24 @@
 
 
   <!-- MITRE Active Filter Chip Banner (Standalone & Dynamic preview) -->
-  <div id="mitre-active-filter-banner" class="soc-card hidden" style="display: none; padding: 12px 18px; margin-bottom: 14px; align-items: center; justify-content: space-between; gap: 12px; background: var(--color-surface-card-subtle); border-left: 4px solid var(--color-accent-lime);">
+  <div id="mitre-active-filter-banner" class="nem-card hidden" style="display: none; padding: 12px 18px; margin-bottom: 14px; align-items: center; justify-content: space-between; gap: 12px; background: var(--color-surface-card-subtle); border-left: 4px solid var(--color-accent-lime);">
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">
         ACTIVE MITRE FILTER:
       </span>
-      <span id="mitre-active-chip" class="soc-badge font-mono" style="background: var(--color-obsidian-900); color: var(--color-accent-lime); font-size: 12px; font-weight: 700; padding: 4px 10px;">
+      <span id="mitre-active-chip" class="nem-badge font-mono" style="background: var(--color-obsidian-900); color: var(--color-accent-lime); font-size: 12px; font-weight: 700; padding: 4px 10px;">
         T1498 · Network Denial of Service
       </span>
     </div>
     <button type="button" onclick="clearMitreFilterStandalone()"
-            class="soc-btn soc-btn-outline soc-btn-sm" style="height: 30px; padding: 4px 10px; cursor: pointer;">
+            class="nem-btn nem-btn-outline nem-btn-sm" style="height: 30px; padding: 4px 10px; cursor: pointer;">
       <i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear filter
     </button>
   </div>
 
   <!-- Search & Collapsible Advanced Filters Card -->
 
-  <div class="soc-card soc-card-pad" style="display: flex; flex-direction: column; gap: 14px;">
+  <div class="nem-card nem-card-pad" style="display: flex; flex-direction: column; gap: 14px;">
 
     <form id="alerts-filter-form"
 
@@ -1649,17 +1649,17 @@
 
       <div class="alerts-search-row">
 
-        <div class="soc-input-icon-wrap" style="flex: 1; min-width: 0;">
+        <div class="nem-input-icon-wrap" style="flex: 1; min-width: 0;">
 
           <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
 
-          <input type="text" id="al-search" name="q" placeholder="Rule, device, IP, or event text" class="soc-input" />
+          <input type="text" id="al-search" name="q" placeholder="Rule, device, IP, or event text" class="nem-input" />
 
         </div>
 
         <button type="button" id="al-mobile-filter-btn" onclick="toggleMobileFilterBar()"
 
-                class="soc-btn soc-btn-outline al-mobile-filter-btn" aria-expanded="false" aria-label="Toggle filter options">
+                class="nem-btn nem-btn-outline al-mobile-filter-btn" aria-expanded="false" aria-label="Toggle filter options">
 
           <i class="fa-solid fa-sliders" aria-hidden="true"></i>
 
@@ -1679,11 +1679,11 @@
 
         <div>
 
-          <label for="al-time" class="soc-label">Time range</label>
+          <label for="al-time" class="nem-label">Time range</label>
 
-          <div class="soc-input-wrap" style="margin-top: 6px;">
+          <div class="nem-input-wrap" style="margin-top: 6px;">
 
-            <select id="al-time" name="time" class="soc-select">
+            <select id="al-time" name="time" class="nem-select">
 
               <option value="Last 24 hours">Last 24 hours</option>
 
@@ -1701,11 +1701,11 @@
 
         <div>
 
-          <label for="al-severity" class="soc-label">Severity</label>
+          <label for="al-severity" class="nem-label">Severity</label>
 
-          <div class="soc-input-wrap" style="margin-top: 6px;">
+          <div class="nem-input-wrap" style="margin-top: 6px;">
 
-            <select id="al-severity" name="severity" class="soc-select">
+            <select id="al-severity" name="severity" class="nem-select">
 
               <option value="ALL" selected>All severities</option>
 
@@ -1727,7 +1727,7 @@
 
         <div>
 
-          <button type="submit" class="soc-btn soc-btn-primary" style="width: 100%; min-height: 40px; margin-top: 6px;">
+          <button type="submit" class="nem-btn nem-btn-primary" style="width: 100%; min-height: 40px; margin-top: 6px;">
 
             Apply filters
 
@@ -1743,7 +1743,7 @@
 
       <div class="alerts-adv-toggle-row">
 
-        <button type="button" onclick="toggleAdvancedFilters()" id="adv-filter-toggle-btn" aria-expanded="false" class="soc-btn-link" style="display: flex; align-items: center; gap: 6px;">
+        <button type="button" onclick="toggleAdvancedFilters()" id="adv-filter-toggle-btn" aria-expanded="false" class="nem-btn-link" style="display: flex; align-items: center; gap: 6px;">
 
           <i id="adv-filter-caret" class="fa-solid fa-caret-right" aria-hidden="true" style="transition: transform 0.2s;"></i>
 
@@ -1753,7 +1753,7 @@
 
 
 
-        <button type="button" onclick="resetAllAlertFilters()" class="soc-btn-link">
+        <button type="button" onclick="resetAllAlertFilters()" class="nem-btn-link">
 
           Reset filters
 
@@ -1769,37 +1769,37 @@
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="al-rule-id" class="soc-label">Rule ID</label>
+            <label for="al-rule-id" class="nem-label">Rule ID</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
-              <input type="text" id="al-rule-id" name="rule" placeholder="e.g. 100201" class="soc-input font-mono" />
-
-            </div>
-
-          </div>
-
-          <div class="soc-form-group">
-
-            <label for="al-src-ip" class="soc-label">Source IP</label>
-
-            <div class="soc-input-wrap">
-
-              <input type="text" id="al-src-ip" name="ip" placeholder="e.g. 203.0.113.45" class="soc-input font-mono" />
+              <input type="text" id="al-rule-id" name="rule" placeholder="e.g. 100201" class="nem-input font-mono" />
 
             </div>
 
           </div>
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="al-asset" class="soc-label">Asset</label>
+            <label for="al-src-ip" class="nem-label">Source IP</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
-              <select id="al-asset" name="asset" class="soc-select">
+              <input type="text" id="al-src-ip" name="ip" placeholder="e.g. 203.0.113.45" class="nem-input font-mono" />
+
+            </div>
+
+          </div>
+
+          <div class="nem-form-group">
+
+            <label for="al-asset" class="nem-label">Asset</label>
+
+            <div class="nem-input-wrap">
+
+              <select id="al-asset" name="asset" class="nem-select">
 
                 <option value="ALL">All assets</option>
 
@@ -1843,13 +1843,13 @@
 
     <!-- DETECTIONS TABLE PARTIAL -->
 
-<div class="soc-card soc-card-pad">
+<div class="nem-card nem-card-pad">
 
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
 
     <div>
 
-      <h2 class="soc-card-title">Detections</h2>
+      <h2 class="nem-card-title">Detections</h2>
 
       <p id="al-events-found-sub" style="font-size: 12px; color: var(--color-text-muted); margin-top: 2px;">Showing 5 matching alerts</p>
 
@@ -1861,9 +1861,9 @@
 
   <!-- Desktop Table View (>= 768px) -->
 
-  <div class="desktop-table-wrap soc-table-wrap">
+  <div class="desktop-table-wrap nem-table-wrap">
 
-    <table class="soc-table alerts-table" style="table-layout: fixed; min-width: 980px;">
+    <table class="nem-table alerts-table" style="table-layout: fixed; min-width: 980px;">
 
       <thead>
 
@@ -1873,7 +1873,7 @@
 
             <input type="checkbox" id="al-select-all" aria-label="Select all matching alerts"
 
-                   onchange="toggleSelectAllAlerts(this.checked)" class="soc-checkbox" />
+                   onchange="toggleSelectAllAlerts(this.checked)" class="nem-checkbox" />
 
           </th>
 
@@ -1910,13 +1910,13 @@
 
                    onchange="toggleSelectOneAlert('EVT-2610-099', this.checked)"
 
-                   aria-label="Select alert EVT-2610-099" class="soc-checkbox alert-row-checkbox" />
+                   aria-label="Select alert EVT-2610-099" class="nem-checkbox alert-row-checkbox" />
 
           </td>
 
           <td>
 
-            <span class="soc-badge badge-critical">Critical</span>
+            <span class="nem-badge badge-critical">Critical</span>
 
           </td>
 
@@ -1926,7 +1926,7 @@
 
             <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
               <span class="font-mono" style="font-size: 12px; color: var(--color-text-muted);">100999</span>
-              <span class="soc-badge font-mono badge-aggregated" title="Aggregated incident: 2 hits">Aggregated · 2 hits</span>
+              <span class="nem-badge font-mono badge-aggregated" title="Aggregated incident: 2 hits">Aggregated · 2 hits</span>
             </div>
 
           </td>
@@ -1957,13 +1957,13 @@
 
           <td>
 
-            <span class="soc-badge badge-new">New</span>
+            <span class="nem-badge badge-new">New</span>
 
           </td>
 
           <td style="text-align: right;" onclick="event.stopPropagation();">
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-099')" class="soc-btn soc-btn-outline soc-btn-sm">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-099')" class="nem-btn nem-btn-outline nem-btn-sm">
 
               Investigate →
 
@@ -1983,13 +1983,13 @@
 
                    onchange="toggleSelectOneAlert('EVT-2610-095', this.checked)"
 
-                   aria-label="Select alert EVT-2610-095" class="soc-checkbox alert-row-checkbox" />
+                   aria-label="Select alert EVT-2610-095" class="nem-checkbox alert-row-checkbox" />
 
           </td>
 
           <td>
 
-            <span class="soc-badge badge-critical">Critical</span>
+            <span class="nem-badge badge-critical">Critical</span>
 
           </td>
 
@@ -2027,13 +2027,13 @@
 
           <td>
 
-            <span class="soc-badge badge-investigating">Investigating</span>
+            <span class="nem-badge badge-investigating">Investigating</span>
 
           </td>
 
           <td style="text-align: right;" onclick="event.stopPropagation();">
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-095')" class="soc-btn soc-btn-outline soc-btn-sm">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-095')" class="nem-btn nem-btn-outline nem-btn-sm">
 
               Investigate →
 
@@ -2053,13 +2053,13 @@
 
                    onchange="toggleSelectOneAlert('EVT-2610-092', this.checked)"
 
-                   aria-label="Select alert EVT-2610-092" class="soc-checkbox alert-row-checkbox" />
+                   aria-label="Select alert EVT-2610-092" class="nem-checkbox alert-row-checkbox" />
 
           </td>
 
           <td>
 
-            <span class="soc-badge badge-high">High</span>
+            <span class="nem-badge badge-high">High</span>
 
           </td>
 
@@ -2097,13 +2097,13 @@
 
           <td>
 
-            <span class="soc-badge badge-new">New</span>
+            <span class="nem-badge badge-new">New</span>
 
           </td>
 
           <td style="text-align: right;" onclick="event.stopPropagation();">
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-092')" class="soc-btn soc-btn-outline soc-btn-sm">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-092')" class="nem-btn nem-btn-outline nem-btn-sm">
 
               Investigate →
 
@@ -2123,13 +2123,13 @@
 
                    onchange="toggleSelectOneAlert('EVT-2610-089', this.checked)"
 
-                   aria-label="Select alert EVT-2610-089" class="soc-checkbox alert-row-checkbox" />
+                   aria-label="Select alert EVT-2610-089" class="nem-checkbox alert-row-checkbox" />
 
           </td>
 
           <td>
 
-            <span class="soc-badge badge-high">High</span>
+            <span class="nem-badge badge-high">High</span>
 
           </td>
 
@@ -2167,13 +2167,13 @@
 
           <td>
 
-            <span class="soc-badge badge-new">New</span>
+            <span class="nem-badge badge-new">New</span>
 
           </td>
 
           <td style="text-align: right;" onclick="event.stopPropagation();">
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-089')" class="soc-btn soc-btn-outline soc-btn-sm">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-089')" class="nem-btn nem-btn-outline nem-btn-sm">
 
               Investigate →
 
@@ -2193,13 +2193,13 @@
 
                    onchange="toggleSelectOneAlert('EVT-2610-084', this.checked)"
 
-                   aria-label="Select alert EVT-2610-084" class="soc-checkbox alert-row-checkbox" />
+                   aria-label="Select alert EVT-2610-084" class="nem-checkbox alert-row-checkbox" />
 
           </td>
 
           <td>
 
-            <span class="soc-badge badge-high">High</span>
+            <span class="nem-badge badge-high">High</span>
 
           </td>
 
@@ -2237,8 +2237,8 @@
 
           <td>
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-              <span class="soc-badge badge-resolved">Resolved</span>
-              <span class="soc-badge badge-disposition badge-disposition-tp"
+              <span class="nem-badge badge-resolved">Resolved</span>
+              <span class="nem-badge badge-disposition badge-disposition-tp"
                     style="font-size: 10px; padding: 2px 6px;" title="True Positive - Malicious">
                 True Positive - Malicious
               </span>
@@ -2247,7 +2247,7 @@
 
           <td style="text-align: right;" onclick="event.stopPropagation();">
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-084')" class="soc-btn soc-btn-outline soc-btn-sm">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-084')" class="nem-btn nem-btn-outline nem-btn-sm">
 
               Open →
 
@@ -2267,13 +2267,13 @@
 
                    onchange="toggleSelectOneAlert('EVT-2610-079', this.checked)"
 
-                   aria-label="Select alert EVT-2610-079" class="soc-checkbox alert-row-checkbox" />
+                   aria-label="Select alert EVT-2610-079" class="nem-checkbox alert-row-checkbox" />
 
           </td>
 
           <td>
 
-            <span class="soc-badge badge-medium">Medium</span>
+            <span class="nem-badge badge-medium">Medium</span>
 
           </td>
 
@@ -2311,13 +2311,13 @@
 
           <td>
 
-            <span class="soc-badge badge-new">New</span>
+            <span class="nem-badge badge-new">New</span>
 
           </td>
 
           <td style="text-align: right;" onclick="event.stopPropagation();">
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-079')" class="soc-btn soc-btn-outline soc-btn-sm">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-079')" class="nem-btn nem-btn-outline nem-btn-sm">
 
               Investigate →
 
@@ -2349,10 +2349,10 @@
           <input type="checkbox" data-event-id="EVT-2610-099"
                  onchange="toggleSelectOneAlert('EVT-2610-099', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert EVT-2610-099" class="soc-checkbox alert-row-checkbox" />
-          <span class="soc-badge badge-critical">Critical</span>
+                 aria-label="Select alert EVT-2610-099" class="nem-checkbox alert-row-checkbox" />
+          <span class="nem-badge badge-critical">Critical</span>
           <span class="font-mono m-rule-tag">#100999</span>
-          <span class="soc-badge badge-new">New</span>
+          <span class="nem-badge badge-new">New</span>
         </div>
         <span class="m-time-text font-mono" title="just now">26 Oct 2026 01:12:04</span>
       </div>
@@ -2371,7 +2371,7 @@
         <div class="font-mono m-meta-entity" title="EVT-2610-099 · just now">
           <span>EVT-2610-099</span> · <span>just now</span>
         </div>
-        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-099')" class="soc-btn soc-btn-outline soc-btn-sm m-act-btn">
+        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-099')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
           Investigate →
         </button>
       </div>
@@ -2384,10 +2384,10 @@
           <input type="checkbox" data-event-id="EVT-2610-095"
                  onchange="toggleSelectOneAlert('EVT-2610-095', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert EVT-2610-095" class="soc-checkbox alert-row-checkbox" />
-          <span class="soc-badge badge-critical">Critical</span>
+                 aria-label="Select alert EVT-2610-095" class="nem-checkbox alert-row-checkbox" />
+          <span class="nem-badge badge-critical">Critical</span>
           <span class="font-mono m-rule-tag">#100201</span>
-          <span class="soc-badge badge-investigating">Investigating</span>
+          <span class="nem-badge badge-investigating">Investigating</span>
         </div>
         <span class="m-time-text font-mono" title="2 min ago">26 Oct 2026 01:10:15</span>
       </div>
@@ -2406,7 +2406,7 @@
         <div class="font-mono m-meta-entity" title="EVT-2610-095 · 2 min ago">
           <span>EVT-2610-095</span> · <span>2 min ago</span>
         </div>
-        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-095')" class="soc-btn soc-btn-outline soc-btn-sm m-act-btn">
+        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-095')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
           Investigate →
         </button>
       </div>
@@ -2419,10 +2419,10 @@
           <input type="checkbox" data-event-id="EVT-2610-092"
                  onchange="toggleSelectOneAlert('EVT-2610-092', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert EVT-2610-092" class="soc-checkbox alert-row-checkbox" />
-          <span class="soc-badge badge-high">High</span>
+                 aria-label="Select alert EVT-2610-092" class="nem-checkbox alert-row-checkbox" />
+          <span class="nem-badge badge-high">High</span>
           <span class="font-mono m-rule-tag">#100210</span>
-          <span class="soc-badge badge-new">New</span>
+          <span class="nem-badge badge-new">New</span>
         </div>
         <span class="m-time-text font-mono" title="5 min ago">26 Oct 2026 01:07:11</span>
       </div>
@@ -2441,7 +2441,7 @@
         <div class="font-mono m-meta-entity" title="EVT-2610-092 · 5 min ago">
           <span>EVT-2610-092</span> · <span>5 min ago</span>
         </div>
-        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-092')" class="soc-btn soc-btn-outline soc-btn-sm m-act-btn">
+        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-092')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
           Investigate →
         </button>
       </div>
@@ -2454,10 +2454,10 @@
           <input type="checkbox" data-event-id="EVT-2610-089"
                  onchange="toggleSelectOneAlert('EVT-2610-089', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert EVT-2610-089" class="soc-checkbox alert-row-checkbox" />
-          <span class="soc-badge badge-high">High</span>
+                 aria-label="Select alert EVT-2610-089" class="nem-checkbox alert-row-checkbox" />
+          <span class="nem-badge badge-high">High</span>
           <span class="font-mono m-rule-tag">#100200</span>
-          <span class="soc-badge badge-new">New</span>
+          <span class="nem-badge badge-new">New</span>
         </div>
         <span class="m-time-text font-mono" title="8 min ago">26 Oct 2026 01:10:47</span>
       </div>
@@ -2476,7 +2476,7 @@
         <div class="font-mono m-meta-entity" title="EVT-2610-089 · 8 min ago">
           <span>EVT-2610-089</span> · <span>8 min ago</span>
         </div>
-        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-089')" class="soc-btn soc-btn-outline soc-btn-sm m-act-btn">
+        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-089')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
           Investigate →
         </button>
       </div>
@@ -2489,11 +2489,11 @@
           <input type="checkbox" data-event-id="EVT-2610-084"
                  onchange="toggleSelectOneAlert('EVT-2610-084', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert EVT-2610-084" class="soc-checkbox alert-row-checkbox" />
-          <span class="soc-badge badge-high">High</span>
+                 aria-label="Select alert EVT-2610-084" class="nem-checkbox alert-row-checkbox" />
+          <span class="nem-badge badge-high">High</span>
           <span class="font-mono m-rule-tag">#100280</span>
-          <span class="soc-badge badge-resolved">Resolved</span>
-          <span class="soc-badge badge-disposition badge-disposition-tp" style="font-size: 10px; padding: 2px 6px;">
+          <span class="nem-badge badge-resolved">Resolved</span>
+          <span class="nem-badge badge-disposition badge-disposition-tp" style="font-size: 10px; padding: 2px 6px;">
             True Positive - Malicious
           </span>
         </div>
@@ -2514,7 +2514,7 @@
         <div class="font-mono m-meta-entity" title="EVT-2610-084 · 48 min ago">
           <span>EVT-2610-084</span> · <span>48 min ago</span>
         </div>
-        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-084')" class="soc-btn soc-btn-outline soc-btn-sm m-act-btn">
+        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-084')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
           Open →
         </button>
       </div>
@@ -2527,10 +2527,10 @@
           <input type="checkbox" data-event-id="EVT-2610-079"
                  onchange="toggleSelectOneAlert('EVT-2610-079', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert EVT-2610-079" class="soc-checkbox alert-row-checkbox" />
-          <span class="soc-badge badge-medium">Medium</span>
+                 aria-label="Select alert EVT-2610-079" class="nem-checkbox alert-row-checkbox" />
+          <span class="nem-badge badge-medium">Medium</span>
           <span class="font-mono m-rule-tag">#100305</span>
-          <span class="soc-badge badge-new">New</span>
+          <span class="nem-badge badge-new">New</span>
         </div>
         <span class="m-time-text font-mono" title="1h ago">26 Oct 2026 01:08:42</span>
       </div>
@@ -2549,7 +2549,7 @@
         <div class="font-mono m-meta-entity" title="EVT-2610-079 · 1h ago">
           <span>EVT-2610-079</span> · <span>1h ago</span>
         </div>
-        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-079')" class="soc-btn soc-btn-outline soc-btn-sm m-act-btn">
+        <button type="button" onclick="event.stopPropagation(); openAlertDrawer('EVT-2610-079')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
           Investigate →
         </button>
       </div>
@@ -2568,7 +2568,7 @@
 
     <div style="display: flex; align-items: center; gap: 6px;">
 
-      <button type="button" disabled class="soc-btn soc-btn-secondary soc-btn-sm" style="opacity: 0.5; cursor: not-allowed;">
+      <button type="button" disabled class="nem-btn nem-btn-secondary nem-btn-sm" style="opacity: 0.5; cursor: not-allowed;">
 
         Previous
 
@@ -2580,7 +2580,7 @@
 
       </span>
 
-      <button type="button" disabled class="soc-btn soc-btn-secondary soc-btn-sm" style="opacity: 0.5; cursor: not-allowed;">
+      <button type="button" disabled class="nem-btn nem-btn-secondary nem-btn-sm" style="opacity: 0.5; cursor: not-allowed;">
 
         Next
 
@@ -2688,7 +2688,7 @@
 
       <!-- Top Identity Section -->
 
-      <div class="soc-card-pad">
+      <div class="nem-card-pad">
 
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
 
@@ -2698,7 +2698,7 @@
 
           </div>
 
-          <span class="soc-badge badge-reporting">
+          <span class="nem-badge badge-reporting">
 
             Reporting
 
@@ -2732,7 +2732,7 @@
 
       <!-- Bottom Security Alerts Section -->
 
-      <div class="soc-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="nem-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
 
         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">SECURITY ALERTS</div>
 
@@ -2756,7 +2756,7 @@
 
            hx-push-url="/alerts?asset=vnpt-edge-fw-01"
 
-           class="soc-btn soc-btn-outline" style="width: 100%; font-size: 12px;">
+           class="nem-btn nem-btn-outline" style="width: 100%; font-size: 12px;">
 
           View alerts for this device →
 
@@ -2772,7 +2772,7 @@
 
       <!-- Top Identity Section -->
 
-      <div class="soc-card-pad">
+      <div class="nem-card-pad">
 
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
 
@@ -2782,7 +2782,7 @@
 
           </div>
 
-          <span class="soc-badge badge-reporting">
+          <span class="nem-badge badge-reporting">
 
             Reporting
 
@@ -2816,7 +2816,7 @@
 
       <!-- Bottom Security Alerts Section -->
 
-      <div class="soc-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="nem-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
 
         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">SECURITY ALERTS</div>
 
@@ -2840,7 +2840,7 @@
 
            hx-push-url="/alerts?asset=vnpt-core-router-01"
 
-           class="soc-btn soc-btn-outline" style="width: 100%; font-size: 12px;">
+           class="nem-btn nem-btn-outline" style="width: 100%; font-size: 12px;">
 
           View alerts for this device →
 
@@ -2856,7 +2856,7 @@
 
       <!-- Top Identity Section -->
 
-      <div class="soc-card-pad">
+      <div class="nem-card-pad">
 
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
 
@@ -2866,7 +2866,7 @@
 
           </div>
 
-          <span class="soc-badge badge-reporting">
+          <span class="nem-badge badge-reporting">
 
             Reporting
 
@@ -2900,7 +2900,7 @@
 
       <!-- Bottom Security Alerts Section -->
 
-      <div class="soc-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="nem-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
 
         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">SECURITY ALERTS</div>
 
@@ -2924,7 +2924,7 @@
 
            hx-push-url="/alerts?asset=vnpt-agg-switch-05"
 
-           class="soc-btn soc-btn-outline" style="width: 100%; font-size: 12px;">
+           class="nem-btn nem-btn-outline" style="width: 100%; font-size: 12px;">
 
           View alerts for this device →
 
@@ -2940,7 +2940,7 @@
 
       <!-- Top Identity Section -->
 
-      <div class="soc-card-pad">
+      <div class="nem-card-pad">
 
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
 
@@ -2950,7 +2950,7 @@
 
           </div>
 
-          <span class="soc-badge badge-silent">
+          <span class="nem-badge badge-silent">
 
             Silent
 
@@ -2984,7 +2984,7 @@
 
       <!-- Bottom Security Alerts Section -->
 
-      <div class="soc-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="nem-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
 
         <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted);">SECURITY ALERTS</div>
 
@@ -3008,7 +3008,7 @@
 
            hx-push-url="/alerts?asset=vnpt-access-sw-02"
 
-           class="soc-btn soc-btn-outline" style="width: 100%; font-size: 12px;">
+           class="nem-btn nem-btn-outline" style="width: 100%; font-size: 12px;">
 
           View alerts for this device →
 
@@ -3048,7 +3048,7 @@
 
     </div>
 
-    <a data-min-role="tier2" href="/api/export/scenarios.csv" download="soc_attack_scenarios.csv" class="soc-btn soc-btn-outline">
+    <a data-min-role="tier2" href="/api/export/scenarios.csv" download="soc_attack_scenarios.csv" class="nem-btn nem-btn-outline">
 
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
 
@@ -3109,16 +3109,16 @@
 
 
   <!-- Chốt chặn 2: MITRE ATT&CK Network Coverage Matrix Card (CSS Grid 6 cột thuần) -->
-  <div class="soc-card soc-card-pad" style="margin-bottom: 24px;">
+  <div class="nem-card nem-card-pad" style="margin-bottom: 24px;">
     <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
       <div>
-        <h2 class="soc-card-title">MITRE ATT&CK Network Coverage Matrix</h2>
+        <h2 class="nem-card-title">MITRE ATT&CK Network Coverage Matrix</h2>
         <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
           Active rule detection coverage across 6 network infrastructure tactics &amp; 10 techniques.
         </p>
       </div>
-      <span class="soc-badge" style="background: #e2e8f0; color: #334155; font-family: var(--font-mono); font-size: 11px;">
-        VNPT SOC N4.2 Network Profile
+      <span class="nem-badge" style="background: #e2e8f0; color: #334155; font-family: var(--font-mono); font-size: 11px;">
+        Network Event Management N4.2 Network Profile
       </span>
     </div>
 
@@ -3141,7 +3141,7 @@
           <div class="mitre-tech-card" onclick="filterAlertsByTechnique('T1078', 'Valid Accounts')" style="display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: var(--color-surface-card, #ffffff); border: 1px solid #bbf7d0; cursor: pointer;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
               <a href="javascript:void(0)" class="font-mono" style="font-size: 11px; font-weight: 700; color: #166534; text-decoration: none;">T1078 →</a>
-              <span class="soc-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px;">1 hit</span>
+              <span class="nem-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px;">1 hit</span>
             </div>
             <span style="font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.3;">Valid Accounts</span>
           </div>
@@ -3209,7 +3209,7 @@
           <div class="mitre-tech-card" onclick="filterAlertsByTechnique('T1046', 'Network Service Scanning')" style="display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: var(--color-surface-card, #ffffff); border: 1px solid #bbf7d0; cursor: pointer;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
               <a href="javascript:void(0)" class="font-mono" style="font-size: 11px; font-weight: 700; color: #166534; text-decoration: none;">T1046 →</a>
-              <span class="soc-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px;">1 hit</span>
+              <span class="nem-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px;">1 hit</span>
             </div>
             <span style="font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.3;">Network Service Scan</span>
           </div>
@@ -3226,7 +3226,7 @@
           <div class="mitre-tech-card" onclick="filterAlertsByTechnique('T1498', 'Network Denial of Service')" style="display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: var(--color-surface-card, #ffffff); border: 1px solid #bbf7d0; cursor: pointer;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
               <a href="javascript:void(0)" class="font-mono" style="font-size: 11px; font-weight: 700; color: #166534; text-decoration: none;">T1498 →</a>
-              <span class="soc-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px;">1 hit</span>
+              <span class="nem-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px;">1 hit</span>
             </div>
             <span style="font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.3;">Network Denial of Service</span>
           </div>
@@ -3237,7 +3237,7 @@
 
   <!-- New / Edit Test Card (Admin only — ASSUMPTION-03) -->
 
-  <div id="sc-form-card" data-min-role="admin" class="soc-card soc-card-pad sc-accordion-card">
+  <div id="sc-form-card" data-min-role="admin" class="nem-card nem-card-pad sc-accordion-card">
 
     <!-- Mobile Accordion Trigger Button (< 768px) -->
 
@@ -3251,7 +3251,7 @@
 
         <span style="font-weight: 700; font-size: 14px; color: var(--color-text-primary);">+ Run / Record New Test</span>
 
-        <span id="sc-editing-badge-mobile" class="soc-badge badge-high hidden" style="margin-left: 4px;">Editing</span>
+        <span id="sc-editing-badge-mobile" class="nem-badge badge-high hidden" style="margin-left: 4px;">Editing</span>
 
       </div>
 
@@ -3265,9 +3265,9 @@
 
     <div class="sc-form-desktop-header" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 20px;">
 
-      <h2 id="sc-form-heading" class="soc-card-title">New test</h2>
+      <h2 id="sc-form-heading" class="nem-card-title">New test</h2>
 
-      <span id="sc-editing-badge" class="soc-badge badge-high hidden">
+      <span id="sc-editing-badge" class="nem-badge badge-high hidden">
 
         Editing existing test
 
@@ -3299,14 +3299,14 @@
 
         <div class="sc-inputs-grid">
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="sc-technique" class="soc-label">Attack technique</label>
+            <label for="sc-technique" class="nem-label">Attack technique</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
               <!-- B9: Dropdown Attack technique -->
-              <select id="sc-technique" name="code" onchange="handleScenarioTechniqueChange(); this.title = this.options[this.selectedIndex].text;" title="T1046 – Network Service Scanning" class="soc-select">
+              <select id="sc-technique" name="code" onchange="handleScenarioTechniqueChange(); this.title = this.options[this.selectedIndex].text;" title="T1046 – Network Service Scanning" class="nem-select">
 
                 <option value="T1046">T1046 – Network Service Scanning</option>
 
@@ -3320,19 +3320,19 @@
 
             </div>
 
-            <span class="soc-form-hint">MITRE ATT&amp;CK</span>
+            <span class="nem-form-hint">MITRE ATT&amp;CK</span>
 
           </div>
 
 
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="sc-tool" class="soc-label">Tool</label>
+            <label for="sc-tool" class="nem-label">Tool</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
-              <input type="text" id="sc-tool" name="tool" value="nmap 7.94" class="soc-input" />
+              <input type="text" id="sc-tool" name="tool" value="nmap 7.94" class="nem-input" />
 
             </div>
 
@@ -3340,13 +3340,13 @@
 
 
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="sc-rule" class="soc-label">Expected rule</label>
+            <label for="sc-rule" class="nem-label">Expected rule</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
-              <select id="sc-rule" name="rule" onchange="handleScenarioRuleChange()" class="soc-select font-mono">
+              <select id="sc-rule" name="rule" onchange="handleScenarioRuleChange()" class="nem-select font-mono">
 
                 <option value="100200">100200</option>
 
@@ -3364,14 +3364,14 @@
 
 
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="sc-linked-alert" class="soc-label">Linked live alert</label>
+            <label for="sc-linked-alert" class="nem-label">Linked live alert</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
               <!-- B9: Dropdown Linked live alert -->
-              <select id="sc-linked-alert" name="linkedEventId" onchange="updateComputedDeltaWell(); this.title = this.options[this.selectedIndex].text;" title="Rule 100200 · Port scan detected · 01:10:47.8" class="soc-select font-mono">
+              <select id="sc-linked-alert" name="linkedEventId" onchange="updateComputedDeltaWell(); this.title = this.options[this.selectedIndex].text;" title="Rule 100200 · Port scan detected · 01:10:47.8" class="nem-select font-mono">
 
                 <option value="EVT-2610-089">Rule 100200 · Port scan detected · 01:10:47.8</option>
 
@@ -3385,7 +3385,7 @@
 
             </div>
 
-            <span class="soc-form-hint">sets detection time</span>
+            <span class="nem-form-hint">sets detection time</span>
 
           </div>
 
@@ -3405,7 +3405,7 @@
 
             </span>
 
-            <span id="sc-target-badge" class="soc-badge badge-resolved">
+            <span id="sc-target-badge" class="nem-badge badge-resolved">
 
               Within target
 
@@ -3483,7 +3483,7 @@
 
             <label for="sc-detected-check" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; min-height: 36px; padding: 4px 0;">
 
-              <input type="checkbox" id="sc-detected-check" name="detected" checked class="soc-checkbox" />
+              <input type="checkbox" id="sc-detected-check" name="detected" checked class="nem-checkbox" />
 
               <span style="font-size: 14px; font-weight: 600; color: var(--color-text-primary);">Detected</span>
 
@@ -3493,11 +3493,11 @@
 
 
 
-          <div class="soc-form-group" style="flex: 1; min-width: 260px;">
+          <div class="nem-form-group" style="flex: 1; min-width: 260px;">
 
-            <label for="sc-notes" class="soc-label">Notes</label>
+            <label for="sc-notes" class="nem-label">Notes</label>
 
-            <textarea id="sc-notes" name="notes" rows="2" placeholder="What happened, what was observed" spellcheck="false" autocapitalize="off" autocomplete="off" class="soc-textarea" style="min-height: 72px; resize: vertical;">Kịch bản kiểm thử E2E tự động hóa Playwright đạt chuẩn nghiệm thu VNPT N4.2.</textarea>
+            <textarea id="sc-notes" name="notes" rows="2" placeholder="What happened, what was observed" spellcheck="false" autocapitalize="off" autocomplete="off" class="nem-textarea" style="min-height: 72px; resize: vertical;">Kịch bản kiểm thử E2E tự động hóa Playwright đạt chuẩn nghiệm thu VNPT N4.2.</textarea>
 
           </div>
 
@@ -3505,13 +3505,13 @@
 
           <div class="sc-actions-group">
 
-            <button type="button" id="sc-cancel-edit-btn" onclick="cancelScenarioEdit()" class="soc-btn soc-btn-outline hidden">
+            <button type="button" id="sc-cancel-edit-btn" onclick="cancelScenarioEdit()" class="nem-btn nem-btn-outline hidden">
 
               Cancel edit
 
             </button>
 
-            <button type="submit" id="sc-submit-btn" class="soc-btn soc-btn-primary" style="height: 40px;">
+            <button type="submit" id="sc-submit-btn" class="nem-btn nem-btn-primary" style="height: 40px;">
 
               Record test
 
@@ -3537,15 +3537,15 @@
 
     <!-- TEST RESULTS TABLE BODY & WRAPPER -->
 
-<div class="soc-card soc-card-pad">
+<div class="nem-card nem-card-pad">
 
-  <h2 class="soc-card-title" style="margin-bottom: 16px;">Test results</h2>
+  <h2 class="nem-card-title" style="margin-bottom: 16px;">Test results</h2>
 
   <!-- Desktop Table View (>= 768px) -->
 
-  <div class="desktop-table-wrap soc-table-wrap">
+  <div class="desktop-table-wrap nem-table-wrap">
 
-    <table class="soc-table scenarios-table">
+    <table class="nem-table scenarios-table">
 
       <thead>
 
@@ -3595,7 +3595,7 @@
 
           <td>
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-089')" class="soc-btn-link font-mono" style="font-size: 12px;">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-089')" class="nem-btn-link font-mono" style="font-size: 12px;">
 
               EVT-2610-089
 
@@ -3607,7 +3607,7 @@
 
             
 
-            <span class="soc-badge badge-resolved">Detected</span>
+            <span class="nem-badge badge-resolved">Detected</span>
 
             
 
@@ -3635,7 +3635,7 @@
 
                       aria-haspopup="true"
 
-                      class="soc-btn soc-btn-outline soc-btn-icon"
+                      class="nem-btn nem-btn-outline nem-btn-icon"
 
                       style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
 
@@ -3695,7 +3695,7 @@
 
           <td>
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-092')" class="soc-btn-link font-mono" style="font-size: 12px;">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-092')" class="nem-btn-link font-mono" style="font-size: 12px;">
 
               EVT-2610-092
 
@@ -3707,7 +3707,7 @@
 
             
 
-            <span class="soc-badge badge-resolved">Detected</span>
+            <span class="nem-badge badge-resolved">Detected</span>
 
             
 
@@ -3735,7 +3735,7 @@
 
                       aria-haspopup="true"
 
-                      class="soc-btn soc-btn-outline soc-btn-icon"
+                      class="nem-btn nem-btn-outline nem-btn-icon"
 
                       style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
 
@@ -3795,7 +3795,7 @@
 
           <td>
 
-            <button type="button" onclick="openAlertDrawer('EVT-2610-099')" class="soc-btn-link font-mono" style="font-size: 12px;">
+            <button type="button" onclick="openAlertDrawer('EVT-2610-099')" class="nem-btn-link font-mono" style="font-size: 12px;">
 
               EVT-2610-099
 
@@ -3807,7 +3807,7 @@
 
             
 
-            <span class="soc-badge badge-resolved">Detected</span>
+            <span class="nem-badge badge-resolved">Detected</span>
 
             
 
@@ -3835,7 +3835,7 @@
 
                       aria-haspopup="true"
 
-                      class="soc-btn soc-btn-outline soc-btn-icon"
+                      class="nem-btn nem-btn-outline nem-btn-icon"
 
                       style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
 
@@ -3901,7 +3901,7 @@
 
           <span style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Network Service Scanning</span>
 
-          <span class="soc-badge badge-resolved">Detected (1.8s)</span>
+          <span class="nem-badge badge-resolved">Detected (1.8s)</span>
 
         </div>
 
@@ -3913,7 +3913,7 @@
 
                   aria-label="Actions for test T1046"
 
-                  class="soc-btn soc-btn-outline soc-btn-icon"
+                  class="nem-btn nem-btn-outline nem-btn-icon"
 
                   style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
 
@@ -3959,7 +3959,7 @@
 
         <span>Rule: <strong>100200</strong></span> ·
 
-        <span>Alert: <button type="button" onclick="openAlertDrawer('EVT-2610-089')" class="soc-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">EVT-2610-089</button></span>
+        <span>Alert: <button type="button" onclick="openAlertDrawer('EVT-2610-089')" class="nem-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">EVT-2610-089</button></span>
 
       </div>
 
@@ -3985,7 +3985,7 @@
 
           <span style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SSH Credential Brute Force</span>
 
-          <span class="soc-badge badge-resolved">Detected (1.5s)</span>
+          <span class="nem-badge badge-resolved">Detected (1.5s)</span>
 
         </div>
 
@@ -3997,7 +3997,7 @@
 
                   aria-label="Actions for test T1110"
 
-                  class="soc-btn soc-btn-outline soc-btn-icon"
+                  class="nem-btn nem-btn-outline nem-btn-icon"
 
                   style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
 
@@ -4043,7 +4043,7 @@
 
         <span>Rule: <strong>100210</strong></span> ·
 
-        <span>Alert: <button type="button" onclick="openAlertDrawer('EVT-2610-092')" class="soc-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">EVT-2610-092</button></span>
+        <span>Alert: <button type="button" onclick="openAlertDrawer('EVT-2610-092')" class="nem-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">EVT-2610-092</button></span>
 
       </div>
 
@@ -4069,7 +4069,7 @@
 
           <span style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Spanning-Tree BPDU Spoofing</span>
 
-          <span class="soc-badge badge-resolved">Detected (1.4s)</span>
+          <span class="nem-badge badge-resolved">Detected (1.4s)</span>
 
         </div>
 
@@ -4081,7 +4081,7 @@
 
                   aria-label="Actions for test T1557"
 
-                  class="soc-btn soc-btn-outline soc-btn-icon"
+                  class="nem-btn nem-btn-outline nem-btn-icon"
 
                   style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
 
@@ -4127,7 +4127,7 @@
 
         <span>Rule: <strong>100999</strong></span> ·
 
-        <span>Alert: <button type="button" onclick="openAlertDrawer('EVT-2610-099')" class="soc-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">EVT-2610-099</button></span>
+        <span>Alert: <button type="button" onclick="openAlertDrawer('EVT-2610-099')" class="nem-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">EVT-2610-099</button></span>
 
       </div>
 
@@ -4163,9 +4163,9 @@
 
   <div id="alert-drawer-backdrop" onclick="closeAlertDrawer()" role="dialog" aria-modal="true" aria-labelledby="dw-title"
 
-    class="soc-drawer-backdrop">
+    class="nem-drawer-backdrop">
 
-    <div id="alert-drawer-container" onclick="event.stopPropagation()" class="soc-drawer">
+    <div id="alert-drawer-container" onclick="event.stopPropagation()" class="nem-drawer">
 
       <!-- INNER ALERT DRAWER CONTENT -->
 
@@ -4183,13 +4183,13 @@
 
     <div style="display: flex; align-items: center; gap: 8px;">
 
-      <span id="dw-severity" class="soc-badge badge-critical">
+      <span id="dw-severity" class="nem-badge badge-critical">
 
         Critical
 
       </span>
 
-      <span id="dw-state" class="soc-badge badge-new">
+      <span id="dw-state" class="nem-badge badge-new">
 
         New
 
@@ -4197,7 +4197,7 @@
 
     </div>
 
-    <button type="button" id="dw-close-btn" onclick="closeAlertDrawer()" class="soc-btn soc-btn-secondary soc-btn-sm">
+    <button type="button" id="dw-close-btn" onclick="closeAlertDrawer()" class="nem-btn nem-btn-secondary nem-btn-sm">
 
       Close
 
@@ -4291,7 +4291,7 @@
 
       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">RAW PAYLOAD</span>
 
-      <button type="button" onclick="copyDrawerPayload()" class="soc-btn soc-btn-outline soc-btn-sm" style="padding: 4px 12px; min-height: 28px;">
+      <button type="button" onclick="copyDrawerPayload()" class="nem-btn nem-btn-outline nem-btn-sm" style="padding: 4px 12px; min-height: 28px;">
 
         Copy
 
@@ -4337,7 +4337,7 @@
       </span>
     </div>
 
-    <div class="soc-activity-trail" style="display: flex; flex-direction: column; gap: 12px; position: relative; padding-left: 12px; border-left: 2px solid var(--color-border-subtle); margin-left: 6px;">
+    <div class="nem-activity-trail" style="display: flex; flex-direction: column; gap: 12px; position: relative; padding-left: 12px; border-left: 2px solid var(--color-border-subtle); margin-left: 6px;">
       <div class="activity-node" style="position: relative; display: flex; flex-direction: column; gap: 2px;">
         <span class="activity-dot" style="position: absolute; left: -17px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-sev-critical, #D92D20);"></span>
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
@@ -4361,7 +4361,7 @@
       <div class="activity-node" style="position: relative; display: flex; flex-direction: column; gap: 2px;">
         <span class="activity-dot" style="position: absolute; left: -17px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background-color: #EC4899;"></span>
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
-          <span style="font-size: 12px; font-weight: 700; color: var(--color-text-primary);">Investigation escalated to Tier-2 SOC Analyst</span>
+          <span style="font-size: 12px; font-weight: 700; color: var(--color-text-primary);">Investigation escalated to Tier-2 Analyst</span>
           <span class="font-mono" style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap;">08:15:10 GMT+7</span>
         </div>
         <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.4;">Correlating CDP/LLDP telemetry and upstream MAC tables.</div>
@@ -4390,7 +4390,7 @@
 
             hx-target="#alert-drawer-container"
 
-            class="soc-btn soc-btn-primary drawer-btn-ack">
+            class="nem-btn nem-btn-primary drawer-btn-ack">
 
       Acknowledge
 
@@ -4406,7 +4406,7 @@
 
             hx-target="#alert-drawer-container"
 
-            class="soc-btn soc-btn-outline drawer-btn-investigate">
+            class="nem-btn nem-btn-outline drawer-btn-investigate">
 
       Mark investigating
 
@@ -4415,11 +4415,11 @@
   </div>
 
   <div class="drawer-action-resolve-row" data-min-role="tier2">
-    <div class="drawer-disposition-wrap soc-custom-select-wrap" id="dw-disposition-wrap">
+    <div class="drawer-disposition-wrap nem-custom-select-wrap" id="dw-disposition-wrap">
       <input type="hidden" id="dw-disposition-select" name="disposition" value="True Positive - Malicious">
       <button type="button"
               id="dw-disposition-trigger"
-              class="soc-select dw-select-disposition soc-custom-select-trigger"
+              class="nem-select dw-select-disposition nem-custom-select-trigger"
               aria-haspopup="listbox"
               aria-expanded="false"
               aria-label="Select alert disposition">
@@ -4428,47 +4428,47 @@
           <polyline points="18 15 12 9 6 15"></polyline>
         </svg>
       </button>
-      <div class="soc-custom-select-menu dw-disposition-menu hidden"
+      <div class="nem-custom-select-menu dw-disposition-menu hidden"
            id="dw-disposition-menu"
            role="listbox"
            aria-label="Alert disposition options">
-        <div class="soc-custom-select-item selected"
+        <div class="nem-custom-select-item selected"
              role="option"
              aria-selected="true"
              data-value="True Positive - Malicious"
              data-label="True Positive (Malicious)">
-          <span class="soc-item-text">True Positive (Malicious)</span>
-          <svg class="soc-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="nem-item-text">True Positive (Malicious)</span>
+          <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
-        <div class="soc-custom-select-item"
+        <div class="nem-custom-select-item"
              role="option"
              aria-selected="false"
              data-value="False Positive - Tuning Needed"
              data-label="False Positive (Tune Rule)">
-          <span class="soc-item-text">False Positive (Tune Rule)</span>
-          <svg class="soc-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="nem-item-text">False Positive (Tune Rule)</span>
+          <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
-        <div class="soc-custom-select-item"
+        <div class="nem-custom-select-item"
              role="option"
              aria-selected="false"
              data-value="Benign Positive - Expected"
              data-label="Benign Positive (Expected)">
-          <span class="soc-item-text">Benign Positive (Expected)</span>
-          <svg class="soc-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="nem-item-text">Benign Positive (Expected)</span>
+          <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
-        <div class="soc-custom-select-item"
+        <div class="nem-custom-select-item"
              role="option"
              aria-selected="false"
              data-value="Duplicate / Suppressed"
              data-label="Duplicate / Suppressed">
-          <span class="soc-item-text">Duplicate / Suppressed</span>
-          <svg class="soc-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="nem-item-text">Duplicate / Suppressed</span>
+          <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
@@ -4479,7 +4479,7 @@
             hx-post="/api/alerts/EVT-2610-099/resolve"
             hx-include="#dw-disposition-select"
             hx-target="#alert-drawer-container"
-            class="soc-btn soc-btn-secondary drawer-btn-resolve">
+            class="nem-btn nem-btn-secondary drawer-btn-resolve">
       Resolve
     </button>
   </div>
@@ -4527,15 +4527,15 @@
 
         <div style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
 
-          <img src="./static/img/favicon/nsm-favicon.svg" alt="Network Security Monitor logo" style="width: 100%; height: 100%; object-fit: contain;" />
+          <img src="./static/img/favicon/nsm-favicon.svg" alt="Network Event Management logo" style="width: 100%; height: 100%; object-fit: contain;" />
 
         </div>
 
         <div style="line-height: 1.2;">
 
-          <div style="font-weight: 700; font-size: 14px; color: #FFFFFF;">Network Security Monitor</div>
+          <div style="font-weight: 700; font-size: 14px; color: #FFFFFF;">Network Event Management</div>
 
-          <div style="font-size: 11px; color: #A8A29E; font-family: var(--font-mono);">VNPT SOC · N4.2</div>
+          <div style="font-size: 11px; color: #A8A29E; font-family: var(--font-mono);">Network Event Management · N4.2</div>
 
         </div>
 
@@ -4579,7 +4579,7 @@
 
         <div style="font-size: 11px; color: #A8A29E; font-family: var(--font-mono);">
 
-          VNPT SOC v2.4 · E2E
+          Network Event Management · v2.4
 
         </div>
 
@@ -4605,7 +4605,7 @@
 
           <p style="font-size: 14px; color: var(--color-text-secondary); margin-top: 4px;">
 
-            Enter your SOC credentials to view alerts and manage incidents.
+            Enter your credentials to view alerts and manage incidents.
 
           </p>
 
@@ -4625,25 +4625,25 @@
 
             </span>
 
-            <span class="signin-demo-pwd-hint">pwd: vnpt-soc-2026</span>
+            <span class="signin-demo-pwd-hint">pwd: vnpt-nem-2026</span>
 
           </div>
 
           <div class="signin-demo-pills">
 
-            <button type="button" onclick="fillDemoCredentials('admin')" class="signin-demo-pill" data-demo-role="admin" data-demo-user="admin" data-demo-pwd="vnpt-soc-2026" title="Fill SecOps Admin credentials">
+            <button type="button" onclick="fillDemoCredentials('admin')" class="signin-demo-pill" data-demo-role="admin" data-demo-user="admin" data-demo-pwd="vnpt-nem-2026" title="Fill SecOps Admin credentials">
 
               Admin
 
             </button>
 
-            <button type="button" onclick="fillDemoCredentials('tier2')" class="signin-demo-pill" data-demo-role="tier2" data-demo-user="tier2" data-demo-pwd="vnpt-soc-2026" title="Fill Tier-2 Analyst credentials">
+            <button type="button" onclick="fillDemoCredentials('tier2')" class="signin-demo-pill" data-demo-role="tier2" data-demo-user="tier2" data-demo-pwd="vnpt-nem-2026" title="Fill Tier-2 Analyst credentials">
 
               Tier-2
 
             </button>
 
-            <button type="button" onclick="fillDemoCredentials('tier1')" class="signin-demo-pill" data-demo-role="tier1" data-demo-user="tier1" data-demo-pwd="vnpt-soc-2026" title="Fill Tier-1 Responder credentials">
+            <button type="button" onclick="fillDemoCredentials('tier1')" class="signin-demo-pill" data-demo-role="tier1" data-demo-user="tier1" data-demo-pwd="vnpt-nem-2026" title="Fill Tier-1 Responder credentials">
 
               Tier-1
 
@@ -4669,17 +4669,17 @@
 
           <input type="hidden" id="signin-csrf" name="csrf_token" value="" />
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="signin-user" class="soc-label">Username</label>
+            <label for="signin-user" class="nem-label">Username</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
               <input type="text" id="signin-user" value="admin" placeholder="e.g. admin, tier2, tier1" required autocomplete="username"
 
                 oninput="hideSignInError()"
 
-                class="soc-input" />
+                class="nem-input" />
 
             </div>
 
@@ -4687,17 +4687,17 @@
 
 
 
-          <div class="soc-form-group">
+          <div class="nem-form-group">
 
-            <label for="signin-pwd" class="soc-label">Password</label>
+            <label for="signin-pwd" class="nem-label">Password</label>
 
-            <div class="soc-input-wrap">
+            <div class="nem-input-wrap">
 
               <input type="password" id="signin-pwd" placeholder="••••••••" required autocomplete="current-password"
 
                 oninput="handleSignInPwdInput()" onkeyup="checkCapsLock(event)" onkeydown="checkCapsLock(event)"
 
-                class="soc-input" style="padding-right: 64px;" />
+                class="nem-input" style="padding-right: 64px;" />
 
               <button type="button" onclick="toggleSignInPwd()" id="signin-pwd-btn" class="hidden"
 
@@ -4725,7 +4725,7 @@
 
             <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--color-text-secondary); user-select: none;">
 
-              <input type="checkbox" id="signin-remember" checked class="soc-checkbox" style="margin: 0;" />
+              <input type="checkbox" id="signin-remember" checked class="nem-checkbox" style="margin: 0;" />
 
               <span style="font-size: 12px; font-weight: 500;">Keep me signed in (8h shift)</span>
 
@@ -4741,13 +4741,13 @@
 
 
 
-          <button type="submit" class="soc-btn soc-btn-primary soc-btn-lg" style="margin-top: 8px;">
+          <button type="submit" class="nem-btn nem-btn-primary nem-btn-lg" style="margin-top: 8px;">
 
             Sign in
 
           </button>
 
-          <button type="button" onclick="continueAsGuest()" class="soc-btn soc-btn-outline" style="width: 100%; min-height: 40px;">
+          <button type="button" onclick="continueAsGuest()" class="nem-btn nem-btn-outline" style="width: 100%; min-height: 40px;">
 
             Continue to Preview demo
 
@@ -4759,7 +4759,7 @@
 
         <div style="font-size: 12px; color: var(--color-text-muted);">
 
-          Authorized personnel only · VNPT Cybersecurity SOC
+          Authorized personnel only · Network Event Management
 
         </div>
 
@@ -4940,7 +4940,7 @@
             document.documentElement.style.colorScheme = targetTheme;
           }
           try {
-            localStorage.setItem('soc-theme', targetTheme);
+            localStorage.setItem('nem-theme', targetTheme);
           } catch(e) {}
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
@@ -5075,11 +5075,11 @@
 
                 e.stopPropagation();
 
-                const badge = row.querySelector('.q-status .soc-badge');
+                const badge = row.querySelector('.q-status .nem-badge');
 
                 if (badge) {
 
-                  badge.className = 'soc-badge badge-acknowledged';
+                  badge.className = 'nem-badge badge-acknowledged';
 
                   badge.textContent = 'Acknowledged';
 
@@ -5133,7 +5133,7 @@
 
 
 
-            const tableWrap = menu.closest('.soc-table-wrap');
+            const tableWrap = menu.closest('.nem-table-wrap');
 
             const btn = wrap ? wrap.querySelector('button') : menu.previousElementSibling;
 
@@ -5438,11 +5438,11 @@
 
             const demoAccounts = {
 
-              admin: { user: 'admin', pwd: 'vnpt-soc-2026', label: 'SecOps Admin' },
+              admin: { user: 'admin', pwd: 'vnpt-nem-2026', label: 'SecOps Admin' },
 
-              tier2: { user: 'tier2', pwd: 'vnpt-soc-2026', label: 'Tier-2 Analyst' },
+              tier2: { user: 'tier2', pwd: 'vnpt-nem-2026', label: 'Tier-2 Analyst' },
 
-              tier1: { user: 'tier1', pwd: 'vnpt-soc-2026', label: 'Tier-1 Responder' }
+              tier1: { user: 'tier1', pwd: 'vnpt-nem-2026', label: 'Tier-1 Responder' }
 
             };
 
@@ -5468,7 +5468,7 @@
 
           window.showForgotCredentialsHint = function() {
 
-            if (window.showToast) window.showToast('dark', 'Demo Sandbox: Use Quick Demo Fill pills below or password: vnpt-soc-2026');
+            if (window.showToast) window.showToast('dark', 'Demo Sandbox: Use Quick Demo Fill pills below or password: vnpt-nem-2026');
 
             const demoBox = document.querySelector('.signin-demo-box');
 
@@ -5663,7 +5663,7 @@
 
           const menu = document.getElementById('dw-disposition-menu');
           if (menu) {
-            menu.querySelectorAll('.soc-custom-select-item').forEach((item) => {
+            menu.querySelectorAll('.nem-custom-select-item').forEach((item) => {
               const isSelected = item.getAttribute('data-value') === value;
               item.classList.toggle('selected', isSelected);
               item.setAttribute('aria-selected', String(isSelected));

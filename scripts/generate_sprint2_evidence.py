@@ -59,7 +59,7 @@ def sign_in_admin(page) -> None:
     """Create a real server session before capturing protected Dynamic pages."""
     page.goto(f"{LOCAL_URL}/login", wait_until="networkidle")
     page.fill("#field-username", "admin")
-    page.fill("#field-password", "vnpt-soc-2026")
+    page.fill("#field-password", "vnpt-nem-2026")
     page.click("#signin-btn")
     page.wait_for_url(f"{LOCAL_URL}/", timeout=10000)
 
@@ -439,7 +439,7 @@ def run_evidence_pipeline():
         page_fouc = context_fouc.new_page()
         sign_in_admin(page_fouc)
         page_fouc.goto(f"{LOCAL_URL}/", wait_until="networkidle")
-        page_fouc.evaluate("() => localStorage.setItem('soc-theme', 'dark')")
+        page_fouc.evaluate("() => localStorage.setItem('nem-theme', 'dark')")
         page_fouc.reload(wait_until="domcontentloaded")
         early_theme = page_fouc.evaluate("() => document.documentElement.getAttribute('data-theme')")
         early_color = page_fouc.evaluate("() => document.querySelector('meta[name=\"theme-color\"]').content")

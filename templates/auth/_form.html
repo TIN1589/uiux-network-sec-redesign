@@ -3,10 +3,10 @@
 <div class="auth-header">
   <h1 class="auth-header__title">Sign in</h1>
   <p class="auth-header__desc auth-header__desc--desktop">
-    Enter your SOC credentials to view alerts and manage incidents.
+    Enter your credentials to view alerts and manage incidents.
   </p>
   <p class="auth-header__desc auth-header__desc--mobile">
-    Enter your SOC credentials to view alerts.
+    Enter your credentials to view alerts.
   </p>
 </div>
 
@@ -29,7 +29,7 @@
 >
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-  {{ fields.text_field('username', 'Username', value=username_value|default(''), placeholder='e.g. soc.analyst', required=true, autocomplete='username', id='field-username') }}
+  {{ fields.text_field('username', 'Username', value=username_value|default(''), placeholder='e.g. nem.analyst', required=true, autocomplete='username', id='field-username') }}
 
   {{ fields.password_field('password', 'Password', placeholder='••••••••', required=true, autocomplete='current-password', id='field-password') }}
 

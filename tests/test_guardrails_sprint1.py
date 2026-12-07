@@ -1,4 +1,4 @@
-"""Kiểm thử nghiệm thu 4 chốt chặn kỹ thuật Sprint 1 (Network SOC VNPT N4.2).
+"""Kiểm thử nghiệm thu 4 chốt chặn kỹ thuật Sprint 1 (Network Event Management VNPT N4.2).
 
 Tuân thủ quy chuẩn kiểm thử tại .agents/rules/testing-and-evidence.md.
 Bao gồm 3 thành tố: Mục tiêu - Kịch bản - Minh chứng.
@@ -19,7 +19,7 @@ def client():
         "/api/auth/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": public_token,
         },
     )

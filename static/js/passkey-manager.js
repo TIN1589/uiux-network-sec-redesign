@@ -81,7 +81,7 @@ function renderPasskeys(credentials) {
 
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'soc-btn soc-btn-outline passkey-remove-btn';
+    remove.className = 'nem-btn nem-btn-outline passkey-remove-btn';
     remove.dataset.credentialId = credential.id;
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', `Remove ${title.textContent}`);

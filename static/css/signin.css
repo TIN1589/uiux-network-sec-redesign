@@ -25,7 +25,7 @@
     }
   }
 
-  /* Panel trái: Nền tối giám sát SOC */
+  /* Panel trái: Nền tối giám sát */
   .auth-panel--dark {
     position: relative;
     background-color: var(--bg-dark);
@@ -223,7 +223,7 @@
 }
 
 @layer components {
-  /* Logo VNPT SOC qua SVG macro */
+  /* Logo Network Event Management qua SVG macro */
   .brand-mark {
     display: inline-block;
     flex-shrink: 0;
@@ -341,7 +341,7 @@
     margin: 0;
   }
 
-  /* Bang thong ke 3 chi so SOC ban dau */
+  /* Bang thong ke 3 chi so Network Event Management ban dau */
   .auth-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

@@ -63,7 +63,7 @@ def _authenticate(client: TestClient, username: str = "admin") -> None:
         "/api/auth/login",
         data={
             "username": username,
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": public_csrf,
         },
     )
@@ -75,7 +75,7 @@ def _authenticate(client: TestClient, username: str = "admin") -> None:
 def _options(client: TestClient) -> dict:
     response = client.post(
         "/api/auth/webauthn/register/options",
-        json={"password": "vnpt-soc-2026"},
+        json={"password": "vnpt-nem-2026"},
     )
     assert response.status_code == 200, response.text
     return response.json()
@@ -103,7 +103,7 @@ def test_registration_options_require_authentication(registration_context):
 
     response = client.post(
         "/api/auth/webauthn/register/options",
-        json={"password": "vnpt-soc-2026"},
+        json={"password": "vnpt-nem-2026"},
     )
 
     assert response.status_code == 401
@@ -124,7 +124,7 @@ def test_registration_options_require_session_csrf(
 
     response = client.post(
         "/api/auth/webauthn/register/options",
-        json={"password": "vnpt-soc-2026"},
+        json={"password": "vnpt-nem-2026"},
     )
 
     assert response.status_code == 403
@@ -144,7 +144,7 @@ def test_registration_options_require_fresh_password_and_hardened_policy(
     options = _options(client)
 
     assert rejected.status_code == 401
-    assert options["rp"] == {"id": "localhost", "name": "VNPT SOC Command Center"}
+    assert options["rp"] == {"id": "localhost", "name": "Network Event Management"}
     assert options["authenticatorSelection"]["residentKey"] == "required"
     assert options["authenticatorSelection"]["requireResidentKey"] is True
     assert options["authenticatorSelection"]["userVerification"] == "required"
@@ -330,9 +330,9 @@ def test_successful_challenge_cannot_be_replayed_or_reused_for_duplicate(
 
 def test_webauthn_configuration_rejects_unsafe_or_cross_rp_values(monkeypatch):
     with pytest.raises(RuntimeError, match="hostname"):
-        main._webauthn_rp_id("https://soc.example.com")
+        main._webauthn_rp_id("https://nem.example.com")
     with pytest.raises(RuntimeError, match="outside RP ID"):
-        main._webauthn_origins("https://evil.example", "soc.example.com")
+        main._webauthn_origins("https://evil.example", "nem.example.com")
 
     monkeypatch.setattr(main, "ENV", "production")
     with pytest.raises(RuntimeError, match="require HTTPS"):

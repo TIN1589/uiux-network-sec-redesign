@@ -1,5 +1,5 @@
 """
-Convenience launcher for Network Security Monitor SOC Command Center
+Convenience launcher for Network Event Management
 Stack: FastAPI + Jinja2 + HTMX + Chart.js + Modern Vanilla CSS3 + Vanilla ES6+
 """
 
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     lan_ip = get_lan_ip()
     port = 8000
     print("=" * 70)
-    print("  NETWORK SECURITY MONITOR – SOC COMMAND CENTER (VNPT SOC v2.4)")
+    print("  NETWORK EVENT MANAGEMENT (v2.4)")
     print("  Stack: Jinja2 + HTMX + Chart.js + Modern Vanilla CSS3 + Vanilla ES6+")
     print(f"  Localhost (PC):        http://127.0.0.1:{port}/login")
     print(f"  Localhost Dashboard:   http://127.0.0.1:{port}/")

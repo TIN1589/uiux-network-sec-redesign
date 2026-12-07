@@ -1,4 +1,4 @@
-"""Kiểm thử dịch vụ dòng log SOC công khai tuân thủ RFC 5737 và các ràng buộc bảo mật."""
+"""Kiểm thử dịch vụ dòng log công khai tuân thủ RFC 5737 và các ràng buộc bảo mật."""
 
 import re
 

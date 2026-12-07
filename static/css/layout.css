@@ -382,7 +382,7 @@
   flex-shrink: 0;
 }
 
-.q-action .soc-btn {
+.q-action .nem-btn {
   width: 120px;
   min-height: 34px;
 }
@@ -426,7 +426,7 @@
   .q-action {
     width: 100%;
   }
-  .q-action .soc-btn {
+  .q-action .nem-btn {
     width: 100%;
   }
 }

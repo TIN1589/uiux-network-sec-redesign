@@ -21,7 +21,7 @@ def _login(client: TestClient) -> None:
         "/api/auth/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": csrf,
         },
     )
@@ -76,4 +76,4 @@ def test_passkey_client_assets_are_local_modules_with_no_embedded_secret():
     assert "credentials: 'same-origin'" in webauthn_client
     assert "X-CSRF-Token" in webauthn_client
     assert "innerHTML = credential" not in manager
-    assert "vnpt-soc-2026" not in webauthn_client + manager + signin
+    assert "vnpt-nem-2026" not in webauthn_client + manager + signin

@@ -85,7 +85,7 @@ def _password_login(client: TestClient) -> None:
         "/api/auth/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": public_csrf,
         },
     )
@@ -348,14 +348,14 @@ def test_credential_management_lists_safely_and_requires_reauth_to_revoke(
     other_user = client.request(
         "DELETE",
         f"/api/auth/webauthn/credentials/{_encode(b'other-user-credential')}",
-        json={"password": "vnpt-soc-2026"},
+        json={"password": "vnpt-nem-2026"},
     )
     assert other_user.status_code == 404
 
     revoked = client.request(
         "DELETE",
         f"/api/auth/webauthn/credentials/{credential_id}",
-        json={"password": "vnpt-soc-2026"},
+        json={"password": "vnpt-nem-2026"},
     )
     assert revoked.status_code == 200
     assert store.get_credential(credential_id) is None

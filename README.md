@@ -1,6 +1,6 @@
-# Network Security Monitor – SOC Command Center
+# Network Event Management
 
-> Phiên bản thiết kế & giao diện chuẩn cho Trung tâm điều hành an toàn thông tin (SOC Command Center v2.4 / VNPT N4.2).
+> Phiên bản thiết kế & giao diện chuẩn cho Trung tâm điều hành an toàn thông tin (Network Event Management v2.4 / VNPT N4.2).
 > Dự án được tối ưu hóa cho hai mục đích: **Tham khảo quy chuẩn UI/UX** cho các thành viên và **Bản trình duyệt Frontend thực nghiệm** hoàn chỉnh phục vụ thẩm định phê duyệt.
 
 ---
@@ -67,9 +67,9 @@ Passkey hỗ trợ đầy đủ đăng ký, đăng nhập discoverable không c�
 Trong các phiên bản giám sát an ninh mạng ban đầu, giao diện quản trị thường gặp các điểm nghẽn nghiêm trọng sau:
 
 - **Tải lại toàn bộ trang (Full Page Reload)**: Mỗi lần chuyển tab, bấm lọc hoặc xem chi tiết, trình duyệt bắt buộc gửi yêu cầu tải lại toàn bộ tài liệu HTML. Quá trình này gây chớp trắng màn hình (flicker), làm mất vị trí cuộn trang (scroll position loss) và gây ức chế thị giác khi chuyên viên phải thao tác liên tục.
-- **Thiếu phân cấp thị giác (Visual Hierarchy)**: Dữ liệu được dàn trải dưới dạng bảng thô, thiếu thanh chỉ số KPI tổng quan và thiếu các biểu đồ trực quan (Severity Mix, 24-Hour Activity). Chuyên viên SOC mất từ 15 đến 30 giây mới nhận diện được tình hình an ninh mạng thay vì quy tắc chuẩn "3 giây nhận diện biến động" (3-second situational awareness).
+- **Thiếu phân cấp thị giác (Visual Hierarchy)**: Dữ liệu được dàn trải dưới dạng bảng thô, thiếu thanh chỉ số KPI tổng quan và thiếu các biểu đồ trực quan (Severity Mix, 24-Hour Activity). Chuyên viên vận hành mất từ 15 đến 30 giây mới nhận diện được tình hình an ninh mạng thay vì quy tắc chuẩn "3 giây nhận diện biến động" (3-second situational awareness).
 - **Mất ngữ cảnh điều tra (Context Loss)**: Khi muốn xem chi tiết log của một cảnh báo, người dùng bị điều hướng sang một trang riêng biệt, hoàn toàn mất dấu vị trí cảnh báo đó trong hàng đợi đang xử lý.
-- **Gây mỏi mắt trong ca trực dài**: Nền trắng gắt với độ tương phản đơn điệu không được thiết kế cho các ca trực đêm kéo dài 12h/24h tại phòng điều hành NOC/SOC.
+- **Gây mỏi mắt trong ca trực dài**: Nền trắng gắt với độ tương phản đơn điệu không được thiết kế cho các ca trực đêm kéo dài 12h/24h tại phòng điều hành NOC/Ops.
 - **Vỡ bố cục trên đa thiết bị**: Không có hệ thống responsive 3 cấp độ; giao diện vỡ nát khi hiển thị trên màn hình Video Wall phòng trực cũng như không thể thao tác trên tablet hay smartphone khi kỹ sư trực on-call.
 - **Thiếu module đo kiểm SLA**: Không có công cụ đo lường và đối soát độ trễ phát hiện kịch bản tấn công so với chỉ tiêu chất lượng viễn thông (SLA < 5.0 giây).
 
@@ -77,7 +77,7 @@ Trong các phiên bản giám sát an ninh mạng ban đầu, giao diện quản
 
 ### 2. Bảng so sánh đối đầu chi tiết (Matrix Comparison: Bản Cũ vs Bản FE Redesign)
 
-| Tiêu chí đánh giá | Bản giao diện cũ (Legacy UI) | Bản FE Redesign mới (SOC Command Center v2.4) | Lợi ích nghiệp vụ & Kỹ thuật mang lại |
+| Tiêu chí đánh giá | Bản giao diện cũ (Legacy UI) | Bản FE Redesign mới (Network Event Management v2.4) | Lợi ích nghiệp vụ & Kỹ thuật mang lại |
 | :--- | :--- | :--- | :--- |
 | **Kiến trúc & Runtime** | Server-rendered thô sơ, logic phân mảnh | **FastAPI + Jinja2 + HTMX 2.0 + Chart.js + Vanilla ES6** | Không cần Node.js build pipeline, không phụ thuộc framework cồng kềnh. |
 | **Mức chiếm dụng RAM** | ~25 MB nhưng nghèo nàn tính năng | Chỉ **~35 – 45 MB RAM** (so với 200–400 MB của React/Next.js) | Vận hành siêu nhẹ, tối ưu hóa triệt để cho máy chủ biên viễn thông (Edge). |
@@ -266,15 +266,15 @@ redesign/
 │       ├── charts.js           # Quản lý khởi tạo & hủy biểu đồ Chart.js (Memory leak guard, DPR <= 2)
 │       └── toast.js            # Hệ thống thông báo nổi (Accessible Toasts)
 ├── templates/
-│   ├── base.html               # Layout khung ứng dụng SOC Dashboard (PWA links, splash overlay)
+│   ├── base.html               # Layout khung ứng dụng Network Monitoring Dashboard (PWA links, splash overlay)
 │   ├── base_public.html        # Layout trang đăng nhập công khai (No Chart.js, CSP nonce)
-│   ├── auth/                   # Templates trang Sign-in độc lập chuẩn SOC N4.2
+│   ├── auth/                   # Templates trang Sign-in độc lập chuẩn N4.2
 │   │   ├── sign_in.html        # Bố cục 50/50 split panel
 │   │   ├── _form.html          # Form đăng nhập chính
 │   │   ├── _feedback.html      # Fragment báo lỗi trả về cho HTMX
 │   │   └── _demo_accounts.html # Accordion tài khoản mẫu
 │   ├── ui/                     # Macro và thành phần hiển thị dùng chung
-│   │   ├── _brand_mark.html    # SVG macro logo VNPT SOC
+│   │   ├── _brand_mark.html    # SVG macro logo Network Event Management
 │   │   ├── _topology.html      # Mạng topo SVG và các gói tin chuyển động
 │   │   ├── _log_feed.html      # Dòng log stream RFC 5737
 │   │   ├── _stats.html         # Khối 3 thẻ chỉ số thống kê
@@ -338,7 +338,7 @@ Hệ thống quy chuẩn thiết kế được định nghĩa tập trung qua c�
 3. **Slide-over Drawer chi tiết cảnh báo**: Xem chi tiết log thô, MITRE ATT&CK technique, sao chép 1-click clipboard và thao tác nhanh trạng thái (Acknowledge / In Progress / Resolved).
 4. **Lab kiểm thử kịch bản tấn công**: Đo lường SLA delta độ trễ phát hiện so với ngưỡng 5.0 giây, hỗ trợ lưu trữ và xuất file CSV.
 5. **Biểu đồ phân tích trực quan**: Tích hợp Chart.js theo dõi tỷ lệ phân bổ nguy cơ và chu kỳ phát hiện 24 giờ.
-6. **Trang Đăng nhập độc lập chuẩn SOC N4.2**: Thiết kế Full-page 50/50 CSS Grid với 2 hiệu ứng nền (Topology SVG packet animation và Live log feed HTMX), Progressive Enhancement hoạt động cả khi tắt JS, và bảo mật CSP Strict nonce.
+6. **Trang Đăng nhập độc lập chuẩn N4.2**: Thiết kế Full-page 50/50 CSS Grid với 2 hiệu ứng nền (Topology SVG packet animation và Live log feed HTMX), Progressive Enhancement hoạt động cả khi tắt JS, và bảo mật CSP Strict nonce.
 7. **PWA & Trải nghiệm Di động iOS Safari WebKit (Standalone Mode)**: Hỗ trợ cài đặt màn hình chính (Add to Home Screen - A2HS), khử chớp màn hình trắng với 11 kích thước Apple Touch Startup Splash Screens, đệm Safe-Area Inset cho Dynamic Island và Status Bar Notch, chống phóng to tự động (Auto-zoom font 16px) và trang thông báo ngoại tuyến (Offline fallback).
 8. **Hệ thống Hoạt họa Vi mô Topology Constellation (Micro-Motion Engine)**: 3 tầng hiệu ứng chuyển động GPU đạt 60 FPS (Constellation Drift 28s, Edge Breathing 8s, Node Twinkle & Core Beacon Glow 4s), khắc phục triệt để lỗi đứng hình trên Google Chrome Windows qua thuộc tính `data-motion="on"`, và tuân thủ tuyệt đối chuẩn Accessibility (`prefers-reduced-motion: reduce`).
 
@@ -352,7 +352,7 @@ Nhằm minh bạch 100% với hội đồng thẩm định và nghiệm thu vi�
 
 Hệ thống được thiết kế theo nguyên lý **Minimal Footprint Architecture**, đo kiểm thực tế trên môi trường runtime:
 
-| Thành phần đo kiểm | Kiến trúc thông thường (React / Next.js / Celery) | Kiến trúc NSM SOC Command Center v2.4 | Kết quả đối soát thực tế |
+| Thành phần đo kiểm | Kiến trúc thông thường (React / Next.js / Celery) | Kiến trúc NSM Network Event Management v2.4 | Kết quả đối soát thực tế |
 | :--- | :--- | :--- | :--- |
 | **Backend Server (FastAPI / Uvicorn)** | 200 – 400 MB RAM (Node.js engine, nặng ORM, pool DB) | **Chỉ 35 – 45 MB RAM** mục tiêu | **Đo thực tế: ~27.3 – 32.6 MB RAM** (Đạt chuẩn máy chủ biên) |
 | **Client-side Browser Tab (Desktop)** | 150 – 300 MB RAM (Virtual DOM tree, bundle JS phình to) | **Chỉ 20 – 30 MB RAM** trên mỗi tab | **Tiết kiệm 85% RAM**, hoạt động ổn định trong ca trực 24/7 |
@@ -376,7 +376,7 @@ Hệ thống được thiết kế theo nguyên lý **Minimal Footprint Architec
 
 ### 3. Danh mục 5 Giả định Kỹ thuật (Assumptions Reference)
 
-- **ASSUMPTION-01 (4-State SOC FE <-> 2-Flag DB Bridge)**: Giao diện hỗ trợ 4 trạng thái sự cố nghiệp vụ chuẩn (`New`, `Investigating`, `Acknowledged`, `Resolved`) đồng thời duy trì tầng cầu nối chuyển đổi 2 chiều tương thích với schema SQLite 2 cờ (`is_investigating`, `is_acknowledged`).
+- **ASSUMPTION-01 (4-State UI <-> 2-Flag DB Bridge)**: Giao diện hỗ trợ 4 trạng thái sự cố nghiệp vụ chuẩn (`New`, `Investigating`, `Acknowledged`, `Resolved`) đồng thời duy trì tầng cầu nối chuyển đổi 2 chiều tương thích với schema SQLite 2 cờ (`is_investigating`, `is_acknowledged`).
 - **ASSUMPTION-02 (Authentication & Session Architecture)**: Dashboard Dynamic xác thực bằng user/session SQLite phía server; demo credential chỉ hoạt động khi chủ động bật `DEMO_MODE` ngoài production. Session có idle/absolute timeout và revocation; secret production bắt buộc lấy từ môi trường; CLI quản trị hỗ trợ provisioning, reset password, đổi role, khóa tài khoản và thu hồi session. CSRF/RBAC tiếp tục bảo vệ mutation và export.
 - **ASSUMPTION-03 (RBAC 3-Tier & Standalone Preview)**: Phân quyền Dynamic gồm SecOps Admin, Tier-2 Analyst và Tier-1 Responder; không có guest bypass. File `index.html` vẫn là **Preview demo** công khai với dữ liệu mô phỏng và không được xem là bằng chứng xác thực.
 - **ASSUMPTION-04 (CSV Formula Injection Guard - REQ-FR-11)**: Toàn bộ dữ liệu xuất báo cáo CSV được làm sạch bằng cách tự động chèn tiền tố dấu nháy đơn (`'`) trước các ô bắt đầu bằng `=`, `+`, `-`, `@`, `|`, `%`, ngăn chặn phần mềm bảng tính thực thi mã độc máy tính.

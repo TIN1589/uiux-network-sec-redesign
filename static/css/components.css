@@ -4,7 +4,7 @@
 
 /* CARDS & SURFACES */
 
-.soc-card {
+.nem-card {
 
   background-color: var(--color-surface-card, #FFFFFF);
 
@@ -26,7 +26,7 @@
 
 
 
-.soc-card-pad {
+.nem-card-pad {
 
   padding: 24px;
 
@@ -34,7 +34,7 @@
 
 
 
-.soc-card-header {
+.nem-card-header {
 
   display: flex;
 
@@ -54,15 +54,15 @@
 
 @media (max-width: 767.98px) {
 
-  .soc-card,
+  .nem-card,
 
-  .soc-card-pad {
+  .nem-card-pad {
 
     padding: 16px !important;
 
   }
 
-  .soc-card-header {
+  .nem-card-header {
 
     flex-wrap: wrap;
 
@@ -74,7 +74,7 @@
 
 
 
-.soc-card-title {
+.nem-card-title {
 
   font-size: 16px;
 
@@ -88,7 +88,7 @@
 
 
 
-.soc-card-subtitle {
+.nem-card-subtitle {
 
   font-size: 12px;
 
@@ -100,7 +100,7 @@
 
 /* BUTTONS (Rule Section 5: 3 distinct types only) */
 
-.soc-btn {
+.nem-btn {
 
   display: inline-flex;
 
@@ -136,7 +136,7 @@
 
 
 
-.soc-btn:focus-visible,
+.nem-btn:focus-visible,
 
 button:focus-visible,
 
@@ -164,7 +164,7 @@ input, select, textarea {
 
 /* Button Type 1: Primary (bg var(--btn-pri-bg), text var(--btn-pri-text), pill, height 40px) */
 
-.soc-btn-primary {
+.nem-btn-primary {
 
   background-color: var(--btn-pri-bg);
 
@@ -186,7 +186,7 @@ input, select, textarea {
 
 
 
-.soc-btn-primary:hover {
+.nem-btn-primary:hover {
 
   opacity: 0.92;
 
@@ -196,9 +196,9 @@ input, select, textarea {
 
 /* Button Type 2: Secondary / Outline (bg var(--btn-bg), border 1px var(--border-strong), pill, min-height 34px) */
 
-.soc-btn-outline,
+.nem-btn-outline,
 
-.soc-btn-secondary {
+.nem-btn-secondary {
 
   background-color: var(--btn-bg);
 
@@ -216,9 +216,9 @@ input, select, textarea {
 
 
 
-.soc-btn-outline:hover,
+.nem-btn-outline:hover,
 
-.soc-btn-secondary:hover {
+.nem-btn-secondary:hover {
 
   background-color: var(--hover-bg);
 
@@ -240,7 +240,7 @@ input, select, textarea {
 
 
 
-.soc-btn-sm {
+.nem-btn-sm {
 
   min-height: 34px;
 
@@ -252,7 +252,7 @@ input, select, textarea {
 
 
 
-.soc-btn-lg {
+.nem-btn-lg {
 
   min-height: 40px;
 
@@ -268,7 +268,7 @@ input, select, textarea {
 
 /* Button Type 3: Icon-only (36x36, pill, must have aria-label) */
 
-.soc-btn-icon {
+.nem-btn-icon {
 
   width: 36px;
 
@@ -294,7 +294,7 @@ input, select, textarea {
 
 
 
-.soc-btn-link {
+.nem-btn-link {
 
   font-size: 12px;
 
@@ -316,7 +316,7 @@ input, select, textarea {
 
 
 
-.soc-btn-link:hover {
+.nem-btn-link:hover {
 
   color: var(--color-text-secondary);
 
@@ -326,7 +326,7 @@ input, select, textarea {
 
 /* PILLS & BADGES */
 
-.soc-badge {
+.nem-badge {
 
   display: inline-flex;
 
@@ -954,7 +954,7 @@ input, select, textarea {
 
 /* FORMS & INPUTS */
 
-.soc-form-group {
+.nem-form-group {
 
   display: flex;
 
@@ -966,7 +966,7 @@ input, select, textarea {
 
 
 
-.soc-label {
+.nem-label {
 
   font-size: 12px;
 
@@ -980,7 +980,7 @@ input, select, textarea {
 
 
 
-.soc-form-hint {
+.nem-form-hint {
 
   font-size: 11px;
 
@@ -994,7 +994,7 @@ input, select, textarea {
 
 
 
-.soc-label-sub {
+.nem-label-sub {
 
   font-weight: 400;
 
@@ -1008,9 +1008,9 @@ input, select, textarea {
 
 /* Input Wrapper (Smooth Focus-Within & No Double Border) */
 
-.soc-input-wrap,
+.nem-input-wrap,
 
-.soc-input-icon-wrap {
+.nem-input-icon-wrap {
 
   position: relative;
 
@@ -1038,9 +1038,9 @@ input, select, textarea {
 
 
 
-.soc-input-wrap:focus-within,
+.nem-input-wrap:focus-within,
 
-.soc-input-icon-wrap:focus-within {
+.nem-input-icon-wrap:focus-within {
 
   border-color: var(--focus-ring) !important;
 
@@ -1052,17 +1052,17 @@ input, select, textarea {
 
 /* Inner inputs inside wrappers: borderless, outline-less, transparent */
 
-.soc-input-wrap input,
+.nem-input-wrap input,
 
-.soc-input-wrap select,
+.nem-input-wrap select,
 
-.soc-input-wrap textarea,
+.nem-input-wrap textarea,
 
-.soc-input-icon-wrap input,
+.nem-input-icon-wrap input,
 
-.soc-input-icon-wrap select,
+.nem-input-icon-wrap select,
 
-.soc-input-icon-wrap textarea {
+.nem-input-icon-wrap textarea {
 
   outline: none !important;
 
@@ -1090,7 +1090,7 @@ input, select, textarea {
 
 
 
-.soc-input {
+.nem-input {
 
   width: 100%;
 
@@ -1120,7 +1120,7 @@ input, select, textarea {
 
 
 
-.soc-select {
+.nem-select {
 
   width: 100%;
 
@@ -1154,9 +1154,9 @@ input, select, textarea {
 
 
 
-.soc-input-wrap select,
+.nem-input-wrap select,
 
-.soc-input-icon-wrap select {
+.nem-input-icon-wrap select {
 
   padding-right: 32px !important;
 
@@ -1164,7 +1164,7 @@ input, select, textarea {
 
 
 
-.soc-textarea {
+.nem-textarea {
 
   width: 100%;
 
@@ -1194,7 +1194,7 @@ input, select, textarea {
 
 
 
-.soc-select {
+.nem-select {
 
   text-overflow: ellipsis;
 
@@ -1204,17 +1204,17 @@ input, select, textarea {
 
 
 
-.soc-input:focus,
+.nem-input:focus,
 
-.soc-select:focus,
+.nem-select:focus,
 
-.soc-textarea:focus,
+.nem-textarea:focus,
 
-.soc-input:focus-visible,
+.nem-input:focus-visible,
 
-.soc-select:focus-visible,
+.nem-select:focus-visible,
 
-.soc-textarea:focus-visible {
+.nem-textarea:focus-visible {
 
   outline: none !important;
 
@@ -1226,7 +1226,7 @@ input, select, textarea {
 
 
 
-.soc-input-icon-wrap i {
+.nem-input-icon-wrap i {
 
   position: absolute;
 
@@ -1242,9 +1242,9 @@ input, select, textarea {
 
 
 
-.soc-input-icon-wrap .soc-input,
+.nem-input-icon-wrap .nem-input,
 
-.soc-input-icon-wrap input {
+.nem-input-icon-wrap input {
 
   padding-left: 38px !important;
 
@@ -1253,7 +1253,7 @@ input, select, textarea {
 
 
 /* B11: Custom checkbox ro net tren ca hai theme voi dau tick SVG clip-path va focus ring ro rang */
-.soc-checkbox {
+.nem-checkbox {
   appearance: none;
   -webkit-appearance: none;
   width: 16px;
@@ -1269,12 +1269,12 @@ input, select, textarea {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.soc-checkbox:checked {
+.nem-checkbox:checked {
   background-color: var(--btn-pri-bg);
   border-color: var(--btn-pri-bg);
 }
 
-.soc-checkbox:checked::before {
+.nem-checkbox:checked::before {
   content: "";
   width: 9px;
   height: 9px;
@@ -1282,7 +1282,7 @@ input, select, textarea {
   background-color: var(--btn-pri-text);
 }
 
-.soc-checkbox:focus-visible {
+.nem-checkbox:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -1351,7 +1351,7 @@ input, select, textarea {
 
 /* TABLES (Req 8: Top triggered rules styling & Mobile touch scroll) */
 
-.soc-table-wrap {
+.nem-table-wrap {
 
   overflow-x: auto !important;
 
@@ -1371,7 +1371,7 @@ input, select, textarea {
 
 
 
-.soc-table {
+.nem-table {
 
   width: 100%;
 
@@ -1383,7 +1383,7 @@ input, select, textarea {
 
 
 
-.soc-table th {
+.nem-table th {
 
   position: relative;
 
@@ -1409,7 +1409,7 @@ input, select, textarea {
 
 
 
-.soc-table td {
+.nem-table td {
 
   padding: 14px 12px;
 
@@ -1425,9 +1425,9 @@ input, select, textarea {
 
 
 
-.soc-table .font-mono,
+.nem-table .font-mono,
 
-.soc-table td.font-mono {
+.nem-table td.font-mono {
 
   white-space: nowrap;
 
@@ -1435,7 +1435,7 @@ input, select, textarea {
 
 
 
-.soc-table tbody tr:first-child td {
+.nem-table tbody tr:first-child td {
 
   border-top: none;
 
@@ -1443,7 +1443,7 @@ input, select, textarea {
 
 
 
-.soc-table tr.clickable {
+.nem-table tr.clickable {
 
   cursor: pointer;
 
@@ -1453,7 +1453,7 @@ input, select, textarea {
 
 
 
-.soc-table tr.clickable:hover {
+.nem-table tr.clickable:hover {
 
   background-color: #F3F1EC;
 
@@ -1461,7 +1461,7 @@ input, select, textarea {
 
 
 
-.soc-table tr.highlighted {
+.nem-table tr.highlighted {
 
   background-color: var(--color-surface-highlight);
 
@@ -2064,9 +2064,9 @@ td.row-action-cell.menu-open,
 
 .row-menu-dropdown.dropup,
 
-.soc-table tbody tr:not(:first-child):last-child .row-menu-dropdown,
+.nem-table tbody tr:not(:first-child):last-child .row-menu-dropdown,
 
-.soc-table tbody tr:not(:first-child):nth-last-child(2) .row-menu-dropdown {
+.nem-table tbody tr:not(:first-child):nth-last-child(2) .row-menu-dropdown {
 
   top: auto !important;
 
@@ -2343,7 +2343,7 @@ td.row-action-cell.menu-open,
 
 /* SLIDE-OVER ALERT DRAWER / BOTTOM SHEET */
 
-.soc-drawer-backdrop {
+.nem-drawer-backdrop {
 
   position: fixed;
 
@@ -2371,7 +2371,7 @@ td.row-action-cell.menu-open,
 
 
 
-.soc-drawer-backdrop.active {
+.nem-drawer-backdrop.active {
 
   opacity: 1;
 
@@ -2383,7 +2383,7 @@ td.row-action-cell.menu-open,
 
 /* Mobile (< 768px): Bottom Sheet trượt từ đáy lên chiếm 85% chiều cao */
 
-.soc-drawer {
+.nem-drawer {
 
   width: 100%;
 
@@ -2417,7 +2417,7 @@ td.row-action-cell.menu-open,
 
 
 
-.soc-drawer-backdrop.active .soc-drawer {
+.nem-drawer-backdrop.active .nem-drawer {
 
   transform: translateY(0);
 
@@ -2503,7 +2503,7 @@ td.row-action-cell.menu-open,
 
 @media (max-width: 767.98px) {
 
-  .soc-drawer,
+  .nem-drawer,
 
   .drawer-scroll-body,
 
@@ -2515,7 +2515,7 @@ td.row-action-cell.menu-open,
 
   }
 
-  .soc-drawer::-webkit-scrollbar,
+  .nem-drawer::-webkit-scrollbar,
 
   .drawer-scroll-body::-webkit-scrollbar,
 
@@ -2551,7 +2551,7 @@ td.row-action-cell.menu-open,
   width: 100%;
 }
 
-.drawer-action-triage-row .soc-btn {
+.drawer-action-triage-row .nem-btn {
   flex: 1;
   min-height: 40px;
   height: 40px;
@@ -2583,12 +2583,12 @@ td.row-action-cell.menu-open,
   position: relative;
 }
 
-.soc-custom-select-wrap {
+.nem-custom-select-wrap {
   position: relative;
   width: 100%;
 }
 
-.soc-custom-select-trigger,
+.nem-custom-select-trigger,
 .dw-select-disposition {
   display: flex !important;
   align-items: center !important;
@@ -2612,14 +2612,14 @@ td.row-action-cell.menu-open,
   box-sizing: border-box;
 }
 
-.soc-custom-select-trigger:hover,
+.nem-custom-select-trigger:hover,
 .dw-select-disposition:hover {
   border-color: #141413 !important;
   background-color: #FAF9F6 !important;
 }
 
-.soc-custom-select-trigger:focus,
-.soc-custom-select-trigger:focus-visible,
+.nem-custom-select-trigger:focus,
+.nem-custom-select-trigger:focus-visible,
 .dw-select-disposition:focus,
 .dw-select-disposition:focus-visible {
   border-color: #141413 !important;
@@ -2627,7 +2627,7 @@ td.row-action-cell.menu-open,
   outline-offset: 1px !important;
 }
 
-.soc-custom-select-trigger[aria-expanded="true"] {
+.nem-custom-select-trigger[aria-expanded="true"] {
   border-color: #141413 !important;
   box-shadow: 0 0 0 1px #141413 !important;
 }
@@ -2647,11 +2647,11 @@ td.row-action-cell.menu-open,
   transition: transform var(--transition-fast);
 }
 
-.soc-custom-select-trigger[aria-expanded="true"] .dw-chevron-icon {
+.nem-custom-select-trigger[aria-expanded="true"] .dw-chevron-icon {
   transform: rotate(180deg);
 }
 
-.soc-custom-select-menu {
+.nem-custom-select-menu {
   position: absolute;
   bottom: calc(100% + 6px);
   left: 0;
@@ -2669,7 +2669,7 @@ td.row-action-cell.menu-open,
   animation: dropupFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.soc-custom-select-menu.hidden {
+.nem-custom-select-menu.hidden {
   display: none !important;
 }
 
@@ -2684,7 +2684,7 @@ td.row-action-cell.menu-open,
   }
 }
 
-.soc-custom-select-item {
+.nem-custom-select-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2699,30 +2699,30 @@ td.row-action-cell.menu-open,
   line-height: 1.4;
 }
 
-.soc-custom-select-item:hover {
+.nem-custom-select-item:hover {
   background-color: #F3F1EC;
 }
 
-.soc-custom-select-item.selected {
+.nem-custom-select-item.selected {
   font-weight: 600;
   background-color: #F8FAFC;
   color: var(--color-obsidian-900, #141413);
 }
 
-.soc-custom-select-item .soc-item-text {
+.nem-custom-select-item .nem-item-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.soc-custom-select-item .soc-item-check {
+.nem-custom-select-item .nem-item-check {
   display: none;
   flex-shrink: 0;
   color: #141413;
   margin-left: 8px;
 }
 
-.soc-custom-select-item.selected .soc-item-check {
+.nem-custom-select-item.selected .nem-item-check {
   display: block;
 }
 
@@ -2758,7 +2758,7 @@ td.row-action-cell.menu-open,
 
 @media (min-width: 768px) {
 
-  .soc-drawer-backdrop {
+  .nem-drawer-backdrop {
 
     align-items: stretch;
 
@@ -2766,7 +2766,7 @@ td.row-action-cell.menu-open,
 
   }
 
-  .soc-drawer {
+  .nem-drawer {
 
     max-width: 520px;
 
@@ -2782,7 +2782,7 @@ td.row-action-cell.menu-open,
 
   }
 
-  .soc-drawer-backdrop.active .soc-drawer {
+  .nem-drawer-backdrop.active .nem-drawer {
 
     transform: translateX(0);
 
@@ -3842,7 +3842,7 @@ td.row-action-cell.menu-open,
 
   }
 
-  .sc-actions-group .soc-btn {
+  .sc-actions-group .nem-btn {
 
     width: 100% !important;
 
@@ -3996,15 +3996,15 @@ td.row-action-cell.menu-open,
 
   /* Chiều cao tối thiểu 44px và font-size 16px ngăn chặn iOS Safari tự phóng to màn hình */
 
-  .soc-input,
+  .nem-input,
 
-  .soc-select,
+  .nem-select,
 
-  .soc-textarea,
+  .nem-textarea,
 
-  .soc-input-wrap,
+  .nem-input-wrap,
 
-  .soc-input-icon-wrap {
+  .nem-input-icon-wrap {
 
     min-height: 44px !important;
 
@@ -4014,19 +4014,19 @@ td.row-action-cell.menu-open,
 
 
 
-  .soc-input,
+  .nem-input,
 
-  .soc-select,
+  .nem-select,
 
-  .soc-textarea,
+  .nem-textarea,
 
-  .soc-input-wrap input,
+  .nem-input-wrap input,
 
-  .soc-input-wrap select,
+  .nem-input-wrap select,
 
-  .soc-input-icon-wrap input,
+  .nem-input-icon-wrap input,
 
-  .soc-input-icon-wrap select {
+  .nem-input-icon-wrap select {
 
     font-size: 16px !important;
 
@@ -4036,11 +4036,11 @@ td.row-action-cell.menu-open,
 
   /* Nút bấm đạt diện tích chạm chuẩn WCAG Touch Target */
 
-  .soc-btn-primary,
+  .nem-btn-primary,
 
-  .soc-btn-lg,
+  .nem-btn-lg,
 
-  .soc-btn {
+  .nem-btn {
 
     min-height: 44px;
 
@@ -4048,7 +4048,7 @@ td.row-action-cell.menu-open,
 
 
 
-  .soc-btn-sm {
+  .nem-btn-sm {
 
     min-height: 36px;
 
@@ -4056,7 +4056,7 @@ td.row-action-cell.menu-open,
 
 
 
-  .soc-btn-icon {
+  .nem-btn-icon {
 
     min-width: 38px;
 
@@ -4129,38 +4129,38 @@ html[data-theme="dark"] .badge-disposition-bp {
 }
 
 /* Dark mode inputs, selects & search fields */
-html[data-theme="dark"] .soc-input,
-html[data-theme="dark"] .soc-select,
-html[data-theme="dark"] .soc-textarea {
+html[data-theme="dark"] .nem-input,
+html[data-theme="dark"] .nem-select,
+html[data-theme="dark"] .nem-textarea {
   background-color: var(--bg-input);
   color: var(--text-primary);
   border-color: var(--border-input);
 }
-html[data-theme="dark"] .soc-input:focus,
-html[data-theme="dark"] .soc-select:focus,
-html[data-theme="dark"] .soc-textarea:focus {
+html[data-theme="dark"] .nem-input:focus,
+html[data-theme="dark"] .nem-select:focus,
+html[data-theme="dark"] .nem-textarea:focus {
   border-color: var(--focus-ring);
   outline: none;
   box-shadow: 0 0 0 2px rgba(170, 179, 192, 0.25);
 }
 
 /* Dark mode Table styling */
-html[data-theme="dark"] .soc-table th {
+html[data-theme="dark"] .nem-table th {
   background-color: var(--color-surface-card-subtle) !important;
   color: var(--color-text-secondary) !important;
   border-bottom-color: var(--color-border-card) !important;
 }
-html[data-theme="dark"] .soc-table td {
+html[data-theme="dark"] .nem-table td {
   border-bottom-color: var(--color-border-subtle) !important;
   color: var(--color-text-primary);
 }
-html[data-theme="dark"] .soc-table tr:hover td {
+html[data-theme="dark"] .nem-table tr:hover td {
   background-color: rgba(255, 255, 255, 0.03) !important;
 }
-html[data-theme="dark"] .soc-table tr.row-critical {
+html[data-theme="dark"] .nem-table tr.row-critical {
   background-color: rgba(240, 68, 56, 0.08) !important;
 }
-html[data-theme="dark"] .soc-table tr.row-critical:hover td {
+html[data-theme="dark"] .nem-table tr.row-critical:hover td {
   background-color: rgba(240, 68, 56, 0.13) !important;
 }
 
@@ -4173,7 +4173,7 @@ tr.kb-active-row td {
 /* Dark mode Drawers & Panels */
 
 /* Dark mode Drawers, Bottom Sheets & Modals */
-html[data-theme="dark"] .soc-drawer,
+html[data-theme="dark"] .nem-drawer,
 html[data-theme="dark"] #alert-drawer-container,
 html[data-theme="dark"] .drawer-scroll-body {
   background-color: var(--color-surface-card, #16181A) !important;
@@ -4195,38 +4195,38 @@ html[data-theme="dark"] .drawer-resolved-meta {
   color: var(--color-text-secondary, #9E9B93) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-trigger,
+html[data-theme="dark"] .nem-custom-select-trigger,
 html[data-theme="dark"] .dw-select-disposition {
   background-color: var(--color-surface-card-subtle, #1C1E22) !important;
   border-color: var(--color-border-input, #32363C) !important;
   color: var(--color-text-primary, #F1F0EB) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-trigger:hover,
+html[data-theme="dark"] .nem-custom-select-trigger:hover,
 html[data-theme="dark"] .dw-select-disposition:hover {
   background-color: #272A2E !important;
   border-color: var(--color-accent-lime, #C6F135) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-menu {
+html[data-theme="dark"] .nem-custom-select-menu {
   background-color: var(--color-surface-card, #16181A) !important;
   border-color: var(--color-border-card, #272A2E) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-item {
+html[data-theme="dark"] .nem-custom-select-item {
   color: var(--color-text-primary, #F1F0EB) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-item:hover {
+html[data-theme="dark"] .nem-custom-select-item:hover {
   background-color: var(--color-surface-card-subtle, #1C1E22) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-item.selected {
+html[data-theme="dark"] .nem-custom-select-item.selected {
   background-color: rgba(198, 241, 53, 0.15) !important;
   color: var(--color-accent-lime, #C6F135) !important;
 }
 
-html[data-theme="dark"] .soc-custom-select-item.selected .soc-item-check {
+html[data-theme="dark"] .nem-custom-select-item.selected .nem-item-check {
   color: var(--color-accent-lime, #C6F135) !important;
 }
 
@@ -4344,8 +4344,8 @@ html[data-theme="dark"] .kpi-cell-total {
 }
 
 /* Dark mode Button & Table Hover States */
-html[data-theme="dark"] .soc-btn-outline:hover,
-html[data-theme="dark"] .soc-btn-secondary:hover {
+html[data-theme="dark"] .nem-btn-outline:hover,
+html[data-theme="dark"] .nem-btn-secondary:hover {
   background-color: var(--color-surface-card-subtle, #1C1E22) !important;
   color: var(--color-text-primary, #F1F0EB) !important;
 }
@@ -4354,37 +4354,37 @@ html[data-theme="dark"] .kpi-cell.clickable:hover {
   background-color: var(--color-surface-card-subtle, #1C1E22) !important;
 }
 
-html[data-theme="dark"] .soc-table tr.clickable:hover td {
+html[data-theme="dark"] .nem-table tr.clickable:hover td {
   background-color: var(--color-surface-card-subtle, #1C1E22) !important;
 }
 
 
 /* COMPREHENSIVE DARK MODE OVERRIDES (REMEDIATION BATCH 3) */
-html[data-theme="dark"] .soc-input-wrap,
-html[data-theme="dark"] .soc-input-icon-wrap {
+html[data-theme="dark"] .nem-input-wrap,
+html[data-theme="dark"] .nem-input-icon-wrap {
   background-color: var(--bg-input) !important;
   border-color: var(--border-input) !important;
 }
 
-html[data-theme="dark"] .soc-input-wrap:focus-within,
-html[data-theme="dark"] .soc-input-icon-wrap:focus-within {
+html[data-theme="dark"] .nem-input-wrap:focus-within,
+html[data-theme="dark"] .nem-input-icon-wrap:focus-within {
   border-color: var(--focus-ring) !important;
   box-shadow: 0 0 0 1px var(--focus-ring) !important;
 }
 
-html[data-theme="dark"] .soc-input-wrap input,
-html[data-theme="dark"] .soc-input-icon-wrap input {
+html[data-theme="dark"] .nem-input-wrap input,
+html[data-theme="dark"] .nem-input-icon-wrap input {
   color: var(--color-text-primary, #F1F0EB) !important;
 }
 
-html[data-theme="dark"] .soc-input-wrap input::placeholder,
-html[data-theme="dark"] .soc-input-icon-wrap input::placeholder,
-html[data-theme="dark"] .soc-input::placeholder,
-html[data-theme="dark"] .soc-textarea::placeholder {
+html[data-theme="dark"] .nem-input-wrap input::placeholder,
+html[data-theme="dark"] .nem-input-icon-wrap input::placeholder,
+html[data-theme="dark"] .nem-input::placeholder,
+html[data-theme="dark"] .nem-textarea::placeholder {
   color: var(--color-text-muted, #8E8B83) !important;
 }
 
-html[data-theme="dark"] .soc-input-icon-wrap i {
+html[data-theme="dark"] .nem-input-icon-wrap i {
   color: var(--color-text-muted, #8E8B83) !important;
 }
 

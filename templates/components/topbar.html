@@ -4,16 +4,16 @@
   <div class="topbar-left">
     <!-- Nút Hamburger chỉ hiện trên Tablet (768px-1023px), ẩn hoàn toàn trên Mobile (<768px) -->
     <button type="button" id="topbar-menu-btn" onclick="openMobileSidebar()" aria-label="Open navigation menu"
-      class="soc-btn soc-btn-secondary soc-btn-icon">
+      class="nem-btn nem-btn-secondary nem-btn-icon">
       <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
     <!-- Logo nhận diện thương hiệu trên Mobile -->
-    <div class="topbar-brand-mobile" title="Network Security Monitor">
-      <img src="/static/img/favicon/nsm-favicon.svg" alt="Network Security Monitor logo" style="width: 24px; height: 24px; object-fit: contain;" />
+    <div class="topbar-brand-mobile" title="Network Event Management">
+      <img src="/static/img/favicon/nsm-favicon.svg" alt="Network Event Management logo" style="width: 24px; height: 24px; object-fit: contain;" />
     </div>
 
-    <div id="live-status-pill" role="status" aria-live="polite" class="soc-badge" style="background-color: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-muted); box-shadow: var(--shadow-2xs); padding: 5px 10px;">
+    <div id="live-status-pill" role="status" aria-live="polite" class="nem-badge" style="background-color: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-muted); box-shadow: var(--shadow-2xs); padding: 5px 10px;">
       <span id="live-status-dot" class="status-dot dot-live pulse-dot" aria-hidden="true"></span>
       <span id="live-status-text">
         <span>Live</span> · <span id="live-sec-counter" class="font-mono">5s</span> ago<span class="live-desktop-tz"> · GMT+7</span>
@@ -23,17 +23,17 @@
 
   <!-- Right: Auto-Refresh Pill + Theme Toggle + Analyst Avatar + Role Switcher -->
   <div class="topbar-right">
-    <!-- Theme Toggle Button (Light / Dark Mode for 24/7 SOC Video Wall) -->
+    <!-- Theme Toggle Button (Light / Dark Mode for 24/7 Operations Video Wall) -->
     <button type="button" onclick="toggleTheme()" id="btn-theme-toggle"
       aria-label="Toggle theme (Light / Dark Mode)"
       title="Toggle Light / Dark Mode"
-      class="soc-btn soc-btn-outline soc-btn-sm soc-btn-icon"
+      class="nem-btn nem-btn-outline nem-btn-sm nem-btn-icon"
       style="width: 36px; height: 36px; min-height: 36px; min-width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
       <i id="theme-toggle-icon" class="fa-solid fa-moon" style="font-size: 15px; width: 16px; height: 16px;" aria-hidden="true"></i>
     </button>
 
     <button type="button" onclick="toggleAutoRefresh()" id="btn-autorefresh" aria-pressed="true"
-      class="soc-btn soc-btn-outline soc-btn-sm" style="min-height: 32px; padding: 4px 10px;">
+      class="nem-btn nem-btn-outline nem-btn-sm" style="min-height: 32px; padding: 4px 10px;">
       <span id="autorefresh-label">Auto: ON</span>
     </button>
 

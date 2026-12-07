@@ -1,4 +1,4 @@
-"""Persistent user and session storage for the SOC dashboard.
+"""Persistent user and session storage for the Network Monitoring Dashboard.
 
 The store deliberately keeps authentication primitives independent from FastAPI
 so account recovery and operational tooling can use the same code without
@@ -39,7 +39,7 @@ def normalize_username(username: str) -> str:
 
 
 def validate_role(role: str) -> str:
-    """Return a valid SOC role or raise a configuration error."""
+    """Return a valid system role or raise a configuration error."""
     normalized = role.strip().lower()
     if normalized not in ROLES:
         raise ValueError(f"Role must be one of: {', '.join(ROLES)}")

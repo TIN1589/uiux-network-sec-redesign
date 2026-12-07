@@ -19,7 +19,7 @@ def _authenticated_client() -> TestClient:
         "/api/auth/login",
         data={
             "username": "admin",
-            "password": "vnpt-soc-2026",
+            "password": "vnpt-nem-2026",
             "csrf_token": csrf,
         },
     )
@@ -39,8 +39,8 @@ def test_manifest_webmanifest_endpoint():
     assert response.status_code == 200
     assert "application/manifest+json" in response.headers["content-type"]
     data = response.json()
-    assert data["name"] == "Network Security Monitor – VNPT SOC Command Center"
-    assert data["short_name"] == "VNPT SOC"
+    assert data["name"] == "Network Event Management"
+    assert data["short_name"] == "NEM"
     assert data["display"] == "standalone"
     assert len(data["icons"]) >= 2
     icon_srcs = [icon["src"] for icon in data["icons"]]
@@ -83,7 +83,7 @@ def test_offline_page_endpoint():
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "Mất kết nối mạng" in response.text
-    assert "VNPT SOC" in response.text
+    assert "Network Event Management" in response.text
 
 
 def test_pwa_ios_meta_tags_in_base_templates():
