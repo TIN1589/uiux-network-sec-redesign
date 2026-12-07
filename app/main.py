@@ -59,6 +59,25 @@ DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")
 ENV = os.getenv("ENV", "development").lower()
 SHOW_BUILD_VERSION = os.getenv("SHOW_BUILD_VERSION", "false").lower() in ("1", "true", "yes")
 
+
+def _api_base_url() -> str:
+    """Return normalized /api/v1 base URL without trailing slash."""
+    raw = os.getenv("API_BASE_URL", "http://localhost:8000/api/v1").strip().rstrip("/")
+    return raw or "http://localhost:8000/api/v1"
+
+
+def _app_mode() -> str:
+    """Return active UI runtime mode ('legacy' or 'api_v1')."""
+    return os.getenv("APP_MODE", "legacy").strip().lower() or "legacy"
+
+
+def _api_connect_origin() -> str:
+    """Extract scheme://host[:port] from API_BASE_URL for CSP connect-src."""
+    parts = urllib.parse.urlsplit(_api_base_url())
+    if parts.scheme in ("http", "https") and parts.netloc:
+        return f"{parts.scheme}://{parts.netloc}"
+    return ""
+
 # Tiêu chuẩn an ninh nghiêm ngặt: Từ chối khởi động nếu DEMO_MODE bật trong môi trường production
 if DEMO_MODE and ENV == "production":
     raise RuntimeError("Security violation: DEMO_MODE cannot be enabled in production environment.")
@@ -258,6 +277,10 @@ def _is_public_route(path: str) -> bool:
     Dashboard pages, HTMX fragments, read APIs, API documentation, and future
     routes are protected by default unless they are explicitly allowlisted.
     """
+    if path == "/console" or path.startswith("/console/"):
+        return True
+    if _app_mode() == "api_v1" and path == "/":
+        return True
     return path in _PUBLIC_ROUTE_PATHS or path.startswith(_PUBLIC_ROUTE_PREFIXES)
 
 
@@ -296,6 +319,8 @@ async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
 
     path = request.url.path
+    api_origin = _api_connect_origin()
+    connect_sources = f"'self' {api_origin}" if api_origin else "'self'"
     if path.startswith(("/login", "/auth", "/ui")):
         # Strict CSP cho trang đăng nhập công khai mới (triệt tiêu inline scripts và style attributes)
         csp = (
@@ -304,7 +329,7 @@ async def security_headers_middleware(request: Request, call_next):
             f"style-src 'self' 'nonce-{nonce}'; "
             f"font-src 'self'; "
             f"img-src 'self' data:; "
-            f"connect-src 'self'; "
+            f"connect-src {connect_sources}; "
             f"worker-src 'self'; "
             f"manifest-src 'self'; "
             f"frame-ancestors 'none'; "
@@ -319,7 +344,7 @@ async def security_headers_middleware(request: Request, call_next):
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; "
             "img-src 'self' data:; "
-            "connect-src 'self'; "
+            f"connect-src {connect_sources}; "
             "worker-src 'self'; "
             "manifest-src 'self'; "
             "frame-ancestors 'none'; "
@@ -1939,6 +1964,20 @@ def filter_alerts(
 
 # Full page routes for direct navigation and refresh
 
+@app.get("/console", response_class=HTMLResponse)
+@app.get("/console/{subpath:path}", response_class=HTMLResponse)
+async def get_v1_console_page(request: Request, subpath: str = ""):
+    """Serve the Bearer-authenticated /api/v1 Network Event Management console shell."""
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/console_v1.html",
+        context={
+            "api_base_url": _api_base_url(),
+            "app_mode": _app_mode(),
+        },
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 async def get_overview_page(request: Request, window: str = "24h"):
     """Hiển thị toàn bộ trang Tổng quan (Network Monitoring Dashboard Overview) kèm Layout Master.
@@ -1948,8 +1987,17 @@ async def get_overview_page(request: Request, window: str = "24h"):
         window: Khung thời gian phân tích ('1h', '24h', '7d').
 
     Returns:
-        HTMLResponse: Giao diện hoàn chỉnh render từ template `pages/index.html`.
+        HTMLResponse: Giao diện hoàn chỉnh render từ template `pages/index.html` (hoặc `pages/console_v1.html` khi `APP_MODE=api_v1`).
     """
+    if _app_mode() == "api_v1":
+        return templates.TemplateResponse(
+            request=request,
+            name="pages/console_v1.html",
+            context={
+                "api_base_url": _api_base_url(),
+                "app_mode": _app_mode(),
+            },
+        )
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
     return templates.TemplateResponse(
         request=request,
