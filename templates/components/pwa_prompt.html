@@ -6,32 +6,32 @@
   <div class="ios-pwa-content">
     <div class="ios-pwa-header">
       <div class="ios-pwa-icon" aria-hidden="true">
-        <img src="/static/img/favicon/nsm-apple-icon-180.png" alt="Network Event Management Icon" width="36" height="36" />
+        <img src="/static/img/favicon/nsm-apple-icon-180.png" alt="{{ t('pwa.icon_alt') }}" width="36" height="36" />
       </div>
       <div class="ios-pwa-title-wrap">
-        <h3 id="ios-pwa-title" class="ios-pwa-title">Cài đặt Network Event Management trên iPhone</h3>
-        <p id="ios-pwa-desc" class="ios-pwa-subtitle">Chạy toàn màn hình, mượt mà và tối ưu RAM</p>
+        <h3 id="ios-pwa-title" class="ios-pwa-title">{{ t('pwa.ios_title') }}</h3>
+        <p id="ios-pwa-desc" class="ios-pwa-subtitle">{{ t('pwa.ios_subtitle') }}</p>
       </div>
-      <button type="button" class="ios-pwa-close-btn" onclick="dismissIosPwaBanner(true)" aria-label="Đóng thông báo">
+      <button type="button" class="ios-pwa-close-btn" onclick="dismissIosPwaBanner(true)" aria-label="{{ t('pwa.close_aria') }}">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
     <div class="ios-pwa-steps">
       <div class="ios-pwa-step">
         <span class="ios-pwa-step-num">1</span>
-        <span>Nhấn vào biểu tượng <strong>Chia sẻ</strong> <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true" style="color: #60A5FA;"></i> ở thanh dưới Safari</span>
+        <span>{{ t('pwa.step1_prefix') }} <strong>{{ t('pwa.step1_share') }}</strong> <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true" style="color: #60A5FA;"></i> {{ t('pwa.step1_suffix') }}</span>
       </div>
       <div class="ios-pwa-step">
         <span class="ios-pwa-step-num">2</span>
-        <span>Cuộn xuống và chọn <strong>Thêm vào MH chính</strong> <i class="fa-regular fa-square-plus" aria-hidden="true" style="color: #C6F135;"></i></span>
+        <span>{{ t('pwa.step2_prefix') }} <strong>{{ t('pwa.step2_add_home') }}</strong> <i class="fa-regular fa-square-plus" aria-hidden="true" style="color: #C6F135;"></i></span>
       </div>
     </div>
     <div class="ios-pwa-actions">
       <button type="button" class="ios-pwa-ack-btn" onclick="dismissIosPwaBanner(true)">
-        Đã hiểu
+        {{ t('pwa.got_it') }}
       </button>
       <button type="button" class="ios-pwa-later-btn" onclick="dismissIosPwaBanner(false)">
-        Để sau
+        {{ t('pwa.later') }}
       </button>
     </div>
   </div>

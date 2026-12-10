@@ -112,7 +112,10 @@ def test_demo_mode_disabled_does_not_leak_demo_credentials():
         3. Khẳng định 100% không chứa 'Demo accounts' và mật khẩu demo mẫu.
     """
     from fastapi.templating import Jinja2Templates
+    from app.i18n import register_jinja_i18n
+
     templates = Jinja2Templates(directory="templates")
+    register_jinja_i18n(templates.env)
     demo_accounts_html = templates.get_template("auth/_demo_accounts.html").render(
         demo_mode=False,
         demo_password="vnpt-nem-2026",
@@ -250,3 +253,102 @@ def test_production_starts_with_managed_secret_and_persistent_database(tmp_path)
 
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "production-auth.sqlite3").is_file()
+
+
+def test_signin_page_bilingual_vi_and_en_defaults(client):
+    """Ensure /login translates labels and macro strings for vi while keeping en defaults."""
+    res_en = client.get("/login")
+    assert res_en.status_code == 200
+    for expected_en in (
+        "Sign in",
+        "Password",
+        "Show password",
+        "Caps Lock is on",
+        "Keep me signed in (8h shift)",
+        "Forgot credentials?",
+        "Demo accounts",
+        "All systems operational",
+    ):
+        assert expected_en in res_en.text
+    assert "Đăng nhập" not in res_en.text
+
+    client.cookies.set("nem_lang", "vi")
+    res_vi = client.get("/login")
+    assert res_vi.status_code == 200
+    assert '<html lang="vi"' in res_vi.text
+    for expected_vi in (
+        "Đăng nhập",
+        "Tên đăng nhập",
+        "Mật khẩu",
+        "Hiện mật khẩu",
+        "Đang bật Caps Lock",
+        "Duy trì đăng nhập (ca trực 8 giờ)",
+        "Quên thông tin đăng nhập?",
+        "Tài khoản demo",
+        "Mọi hệ thống hoạt động bình thường",
+    ):
+        assert expected_vi in res_vi.text
+
+
+def test_invalid_credential_vi_anti_enumeration(client):
+    """Failed login in vi must return identical generic Vietnamese feedback for any unknown or wrong credentials."""
+    client.cookies.set("nem_lang", "vi")
+    token = _public_csrf_token(client)
+
+    htmx_wrong_pwd = client.post(
+        "/login",
+        data={"username": "admin", "password": "wrong-password-123", "csrf_token": token},
+        headers={"HX-Request": "true"},
+    )
+    htmx_unknown_user = client.post(
+        "/login",
+        data={
+            "username": "no.such.user.xyz",
+            "password": "wrong-password-123",
+            "csrf_token": token,
+        },
+        headers={"HX-Request": "true"},
+    )
+    assert htmx_wrong_pwd.status_code == 422
+    assert htmx_unknown_user.status_code == 422
+    assert "Tên đăng nhập hoặc mật khẩu không đúng." in htmx_wrong_pwd.text
+    assert htmx_wrong_pwd.text == htmx_unknown_user.text
+    assert "no.such.user.xyz" not in htmx_unknown_user.text
+    assert "Incorrect username or password." not in htmx_wrong_pwd.text
+
+    page_unknown = client.post(
+        "/login",
+        data={
+            "username": "no.such.user.xyz",
+            "password": "wrong-password-123",
+            "csrf_token": token,
+        },
+        follow_redirects=False,
+    )
+    assert page_unknown.status_code == 422
+    assert "Tên đăng nhập hoặc mật khẩu không đúng." in page_unknown.text
+    assert "Đăng nhập" in page_unknown.text
+
+
+def test_dashboard_signin_modal_and_pwa_prompt_bilingual(client):
+    """Authenticated dashboard shell translates signin_modal and pwa_prompt under nem_lang=vi."""
+    csrf = _public_csrf_token(client)
+    login_res = client.post(
+        "/api/auth/login",
+        data={"username": "admin", "password": "vnpt-nem-2026", "csrf_token": csrf},
+    )
+    assert login_res.status_code == 200
+
+    res_en = client.get("/")
+    assert res_en.status_code == 200
+    assert "Quick Demo Fill" in res_en.text
+    assert "Install Network Event Management on iPhone" in res_en.text
+    assert "Got it" in res_en.text
+
+    client.cookies.set("nem_lang", "vi")
+    res_vi = client.get("/")
+    assert res_vi.status_code == 200
+    assert "Điền nhanh Demo" in res_vi.text
+    assert "Cài đặt Network Event Management trên iPhone" in res_vi.text
+    assert "Đã hiểu" in res_vi.text
+    assert "Để sau" in res_vi.text

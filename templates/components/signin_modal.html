@@ -15,7 +15,7 @@
       <!-- Mobile Header Brand (Hiện trên mobile < 768px) -->
       <div class="signin-mobile-header-brand">
         <div style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <img src="/static/img/favicon/nsm-favicon.svg" alt="Network Event Management logo" style="width: 100%; height: 100%; object-fit: contain;" />
+          <img src="/static/img/favicon/nsm-favicon.svg" alt="{{ t('sidebar.logo_alt') }}" style="width: 100%; height: 100%; object-fit: contain;" />
         </div>
         <div style="line-height: 1.2;">
           <div style="font-weight: 700; font-size: 14px; color: #FFFFFF;">Network Event Management</div>
@@ -27,7 +27,7 @@
         <!-- Brand Topic Tag: Lấp khoảng trống giữa logo và heading, nhận diện VNPT N4.2 -->
         <div class="signin-brand-tag">
           <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: var(--color-accent-lime);" aria-hidden="true"></span>
-          <span>VNPT CYBERSECURITY • TOPIC N4.2</span>
+          <span>{{ t('auth.modal_brand_tag') }}</span>
         </div>
         <h1 style="font-size: clamp(36px, 4vw, 56px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; color: #FFFFFF;">
           Network<br />Security<br />Monitor
@@ -38,7 +38,7 @@
       <div class="signin-left-bottom-status" style="display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #D6D3D1;">
           <span class="status-dot dot-lime" aria-hidden="true"></span>
-          <span>Live monitoring</span>
+          <span>{{ t('auth.live_monitoring') }}</span>
         </div>
         <div style="font-size: 11px; color: #A8A29E; font-family: var(--font-mono);">
           Network Event Management · v2.4
@@ -51,10 +51,10 @@
       <div class="signin-form-box">
         <div>
           <h2 id="signin-heading" style="font-size: 28px; font-weight: 700; color: var(--color-text-primary); letter-spacing: -0.02em;">
-            Sign in
+            {{ t('auth.sign_in') }}
           </h2>
           <p style="font-size: 14px; color: var(--color-text-secondary); margin-top: 4px;">
-            Enter your credentials to view alerts and manage incidents.
+            {{ t('auth.desc_desktop') }}
           </p>
         </div>
 
@@ -64,18 +64,18 @@
         <div class="signin-demo-box">
           <div class="signin-demo-header">
             <span class="signin-demo-title">
-              <i class="fa-solid fa-key" style="margin-right: 4px;" aria-hidden="true"></i>Quick Demo Fill
+              <i class="fa-solid fa-key" style="margin-right: 4px;" aria-hidden="true"></i>{{ t('auth.quick_demo_fill') }}
             </span>
-            <span class="signin-demo-pwd-hint">pwd: {{ demo_password }}</span>
+            <span class="signin-demo-pwd-hint">{{ t('auth.demo_pwd', pwd=demo_password) }}</span>
           </div>
           <div class="signin-demo-pills">
-            <button type="button" onclick="fillDemoCredentials('admin')" class="signin-demo-pill" data-demo-role="admin" data-demo-user="admin" data-demo-pwd="{{ demo_password }}" title="Fill SecOps Admin credentials">
+            <button type="button" onclick="fillDemoCredentials('admin')" class="signin-demo-pill" data-demo-role="admin" data-demo-user="admin" data-demo-pwd="{{ demo_password }}" title="{{ t('auth.fill_admin_title') }}">
               Admin
             </button>
-            <button type="button" onclick="fillDemoCredentials('tier2')" class="signin-demo-pill" data-demo-role="tier2" data-demo-user="tier2" data-demo-pwd="{{ demo_password }}" title="Fill Tier-2 Analyst credentials">
+            <button type="button" onclick="fillDemoCredentials('tier2')" class="signin-demo-pill" data-demo-role="tier2" data-demo-user="tier2" data-demo-pwd="{{ demo_password }}" title="{{ t('auth.fill_tier2_title') }}">
               Tier-2
             </button>
-            <button type="button" onclick="fillDemoCredentials('tier1')" class="signin-demo-pill" data-demo-role="tier1" data-demo-user="tier1" data-demo-pwd="{{ demo_password }}" title="Fill Tier-1 Responder credentials">
+            <button type="button" onclick="fillDemoCredentials('tier1')" class="signin-demo-pill" data-demo-role="tier1" data-demo-user="tier1" data-demo-pwd="{{ demo_password }}" title="{{ t('auth.fill_tier1_title') }}">
               Tier-1
             </button>
           </div>
@@ -85,33 +85,33 @@
 
         <!-- Error Banner -->
         <div id="signin-err-banner" role="alert" class="hidden" style="padding: 12px 16px; border-radius: var(--radius-md); background-color: var(--color-sev-critical-bg); color: var(--color-sev-critical-text); font-size: 13px; font-weight: 500;">
-          Invalid username or password
+          {{ t('auth.err_invalid_credentials') }}
         </div>
 
         <form id="signin-form" onsubmit="submitSignInForm(event)" style="display: flex; flex-direction: column; gap: 16px;">
           <input type="hidden" id="signin-csrf" name="csrf_token" value="" />
           <div class="nem-form-group">
-            <label for="signin-user" class="nem-label">Username</label>
+            <label for="signin-user" class="nem-label">{{ t('auth.username') }}</label>
             <div class="nem-input-wrap">
-              <input type="text" id="signin-user" value="admin" placeholder="e.g. admin, tier2, tier1" required autocomplete="username"
+              <input type="text" id="signin-user" value="admin" placeholder="{{ t('auth.modal_username_placeholder') }}" required autocomplete="username"
                 oninput="hideSignInError()"
                 class="nem-input" />
             </div>
           </div>
 
           <div class="nem-form-group">
-            <label for="signin-pwd" class="nem-label">Password</label>
+            <label for="signin-pwd" class="nem-label">{{ t('auth.password') }}</label>
             <div class="nem-input-wrap">
               <input type="password" id="signin-pwd" placeholder="••••••••" required autocomplete="current-password"
                 oninput="handleSignInPwdInput()" onkeyup="checkCapsLock(event)" onkeydown="checkCapsLock(event)"
                 class="nem-input" style="padding-right: 64px;" />
               <button type="button" onclick="toggleSignInPwd()" id="signin-pwd-btn" class="hidden"
                 style="position: absolute; right: 12px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); cursor: pointer; background: none; border: none; padding: 4px 6px;">
-                Show
+                {{ t('auth.pwd_show') }}
               </button>
             </div>
             <div id="signin-capslock-hint" class="hidden" style="font-size: 12px; color: #B45309; font-weight: 500; margin-top: 4px;">
-              <i class="fa-solid fa-circle-exclamation" style="margin-right: 4px;" aria-hidden="true"></i>Caps Lock is on
+              <i class="fa-solid fa-circle-exclamation" style="margin-right: 4px;" aria-hidden="true"></i>{{ t('auth.caps_lock_on') }}
             </div>
           </div>
 
@@ -119,20 +119,20 @@
           <div class="signin-utility-row">
             <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--color-text-secondary); user-select: none;">
               <input type="checkbox" id="signin-remember" checked class="nem-checkbox" style="margin: 0;" />
-              <span style="font-size: 12px; font-weight: 500;">Keep me signed in (8h shift)</span>
+              <span style="font-size: 12px; font-weight: 500;">{{ t('auth.keep_signed_in') }}</span>
             </label>
             <button type="button" onclick="showForgotCredentialsHint()" style="background: none; border: none; padding: 0; font-size: 12px; font-weight: 500; color: var(--color-text-muted); cursor: pointer; text-decoration: underline;">
-              Forgot credentials?
+              {{ t('auth.forgot_credentials') }}
             </button>
           </div>
 
           <button type="submit" class="nem-btn nem-btn-primary nem-btn-lg" style="margin-top: 8px;">
-            Sign in
+            {{ t('auth.sign_in') }}
           </button>
         </form>
 
         <div style="font-size: 12px; color: var(--color-text-muted);">
-          Authorized personnel only · Network Event Management
+          {{ t('auth.authorized_only') }}
         </div>
       </div>
     </div>

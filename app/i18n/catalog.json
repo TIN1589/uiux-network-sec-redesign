@@ -251,9 +251,37 @@
     "en": "Detections",
     "vi": "Phát hiện"
   },
+  "auth.alt_method_aria": {
+    "en": "Alternative sign-in method",
+    "vi": "Phương thức đăng nhập khác"
+  },
+  "auth.authorized_only": {
+    "en": "Authorized personnel only · Network Event Management",
+    "vi": "Chỉ dành cho nhân sự được ủy quyền · Network Event Management"
+  },
   "auth.caps_lock_on": {
     "en": "Caps Lock is on",
     "vi": "Đang bật Caps Lock"
+  },
+  "auth.demo_accounts": {
+    "en": "Demo accounts",
+    "vi": "Tài khoản demo"
+  },
+  "auth.demo_aria": {
+    "en": "Demo credentials quick selection",
+    "vi": "Chọn nhanh thông tin đăng nhập demo"
+  },
+  "auth.demo_pwd": {
+    "en": "pwd: {pwd}",
+    "vi": "mật khẩu: {pwd}"
+  },
+  "auth.desc_desktop": {
+    "en": "Enter your credentials to view alerts and manage incidents.",
+    "vi": "Nhập thông tin đăng nhập để xem cảnh báo và xử lý sự cố."
+  },
+  "auth.desc_mobile": {
+    "en": "Enter your credentials to view alerts.",
+    "vi": "Nhập thông tin đăng nhập để xem cảnh báo."
   },
   "auth.err_invalid_credentials": {
     "en": "Invalid username or password",
@@ -267,6 +295,74 @@
     "en": "Authentication network error",
     "vi": "Lỗi mạng khi xác thực"
   },
+  "auth.eyebrow_suffix": {
+    "en": "· INFRASTRUCTURE ALERTS",
+    "vi": "· CẢNH BÁO HẠ TẦNG"
+  },
+  "auth.eyebrow_topic": {
+    "en": "TOPIC N4.2",
+    "vi": "CHỦ ĐỀ N4.2"
+  },
+  "auth.fill_admin_title": {
+    "en": "Fill SecOps Admin credentials",
+    "vi": "Điền thông tin Quản trị SecOps"
+  },
+  "auth.fill_tier1_title": {
+    "en": "Fill Tier-1 Responder credentials",
+    "vi": "Điền thông tin Ứng cứu viên Tier-1"
+  },
+  "auth.fill_tier2_title": {
+    "en": "Fill Tier-2 Analyst credentials",
+    "vi": "Điền thông tin Chuyên viên Tier-2"
+  },
+  "auth.forgot_credentials": {
+    "en": "Forgot credentials?",
+    "vi": "Quên thông tin đăng nhập?"
+  },
+  "auth.hero_desc": {
+    "en": "Alerts from routers, switches and firewalls, collected in one Network Event Management console.",
+    "vi": "Cảnh báo từ router, switch và firewall được tập trung trên một bảng điều khiển Network Event Management."
+  },
+  "auth.hide_password": {
+    "en": "Hide password",
+    "vi": "Ẩn mật khẩu"
+  },
+  "auth.incorrect_credentials": {
+    "en": "Incorrect username or password.",
+    "vi": "Tên đăng nhập hoặc mật khẩu không đúng."
+  },
+  "auth.keep_signed_in": {
+    "en": "Keep me signed in (8h shift)",
+    "vi": "Duy trì đăng nhập (ca trực 8 giờ)"
+  },
+  "auth.live_monitoring": {
+    "en": "Live monitoring",
+    "vi": "Giám sát trực tiếp"
+  },
+  "auth.modal_brand_tag": {
+    "en": "VNPT CYBERSECURITY • TOPIC N4.2",
+    "vi": "VNPT CYBERSECURITY • CHỦ ĐỀ N4.2"
+  },
+  "auth.modal_username_placeholder": {
+    "en": "e.g. admin, tier2, tier1",
+    "vi": "vd. admin, tier2, tier1"
+  },
+  "auth.or": {
+    "en": "or",
+    "vi": "hoặc"
+  },
+  "auth.overview_aria": {
+    "en": "Product overview",
+    "vi": "Tổng quan sản phẩm"
+  },
+  "auth.page_title": {
+    "en": "Sign in · Network Event Management – Network Event Management",
+    "vi": "Đăng nhập · Network Event Management – Network Event Management"
+  },
+  "auth.password": {
+    "en": "Password",
+    "vi": "Mật khẩu"
+  },
   "auth.pwd_hide": {
     "en": "Hide",
     "vi": "Ẩn"
@@ -275,9 +371,37 @@
     "en": "Show",
     "vi": "Hiện"
   },
+  "auth.quick_demo_fill": {
+    "en": "Quick Demo Fill",
+    "vi": "Điền nhanh Demo"
+  },
   "auth.show_password": {
     "en": "Show password",
     "vi": "Hiện mật khẩu"
+  },
+  "auth.sign_in": {
+    "en": "Sign in",
+    "vi": "Đăng nhập"
+  },
+  "auth.sign_in_passkey": {
+    "en": "Sign in with a passkey",
+    "vi": "Đăng nhập bằng passkey"
+  },
+  "auth.signing_in": {
+    "en": "Signing in...",
+    "vi": "Đang đăng nhập..."
+  },
+  "auth.username": {
+    "en": "Username",
+    "vi": "Tên đăng nhập"
+  },
+  "auth.username_placeholder": {
+    "en": "e.g. nem.analyst",
+    "vi": "vd. nem.analyst"
+  },
+  "auth.waiting_passkey": {
+    "en": "Waiting for your passkey...",
+    "vi": "Đang chờ passkey của bạn..."
   },
   "charts.axis.12h": {
     "en": "12h",
@@ -742,6 +866,254 @@
   "overview.window_7d": {
     "en": "last 7d",
     "vi": "7 ngày qua"
+  },
+  "passkey.add_btn": {
+    "en": "Add passkey",
+    "vi": "Thêm passkey"
+  },
+  "passkey.add_heading": {
+    "en": "Add a passkey",
+    "vi": "Thêm passkey"
+  },
+  "passkey.add_sub": {
+    "en": "Confirm your current password, then follow the browser prompt.",
+    "vi": "Xác nhận mật khẩu hiện tại, sau đó làm theo hướng dẫn trên trình duyệt."
+  },
+  "passkey.added_success": {
+    "en": "Passkey added successfully.",
+    "vi": "Đã thêm passkey thành công."
+  },
+  "passkey.badge_sync_capable": {
+    "en": "sync capable",
+    "vi": "hỗ trợ đồng bộ"
+  },
+  "passkey.badge_synced": {
+    "en": "synced",
+    "vi": "đã đồng bộ"
+  },
+  "passkey.card_meta": {
+    "en": "Added {created} · Last used {last_used}",
+    "vi": "Đã thêm {created} · Dùng gần nhất {last_used}"
+  },
+  "passkey.close_aria": {
+    "en": "Close passkey manager",
+    "vi": "Đóng trình quản lý passkey"
+  },
+  "passkey.confirm_remove": {
+    "en": "Remove this passkey from your account?",
+    "vi": "Xóa passkey này khỏi tài khoản của bạn?"
+  },
+  "passkey.current_password": {
+    "en": "Current password",
+    "vi": "Mật khẩu hiện tại"
+  },
+  "passkey.device_label": {
+    "en": "Device label",
+    "vi": "Tên thiết bị"
+  },
+  "passkey.device_placeholder": {
+    "en": "e.g. NEM workstation",
+    "vi": "vd. Máy trạm NEM"
+  },
+  "passkey.empty": {
+    "en": "No passkeys registered yet.",
+    "vi": "Chưa có passkey nào được đăng ký."
+  },
+  "passkey.err_add": {
+    "en": "Unable to add passkey",
+    "vi": "Không thể thêm passkey"
+  },
+  "passkey.err_already_registered": {
+    "en": "WebAuthn credential ID is already registered.",
+    "vi": "Passkey này đã được đăng ký trước đó."
+  },
+  "passkey.err_already_revoked": {
+    "en": "Passkey was already revoked",
+    "vi": "Passkey đã bị thu hồi trước đó"
+  },
+  "passkey.err_auth_failed": {
+    "en": "Passkey authentication failed",
+    "vi": "Xác thực passkey thất bại"
+  },
+  "passkey.err_auth_required": {
+    "en": "Authentication required",
+    "vi": "Yêu cầu đăng nhập"
+  },
+  "passkey.err_challenge_expired": {
+    "en": "Passkey challenge is expired or replayed",
+    "vi": "Phiên thử thách passkey đã hết hạn hoặc bị dùng lại"
+  },
+  "passkey.err_challenge_session": {
+    "en": "Passkey challenge is expired, replayed, or belongs to another session",
+    "vi": "Thử thách passkey đã hết hạn, bị dùng lại hoặc thuộc phiên khác"
+  },
+  "passkey.err_challenge_used": {
+    "en": "Passkey challenge was already used",
+    "vi": "Thử thách passkey đã được sử dụng"
+  },
+  "passkey.err_creation_cancelled": {
+    "en": "Passkey creation was cancelled",
+    "vi": "Đã hủy thao tác tạo passkey"
+  },
+  "passkey.err_csrf": {
+    "en": "Invalid CSRF token",
+    "vi": "Mã CSRF không hợp lệ"
+  },
+  "passkey.err_invalid_registration": {
+    "en": "Invalid passkey registration response",
+    "vi": "Phản hồi đăng ký passkey không hợp lệ"
+  },
+  "passkey.err_load": {
+    "en": "Unable to load passkeys",
+    "vi": "Không thể tải danh sách passkey"
+  },
+  "passkey.err_not_found": {
+    "en": "Passkey not found",
+    "vi": "Không tìm thấy passkey"
+  },
+  "passkey.err_password_required_add": {
+    "en": "Enter your current password first.",
+    "vi": "Vui lòng nhập mật khẩu hiện tại trước."
+  },
+  "passkey.err_password_required_remove": {
+    "en": "Enter your current password before removing a passkey.",
+    "vi": "Nhập mật khẩu hiện tại trước khi xóa passkey."
+  },
+  "passkey.err_password_verification": {
+    "en": "Password verification failed",
+    "vi": "Xác thực mật khẩu thất bại"
+  },
+  "passkey.err_remove": {
+    "en": "Unable to remove passkey",
+    "vi": "Không thể xóa passkey"
+  },
+  "passkey.err_request_failed": {
+    "en": "Passkey request failed",
+    "vi": "Yêu cầu passkey thất bại"
+  },
+  "passkey.err_signin_cancelled": {
+    "en": "Passkey sign-in was cancelled",
+    "vi": "Đã hủy đăng nhập bằng passkey"
+  },
+  "passkey.err_signin_failed": {
+    "en": "Passkey sign-in failed",
+    "vi": "Đăng nhập bằng passkey thất bại"
+  },
+  "passkey.err_uv_required": {
+    "en": "Passkey user verification is required",
+    "vi": "Yêu cầu xác minh người dùng cho passkey"
+  },
+  "passkey.eyebrow": {
+    "en": "Account security",
+    "vi": "Bảo mật tài khoản"
+  },
+  "passkey.fallback_label": {
+    "en": "Passkey ••••{suffix}",
+    "vi": "Passkey ••••{suffix}"
+  },
+  "passkey.follow_prompt": {
+    "en": "Follow the browser prompt to create your passkey.",
+    "vi": "Làm theo hướng dẫn trên trình duyệt để tạo passkey."
+  },
+  "passkey.loading": {
+    "en": "Loading passkeys...",
+    "vi": "Đang tải danh sách passkey..."
+  },
+  "passkey.never_used": {
+    "en": "Never used",
+    "vi": "Chưa sử dụng"
+  },
+  "passkey.optional": {
+    "en": "optional",
+    "vi": "tùy chọn"
+  },
+  "passkey.password_placeholder": {
+    "en": "Required to add or remove",
+    "vi": "Bắt buộc để thêm hoặc xóa"
+  },
+  "passkey.registered_heading": {
+    "en": "Registered passkeys",
+    "vi": "Passkey đã đăng ký"
+  },
+  "passkey.registered_sub": {
+    "en": "Removing a passkey takes effect immediately.",
+    "vi": "Việc xóa passkey có hiệu lực ngay lập tức."
+  },
+  "passkey.remove_aria": {
+    "en": "Remove {label}",
+    "vi": "Xóa {label}"
+  },
+  "passkey.remove_btn": {
+    "en": "Remove",
+    "vi": "Xóa"
+  },
+  "passkey.removed_success": {
+    "en": "Passkey removed.",
+    "vi": "Đã xóa passkey."
+  },
+  "passkey.removing": {
+    "en": "Removing...",
+    "vi": "Đang xóa..."
+  },
+  "passkey.subtitle": {
+    "en": "Use biometric, PIN, or a security key. Password remains available for recovery.",
+    "vi": "Dùng sinh trắc học, mã PIN hoặc khóa bảo mật. Mật khẩu vẫn được giữ để khôi phục."
+  },
+  "passkey.title": {
+    "en": "Passkeys & trusted devices",
+    "vi": "Passkey & thiết bị tin cậy"
+  },
+  "passkey.unsupported": {
+    "en": "Passkeys are not supported by this browser",
+    "vi": "Trình duyệt này không hỗ trợ passkey"
+  },
+  "passkey.waiting_authenticator": {
+    "en": "Waiting for authenticator...",
+    "vi": "Đang chờ thiết bị xác thực..."
+  },
+  "pwa.close_aria": {
+    "en": "Dismiss notification",
+    "vi": "Đóng thông báo"
+  },
+  "pwa.got_it": {
+    "en": "Got it",
+    "vi": "Đã hiểu"
+  },
+  "pwa.icon_alt": {
+    "en": "Network Event Management Icon",
+    "vi": "Biểu tượng Network Event Management"
+  },
+  "pwa.ios_subtitle": {
+    "en": "Full-screen, smooth experience and optimized RAM",
+    "vi": "Chạy toàn màn hình, mượt mà và tối ưu RAM"
+  },
+  "pwa.ios_title": {
+    "en": "Install Network Event Management on iPhone",
+    "vi": "Cài đặt Network Event Management trên iPhone"
+  },
+  "pwa.later": {
+    "en": "Later",
+    "vi": "Để sau"
+  },
+  "pwa.step1_prefix": {
+    "en": "Tap the",
+    "vi": "Nhấn vào biểu tượng"
+  },
+  "pwa.step1_share": {
+    "en": "Share",
+    "vi": "Chia sẻ"
+  },
+  "pwa.step1_suffix": {
+    "en": "icon in the Safari bottom bar",
+    "vi": "ở thanh dưới Safari"
+  },
+  "pwa.step2_add_home": {
+    "en": "Add to Home Screen",
+    "vi": "Thêm vào MH chính"
+  },
+  "pwa.step2_prefix": {
+    "en": "Scroll down and select",
+    "vi": "Cuộn xuống và chọn"
   },
   "role.admin": {
     "en": "SecOps Admin",

@@ -1,5 +1,32 @@
 /** Browser-side WebAuthn encoding and same-origin API helpers. */
 
+const ERROR_DETAIL_KEYS = {
+  'Passkey request failed': 'passkey.err_request_failed',
+  'Passkey creation was cancelled': 'passkey.err_creation_cancelled',
+  'Passkey sign-in was cancelled': 'passkey.err_signin_cancelled',
+  'Passkey authentication failed': 'passkey.err_auth_failed',
+  'Password verification failed': 'passkey.err_password_verification',
+  'Invalid CSRF token': 'passkey.err_csrf',
+  'Authentication required': 'passkey.err_auth_required',
+  'Passkey challenge is expired or replayed': 'passkey.err_challenge_expired',
+  'Passkey challenge is expired, replayed, or belongs to another session': 'passkey.err_challenge_session',
+  'Passkey challenge was already used': 'passkey.err_challenge_used',
+  'Invalid passkey registration response': 'passkey.err_invalid_registration',
+  'Passkey user verification is required': 'passkey.err_uv_required',
+  'Passkey not found': 'passkey.err_not_found',
+  'Passkey was already revoked': 'passkey.err_already_revoked',
+  'WebAuthn credential ID is already registered.': 'passkey.err_already_registered',
+};
+
+function translateDetail(detail, fallbackKey, fallbackText) {
+  const hasI18n = typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.t === 'function';
+  if (detail && Object.hasOwn(ERROR_DETAIL_KEYS, detail)) {
+    return hasI18n ? window.NEMI18n.t(ERROR_DETAIL_KEYS[detail]) : detail;
+  }
+  if (detail) return detail;
+  return hasI18n ? window.NEMI18n.t(fallbackKey) : fallbackText;
+}
+
 function base64urlToBuffer(value) {
   const padding = '='.repeat((4 - (value.length % 4)) % 4);
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/') + padding;
@@ -70,7 +97,7 @@ function credentialToJSON(credential) {
 async function responseJSON(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.detail || data.error || 'Passkey request failed');
+    throw new Error(translateDetail(data.detail || data.error, 'passkey.err_request_failed', 'Passkey request failed'));
   }
   return data;
 }
@@ -105,7 +132,9 @@ export async function registerPasskey(password, deviceLabel) {
   const credential = await navigator.credentials.create({
     publicKey: creationOptionsFromJSON(options),
   });
-  if (!credential) throw new Error('Passkey creation was cancelled');
+  if (!credential) {
+    throw new Error(translateDetail('Passkey creation was cancelled', 'passkey.err_creation_cancelled', 'Passkey creation was cancelled'));
+  }
 
   const verifyResponse = await fetch('/api/auth/webauthn/register/verify', {
     method: 'POST',
@@ -137,7 +166,9 @@ export async function authenticateWithPasskey(remember = true) {
   const credential = await navigator.credentials.get({
     publicKey: requestOptionsFromJSON(options),
   });
-  if (!credential) throw new Error('Passkey sign-in was cancelled');
+  if (!credential) {
+    throw new Error(translateDetail('Passkey sign-in was cancelled', 'passkey.err_signin_cancelled', 'Passkey sign-in was cancelled'));
+  }
 
   const verifyResponse = await fetch('/api/auth/webauthn/authenticate/verify', {
     method: 'POST',
