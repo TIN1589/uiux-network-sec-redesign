@@ -1284,9 +1284,20 @@ function handleUnauthenticatedState(isHashSignIn) {
   }
 }
 
+function initLanguageToggle() {
+  const langBtn = document.getElementById('btn-lang-toggle');
+  if (!langBtn || !window.NEMI18n) return;
+  langBtn.addEventListener('click', () => {
+    const nextLang = window.NEMI18n.getLang() === 'vi' ? 'en' : 'vi';
+    // Reload so server-rendered shell, sidebar, and HTMX partials render consistently without mixed-language fragments.
+    window.NEMI18n.setLang(nextLang);
+  });
+}
+
 // Initialize when DOM is ready
 window.addEventListener('DOMContentLoaded', () => {
   initPasskeyManager();
+  initLanguageToggle();
   // Ghi nhận cờ guest nếu được chuyển hướng từ /login
   const urlParams = new URLSearchParams(window.location.search);
   if (window.location.protocol === 'file:' && urlParams.get('preview') === '1') {

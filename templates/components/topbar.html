@@ -21,8 +21,14 @@
     </div>
   </div>
 
-  <!-- Right: Auto-Refresh Pill + Theme Toggle + Analyst Avatar + Role Switcher -->
+  <!-- Right: Language Toggle + Theme Toggle + Auto-Refresh Pill + Analyst Avatar + Role Switcher -->
   <div class="topbar-right">
+    <!-- Language Toggle Button (VI / EN) -->
+    <button type="button" id="btn-lang-toggle"
+      aria-label="{{ t('lang.switch_to') }}"
+      title="{{ t('lang.switch_to') }}"
+      class="nem-btn nem-btn-outline nem-btn-sm nem-btn-icon">{{ 'VI' if current_lang() == 'en' else 'EN' }}</button>
+
     <!-- Theme Toggle Button (Light / Dark Mode for 24/7 Operations Video Wall) -->
     <button type="button" onclick="toggleTheme()" id="btn-theme-toggle"
       aria-label="Toggle theme (Light / Dark Mode)"

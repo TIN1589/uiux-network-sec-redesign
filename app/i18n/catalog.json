@@ -1,4 +1,8 @@
 {
+  "lang.switch_to": {
+    "en": "Switch to Tiếng Việt",
+    "vi": "Switch to English"
+  },
   "nav.overview": {
     "en": "Overview",
     "vi": "Tổng quan"

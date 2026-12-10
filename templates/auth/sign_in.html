@@ -79,6 +79,10 @@
   <!-- Panel phải: Biểu mẫu xác thực người dùng và chế độ xem -->
   <main class="auth-panel auth-panel--light">
     <div class="auth-panel__top-bar">
+      <button type="button" id="public-lang-toggle"
+        aria-label="{{ t('lang.switch_to') }}"
+        title="{{ t('lang.switch_to') }}"
+        class="public-lang-toggle">{{ 'VI' if current_lang() == 'en' else 'EN' }}</button>
       {% include 'ui/_status_pill.html' %}
     </div>
 

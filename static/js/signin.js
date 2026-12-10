@@ -126,6 +126,16 @@ async function reconcileHistoryRestore(event) {
   }
 }
 
+function initPublicLangToggle() {
+  const langBtn = document.getElementById('public-lang-toggle');
+  if (!langBtn || !window.NEMI18n) return;
+  langBtn.addEventListener('click', () => {
+    const nextLang = window.NEMI18n.getLang() === 'vi' ? 'en' : 'vi';
+    // Reload so SSR sign-in shell, <html lang>, and HTMX feed fragments render in one language.
+    window.NEMI18n.setLang(nextLang);
+  });
+}
+
 // Khởi chạy các tương tác giao diện sau khi DOM sẵn sàng
 document.addEventListener('DOMContentLoaded', () => {
   initPasswordToggle();
@@ -133,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDemoAccounts();
   startFeeds();
   initPasskeySignIn();
+  initPublicLangToggle();
 });
 
 window.addEventListener('pageshow', (event) => {

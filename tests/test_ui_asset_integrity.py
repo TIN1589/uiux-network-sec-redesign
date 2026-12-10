@@ -63,3 +63,21 @@ def test_theme_toggle_and_navigation_icons_have_valid_svg_geometry():
     assert "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" in icons["moon"]
     # Border-all must use distinct grid squares, not overlapping thick strokes
     assert 'rect width="7"' in icons["border-all"]
+
+
+def test_i18n_runtime_assets_exist_and_are_referenced():
+    """Verify bilingual runtime scripts exist locally and are loaded in every shell."""
+    assert (ROOT / "static/js/i18n-catalog.js").is_file()
+    assert (ROOT / "static/js/i18n.js").is_file()
+
+    for rel_path in (
+        "templates/base.html",
+        "templates/base_public.html",
+        "templates/pages/console_v1.html",
+    ):
+        content = (ROOT / rel_path).read_text(encoding="utf-8")
+        assert "i18n-catalog.js" in content, f"{rel_path} must reference i18n-catalog.js"
+        assert "i18n.js" in content, f"{rel_path} must reference i18n.js"
+        if rel_path == "templates/base_public.html":
+            assert 'i18n-catalog.js" nonce="{{ csp_nonce }}"' in content
+            assert 'i18n.js" nonce="{{ csp_nonce }}"' in content

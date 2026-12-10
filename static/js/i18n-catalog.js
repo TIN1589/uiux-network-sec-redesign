@@ -7,6 +7,10 @@
       "en": "{count} selected",
       "vi": "Đã chọn {count}"
     },
+    "lang.switch_to": {
+      "en": "Switch to Tiếng Việt",
+      "vi": "Switch to English"
+    },
     "nav.alerts": {
       "en": "Alerts",
       "vi": "Cảnh báo"

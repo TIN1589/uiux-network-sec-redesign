@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-motion="on">
+<html lang="{{ current_lang() }}" data-motion="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -8,6 +8,8 @@
   <meta name="theme-color" content="#F3F1EC" id="meta-theme-color">
   <!-- Synchronous Early Theme Initializer to prevent FOUC -->
   <script src="/static/js/theme-init.js"></script>
+  <script src="/static/js/i18n-catalog.js" nonce="{{ csp_nonce }}"></script>
+  <script src="/static/js/i18n.js" nonce="{{ csp_nonce }}"></script>
 
   <!-- Critical Inline CSS: Hỗ trợ Dual-Theme chuẩn Network Event Management -->
   <style nonce="{{ csp_nonce }}">

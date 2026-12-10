@@ -33,6 +33,25 @@ def client():
     return TestClient(app)
 
 
+@pytest.fixture
+def auth_client():
+    """Authenticated FastAPI test client for protected dashboard shell checks."""
+    from app import app
+
+    test_client = TestClient(app)
+    csrf = test_client.get("/api/auth/csrf-token").json()["csrf_token"]
+    response = test_client.post(
+        "/api/auth/login",
+        data={
+            "username": "admin",
+            "password": "vnpt-nem-2026",
+            "csrf_token": csrf,
+        },
+    )
+    assert response.status_code == 200
+    return test_client
+
+
 def test_supported_langs_and_cookie_constants():
     assert SUPPORTED_LANGS == ("en", "vi")
     assert LANG_COOKIE == "nem_lang"
@@ -150,3 +169,69 @@ def test_js_catalog_in_sync():
     assert OUTPUT_PATH.exists(), f"Missing generated JS catalog at {OUTPUT_PATH}"
     disk_content = OUTPUT_PATH.read_text(encoding="utf-8")
     assert disk_content == render()
+
+
+def _extract_button(html: str, btn_id: str) -> str:
+    match = re.search(rf'<button\b[^>]*id="{re.escape(btn_id)}"[^>]*>.*?</button>', html, flags=re.DOTALL)
+    assert match is not None, f"Expected button #{btn_id} in HTML"
+    return match.group(0)
+
+
+def test_dashboard_shell_renders_lang_toggle_and_scripts(auth_client):
+    r_en = auth_client.get("/")
+    assert r_en.status_code == 200
+    assert '<html lang="en"' in r_en.text
+    assert "/static/js/i18n-catalog.js" in r_en.text
+    assert "/static/js/i18n.js" in r_en.text
+    btn_en = _extract_button(r_en.text, "btn-lang-toggle")
+    assert ">VI</button>" in btn_en
+    assert 'aria-label="Switch to Tiếng Việt"' in btn_en
+    assert "onclick=" not in btn_en
+
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    r_vi = auth_client.get("/")
+    assert r_vi.status_code == 200
+    assert '<html lang="vi"' in r_vi.text
+    btn_vi = _extract_button(r_vi.text, "btn-lang-toggle")
+    assert ">EN</button>" in btn_vi
+    assert 'aria-label="Switch to English"' in btn_vi
+
+
+def test_login_shell_renders_lang_toggle_and_nonced_scripts(client):
+    r_en = client.get("/login")
+    assert r_en.status_code == 200
+    assert '<html lang="en"' in r_en.text
+    assert re.search(r'<script[^>]*src="/static/js/i18n-catalog\.js"[^>]*nonce="[^"]+"', r_en.text)
+    assert re.search(r'<script[^>]*src="/static/js/i18n\.js"[^>]*nonce="[^"]+"', r_en.text)
+    btn_en = _extract_button(r_en.text, "public-lang-toggle")
+    assert ">VI</button>" in btn_en
+    assert 'aria-label="Switch to Tiếng Việt"' in btn_en
+    assert "onclick=" not in btn_en
+
+    client.cookies.set(LANG_COOKIE, "vi")
+    r_vi = client.get("/login")
+    assert r_vi.status_code == 200
+    assert '<html lang="vi"' in r_vi.text
+    btn_vi = _extract_button(r_vi.text, "public-lang-toggle")
+    assert ">EN</button>" in btn_vi
+    assert 'aria-label="Switch to English"' in btn_vi
+
+
+def test_console_shell_renders_lang_toggle_and_scripts(client):
+    r_en = client.get("/console")
+    assert r_en.status_code == 200
+    assert '<html lang="en"' in r_en.text
+    assert "/static/js/i18n-catalog.js" in r_en.text
+    assert "/static/js/i18n.js" in r_en.text
+    btn_en = _extract_button(r_en.text, "v1-lang-toggle")
+    assert ">VI</button>" in btn_en
+    assert 'aria-label="Switch to Tiếng Việt"' in btn_en
+    assert "onclick=" not in btn_en
+
+    client.cookies.set(LANG_COOKIE, "vi")
+    r_vi = client.get("/console")
+    assert r_vi.status_code == 200
+    assert '<html lang="vi"' in r_vi.text
+    btn_vi = _extract_button(r_vi.text, "v1-lang-toggle")
+    assert ">EN</button>" in btn_vi
+    assert 'aria-label="Switch to English"' in btn_vi

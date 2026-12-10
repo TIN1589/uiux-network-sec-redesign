@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_lang() }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#F3F1EC" id="meta-theme-color" />
   <meta name="api-base-url" content="{{ api_base_url }}" />
   <script src="/static/js/theme-init.js"></script>
+  <script src="/static/js/i18n-catalog.js"></script>
+  <script src="/static/js/i18n.js"></script>
   <link rel="icon" type="image/svg+xml" href="/static/img/favicon/nsm-favicon.svg" />
   <link rel="stylesheet" href="/static/css/variables.css" />
   <link rel="stylesheet" href="/static/css/components.css" />
@@ -79,6 +81,10 @@
           </div>
         </div>
         <div class="v1-topbar-right">
+          <button type="button" id="v1-lang-toggle"
+            aria-label="{{ t('lang.switch_to') }}"
+            title="{{ t('lang.switch_to') }}"
+            class="nem-btn nem-btn-outline nem-btn-sm nem-btn-icon">{{ 'VI' if current_lang() == 'en' else 'EN' }}</button>
           <button type="button" id="v1-theme-toggle" class="nem-btn nem-btn-outline nem-btn-sm">
             Theme
           </button>
