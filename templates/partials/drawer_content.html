@@ -1,6 +1,8 @@
 {# Hợp đồng HTMX:
    Partial drawer_content.html trả về từ endpoint /api/alerts/{event_id}/drawer
    để hoán đổi chi tiết cảnh báo, MITRE ATT&CK technique và syslog thô vào #alert-drawer-content. #}
+{% set dw_state_label = t('status.new') if alert.state == 'New' else (t('status.acknowledged') if alert.state == 'Acknowledged' else (t('status.investigating') if alert.state == 'Investigating' else (t('status.resolved') if alert.state == 'Resolved' else alert.state))) %}
+{% set dw_disp_label = t('disposition.tp_malicious') if alert.disposition == 'True Positive - Malicious' else (t('disposition.fp_tuning') if alert.disposition == 'False Positive - Tuning Needed' else (t('disposition.bp_expected') if alert.disposition == 'Benign Positive - Expected' else (t('disposition.duplicate') if alert.disposition == 'Duplicate / Suppressed' else alert.disposition))) %}
 <div class="drawer-scroll-body">
   <!-- Mobile Grab Handle -->
   <div class="drawer-grab-handle" aria-hidden="true"></div>
@@ -12,11 +14,11 @@
         {{ alert.severity }}
       </span>
       <span id="dw-state" class="nem-badge badge-{{ alert.state | lower }}">
-        {{ alert.state }}
+        {{ dw_state_label }}
       </span>
     </div>
     <button type="button" id="dw-close-btn" onclick="closeAlertDrawer()" class="nem-btn nem-btn-secondary nem-btn-sm">
-      Close
+      {{ t('common.close') }}
     </button>
   </div>
 
@@ -26,26 +28,26 @@
       {{ alert.title }}
     </h2>
     <p id="dw-rule-meta" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); margin-top: 6px;">
-      Rule {{ alert.ruleId }} · {{ alert.eventId }}
+      {{ t('drawer.rule_meta', rule_id=alert.ruleId, event_id=alert.eventId) }}
     </p>
   </div>
 
   <!-- 2x2 Metadata Grid -->
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; padding-top: 16px; border-top: 1px solid var(--color-border-divider);">
     <div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">OBSERVED</div>
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">{{ t('drawer.label.observed') }}</div>
       <div id="dw-observed" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-primary); margin-top: 4px; line-height: 1.4;">
         {{ alert.observedDate }}<br>{{ alert.observedTime }}
       </div>
     </div>
     <div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">ASSET</div>
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">{{ t('drawer.label.asset') }}</div>
       <div id="dw-asset" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-primary); margin-top: 4px;">
         {{ alert.asset }} {% if alert.interface %}<span class="font-mono" style="color: var(--color-text-secondary); font-size: 12px;">({{ alert.interface }})</span>{% endif %}
       </div>
     </div>
     <div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">SOURCE / DESTINATION</div>
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">{{ t('drawer.label.src_dst') }}</div>
       <div id="dw-src-dst" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-primary); margin-top: 4px;">
         {{ alert.srcIp }} → {{ alert.dstIp }}
       </div>
@@ -66,7 +68,7 @@
           <span class="font-mono">{{ alert.mitre }}</span>
         {% else %}
           <span class="nem-badge" style="background: #e2e8f0; color: #475569; font-weight: 600; font-size: 11px;">
-            Network Telemetry (Non-ATT&CK)
+            {{ t('drawer.non_attack_label') }} (Non-ATT&CK)
           </span>
         {% endif %}
       </div>
@@ -74,13 +76,13 @@
     {% if alert.hits and alert.hits > 1 %}
     <div style="grid-column: span 2; padding: 10px 12px; background: var(--color-surface-card-subtle); border-radius: var(--radius-md); border: 1px solid var(--color-border-card); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
       <div>
-        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">AGGREGATED INCIDENT</div>
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted);">{{ t('drawer.aggregated.title') }}</div>
         <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
-          First: <span class="font-mono">{{ alert.aggregation.firstSeen if alert.aggregation else alert.observedTime }}</span> · Last: <span class="font-mono">{{ alert.aggregation.lastSeen if alert.aggregation else alert.observedTime }}</span>
+          {{ t('drawer.aggregated.first') }}: <span class="font-mono">{{ alert.aggregation.firstSeen if alert.aggregation else alert.observedTime }}</span> · {{ t('drawer.aggregated.last') }}: <span class="font-mono">{{ alert.aggregation.lastSeen if alert.aggregation else alert.observedTime }}</span>
         </div>
       </div>
       <span class="nem-badge font-mono badge-aggregated" style="font-size: 11px; padding: 3px 8px;">
-        {{ alert.hits }} raw events
+        {{ t('drawer.aggregated.raw_events', hits=alert.hits) }}
       </span>
     </div>
     {% endif %}
@@ -89,9 +91,9 @@
   <!-- Raw Payload Box -->
   <div style="display: flex; flex-direction: column; gap: 8px;">
     <div style="display: flex; align-items: center; justify-content: space-between;">
-      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">RAW PAYLOAD</span>
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">{{ t('drawer.raw_payload') }}</span>
       <button type="button" onclick="copyDrawerPayload()" class="nem-btn nem-btn-outline nem-btn-sm" style="padding: 4px 12px; min-height: 28px;">
-        Copy
+        {{ t('common.copy') }}
       </button>
     </div>
     <div id="dw-payload" class="code-payload-well">
@@ -101,7 +103,7 @@
 
   <!-- Recommended Response Playbook -->
   <div class="playbook-well">
-    <div class="playbook-well-title">RECOMMENDED RESPONSE</div>
+    <div class="playbook-well-title">{{ t('drawer.recommended_response') }}</div>
     <p id="dw-playbook" class="playbook-well-body">
       {{ alert.playbook }}
     </p>
@@ -111,7 +113,7 @@
   <div style="padding-top: 14px; border-top: 1px solid var(--color-border-divider);">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">
-        NETWORK CONTAINMENT (MOCK / SIMULATED)
+        {{ t('drawer.containment.heading') }}
       </span>
       <span class="nem-badge badge-neutral" style="font-size: 10px;">TIER 2+</span>
     </div>
@@ -121,24 +123,24 @@
               hx-post="/api/alerts/{{ alert.eventId }}/action/quarantine-port"
               hx-target="#alert-drawer-container"
               class="nem-btn nem-btn-outline nem-btn-sm"
-              title="Isolate switch access port to Quarantine VLAN 999 via Netmiko/SSH">
-        <i class="fa-solid fa-network-wired" aria-hidden="true"></i> [Simulated] Quarantine Port (VLAN 999)
+              title="{{ t('drawer.containment.quarantine_title') }}">
+        <i class="fa-solid fa-network-wired" aria-hidden="true"></i> {{ t('drawer.containment.quarantine_btn') }}
       </button>
       <button type="button"
               data-min-role="tier2"
               hx-post="/api/alerts/{{ alert.eventId }}/action/bgp-rtbh"
               hx-target="#alert-drawer-container"
               class="nem-btn nem-btn-outline nem-btn-sm"
-              title="Announce BGP Remotely-Triggered Black Hole route to Core Router">
-        <i class="fa-solid fa-route" aria-hidden="true"></i> [Simulated] BGP RTBH (Null0)
+              title="{{ t('drawer.containment.bgp_rtbh_title') }}">
+        <i class="fa-solid fa-route" aria-hidden="true"></i> {{ t('drawer.containment.bgp_rtbh_btn') }}
       </button>
       <button type="button"
               data-min-role="tier2"
               hx-post="/api/alerts/{{ alert.eventId }}/action/push-acl-drop"
               hx-target="#alert-drawer-container"
               class="nem-btn nem-btn-outline nem-btn-sm"
-              title="Push ACL deny rule to edge firewall/router via Netmiko/SSH">
-        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> [Simulated] Push ACL Drop
+              title="{{ t('drawer.containment.push_acl_title') }}">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ t('drawer.containment.push_acl_btn') }}
       </button>
     </div>
   </div>
@@ -147,10 +149,10 @@
   <div style="padding-top: 16px; border-top: 1px solid var(--color-border-divider);">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">
-        INCIDENT ACTIVITY TRAIL
+        {{ t('drawer.timeline.heading') }}
       </span>
       <span class="font-mono" style="font-size: 11px; color: var(--color-text-muted);">
-        {{ timeline | length }} activities
+        {{ t('drawer.timeline.count', count=timeline | length) }}
       </span>
     </div>
 
@@ -172,7 +174,7 @@
           {{ act.details }}
         </div>
         <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 1px;">
-          By <strong style="color: var(--color-text-primary);">{{ act.actor }}</strong> <span class="font-mono" style="font-size: 10px;">({{ act.role }})</span>
+          {{ t('drawer.timeline.by') }} <strong style="color: var(--color-text-primary);">{{ act.actor }}</strong> <span class="font-mono" style="font-size: 10px;">({{ act.role }})</span>
         </div>
       </div>
       {% endfor %}
@@ -191,7 +193,7 @@
             hx-vals='{"state": "Acknowledged"}'
             hx-target="#alert-drawer-container"
             class="nem-btn nem-btn-primary drawer-btn-ack">
-      Acknowledge
+      {{ t('alerts.action.acknowledge') }}
     </button>
     {% endif %}
 
@@ -201,7 +203,7 @@
             hx-vals='{"state": "Investigating"}'
             hx-target="#alert-drawer-container"
             class="nem-btn nem-btn-outline drawer-btn-investigate">
-      Mark investigating
+      {{ t('alerts.action.mark_investigating') }}
     </button>
   </div>
   {% endif %}
@@ -216,8 +218,8 @@
               class="nem-select dw-select-disposition nem-custom-select-trigger"
               aria-haspopup="listbox"
               aria-expanded="false"
-              aria-label="Select alert disposition">
-        <span class="dw-disposition-label">True Positive (Malicious)</span>
+              aria-label="{{ t('drawer.disposition.select_aria') }}">
+        <span class="dw-disposition-label">{{ t('disposition.tp_malicious_short') }}</span>
         <svg class="dw-chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="18 15 12 9 6 15"></polyline>
         </svg>
@@ -225,14 +227,14 @@
       <div class="nem-custom-select-menu dw-disposition-menu hidden"
            id="dw-disposition-menu"
            role="listbox"
-           aria-label="Alert disposition options">
+           aria-label="{{ t('drawer.disposition.options_aria') }}">
         <div class="nem-custom-select-item selected"
              role="option"
              aria-selected="true"
              data-value="True Positive - Malicious"
-             data-label="True Positive (Malicious)"
-             onclick="window.selectDispositionOption(event, 'True Positive - Malicious', 'True Positive (Malicious)')">
-          <span class="nem-item-text">True Positive (Malicious)</span>
+             data-label="{{ t('disposition.tp_malicious_short') }}"
+             onclick="window.selectDispositionOption(event, 'True Positive - Malicious', '{{ t('disposition.tp_malicious_short') }}')">
+          <span class="nem-item-text">{{ t('disposition.tp_malicious_short') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
@@ -241,9 +243,9 @@
              role="option"
              aria-selected="false"
              data-value="False Positive - Tuning Needed"
-             data-label="False Positive (Tune Rule)"
-             onclick="window.selectDispositionOption(event, 'False Positive - Tuning Needed', 'False Positive (Tune Rule)')">
-          <span class="nem-item-text">False Positive (Tune Rule)</span>
+             data-label="{{ t('disposition.fp_tuning_short') }}"
+             onclick="window.selectDispositionOption(event, 'False Positive - Tuning Needed', '{{ t('disposition.fp_tuning_short') }}')">
+          <span class="nem-item-text">{{ t('disposition.fp_tuning_short') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
@@ -252,9 +254,9 @@
              role="option"
              aria-selected="false"
              data-value="Benign Positive - Expected"
-             data-label="Benign Positive (Expected)"
-             onclick="window.selectDispositionOption(event, 'Benign Positive - Expected', 'Benign Positive (Expected)')">
-          <span class="nem-item-text">Benign Positive (Expected)</span>
+             data-label="{{ t('disposition.bp_expected_short') }}"
+             onclick="window.selectDispositionOption(event, 'Benign Positive - Expected', '{{ t('disposition.bp_expected_short') }}')">
+          <span class="nem-item-text">{{ t('disposition.bp_expected_short') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
@@ -263,9 +265,9 @@
              role="option"
              aria-selected="false"
              data-value="Duplicate / Suppressed"
-             data-label="Duplicate / Suppressed"
-             onclick="window.selectDispositionOption(event, 'Duplicate / Suppressed', 'Duplicate / Suppressed')">
-          <span class="nem-item-text">Duplicate / Suppressed</span>
+             data-label="{{ t('disposition.duplicate') }}"
+             onclick="window.selectDispositionOption(event, 'Duplicate / Suppressed', '{{ t('disposition.duplicate') }}')">
+          <span class="nem-item-text">{{ t('disposition.duplicate') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
@@ -278,15 +280,15 @@
             hx-include="#dw-disposition-select"
             hx-target="#alert-drawer-container"
             class="nem-btn nem-btn-secondary drawer-btn-resolve">
-      Resolve
+      {{ t('alerts.action.resolve') }}
     </button>
   </div>
   {% else %}
   <div class="drawer-resolved-banner">
     <span class="drawer-resolved-meta">
-      {% if alert.disposition %}<strong>{{ alert.disposition }}</strong> · {% endif %}By <strong>{{ alert.resolvedBy or 'analyst' }}</strong> · <span class="font-mono">{{ alert.resolvedAt or alert.observedTime }}</span>
+      {% if alert.disposition %}<strong>{{ dw_disp_label }}</strong> · {% endif %}{{ t('drawer.timeline.by') }} <strong>{{ alert.resolvedBy or 'analyst' }}</strong> · <span class="font-mono">{{ alert.resolvedAt or alert.observedTime }}</span>
     </span>
-    <span class="nem-badge badge-resolved">Resolved</span>
+    <span class="nem-badge badge-resolved">{{ t('status.resolved') }}</span>
   </div>
   {% endif %}
 </div>

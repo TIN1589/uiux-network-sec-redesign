@@ -4,6 +4,7 @@ Backend Architecture: FastAPI + Jinja2 + HTMX
 """
 
 import csv
+import html
 import io
 import json
 import os
@@ -49,7 +50,7 @@ from webauthn.helpers.structs import (
 )
 
 from app.auth_store import AuthStore
-from app.i18n import register_jinja_i18n
+from app.i18n import register_jinja_i18n, resolve_lang, translate
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 STATIC_DIR = BASE_DIR / "static"
@@ -2308,6 +2309,19 @@ async def filter_alerts_endpoint(
         }
     )
 
+_DISPOSITION_KEYS = {
+    "True Positive - Malicious": "disposition.tp_malicious",
+    "False Positive - Tuning Needed": "disposition.fp_tuning",
+    "Benign Positive - Expected": "disposition.bp_expected",
+    "Duplicate / Suppressed": "disposition.duplicate",
+}
+
+
+def _hx_toast(style: str, message: str) -> dict[str, str]:
+    """Serialize HX-Trigger showToast header as ASCII-safe JSON for Latin-1 HTTP headers."""
+    return {"HX-Trigger": json.dumps({"showToast": {"style": style, "message": message}}, ensure_ascii=True)}
+
+
 @app.get("/api/alerts/{event_id}/drawer", response_class=HTMLResponse)
 async def get_alert_drawer(request: Request, event_id: str):
     """Lấy thông tin chi tiết của một cảnh báo để hiển thị slide-over drawer bên phải.
@@ -2321,7 +2335,8 @@ async def get_alert_drawer(request: Request, event_id: str):
     """
     alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
     if not alert:
-        return HTMLResponse("<div class='p-6 text-stone-500'>Alert not found</div>", status_code=404)
+        not_found_msg = html.escape(translate("alerts.drawer.not_found", resolve_lang(request)))
+        return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
@@ -2359,6 +2374,7 @@ async def acknowledge_alert(
             details=f"Alert {event_id} acknowledged via {source or 'Web UI'} by {acker}."
         )
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats("24h")
+    toast_msg = translate("toast.alert_acknowledged", resolve_lang(request))
     return templates.TemplateResponse(
         request=request,
         name="partials/overview_content.html",
@@ -2370,7 +2386,7 @@ async def acknowledge_alert(
             "dev_types": dev_types,
             "current_window": "24h"
         },
-        headers={"HX-Trigger": '{"showToast": {"style": "light", "message": "Updated 1 alert to Acknowledged"}}'}
+        headers=_hx_toast("light", toast_msg)
     )
 
 @app.post("/api/alerts/{event_id}/state", response_class=HTMLResponse)
@@ -2410,6 +2426,9 @@ async def update_alert_state(
             target_event_id=event_id,
             details=f"State updated to '{state}' by {username} ({role})."
         )
+    lang = resolve_lang(request)
+    state_label = translate(f"status.{state.lower()}", lang)
+    toast_msg = translate("toast.alert_state_updated", lang, event_id=event_id, state=state_label)
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
@@ -2417,7 +2436,7 @@ async def update_alert_state(
             "alert": alert,
             "timeline": get_incident_timeline(event_id)
         },
-        headers={"HX-Trigger": f'{{"showToast": {{"style": "light", "message": "Updated {event_id} to {state}"}}}}'}
+        headers=_hx_toast("light", toast_msg)
     )
 
 @app.post("/api/alerts/{event_id}/action/{action_name}", response_class=HTMLResponse)
@@ -2440,9 +2459,11 @@ async def execute_containment_action(
     """
     session = _require_role(session_id, "tier2")
     _require_csrf(request, session_id)
+    lang = resolve_lang(request)
     alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
     if not alert:
-        return HTMLResponse("<div class='p-6 text-stone-500'>Alert not found</div>", status_code=404)
+        not_found_msg = html.escape(translate("alerts.drawer.not_found", lang))
+        return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
 
     username = session["username"]
     role = session["role"]
@@ -2452,27 +2473,36 @@ async def execute_containment_action(
     interface = alert.get("interface", "Gi0/1")
 
     if action_name == "quarantine-port":
-        msg = f"[SIMULATED] Executed: Moved interface {interface} on {hostname} to Quarantine VLAN 999 via Netmiko/SSH."
+        containment_key = "toast.containment.quarantine_port"
     elif action_name == "bgp-rtbh":
-        msg = f"[SIMULATED] Executed: BGP RTBH Null0 route announced for attacker host {src_ip} to Core Router via Netmiko/BGP."
+        containment_key = "toast.containment.bgp_rtbh"
     elif action_name == "push-acl-drop":
-        msg = f"[SIMULATED] Executed: Pushed ACL deny ip host {src_ip} any to Router {hostname} via Netmiko/SSH."
+        containment_key = "toast.containment.push_acl_drop"
     else:
-        msg = f"[SIMULATED] Executed: Applied containment action {action_name} on {hostname}."
+        containment_key = "toast.containment.generic"
+
+    params = {
+        "interface": interface,
+        "hostname": hostname,
+        "src_ip": src_ip,
+        "action_name": action_name,
+    }
+    audit_msg = translate(containment_key, "en", **params)
+    toast_msg = translate(containment_key, lang, **params)
 
     log_audit(
         action=f"CONTAINMENT_{action_name.upper().replace('-', '_')}",
         username=username,
         role=role,
         target_event_id=event_id,
-        details=msg
+        details=audit_msg
     )
 
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
         context={"alert": alert, "timeline": get_incident_timeline(event_id)},
-        headers={"HX-Trigger": json.dumps({"showToast": {"style": "dark", "message": msg}})}
+        headers=_hx_toast("dark", toast_msg)
     )
 
 @app.post("/api/alerts/{event_id}/resolve", response_class=HTMLResponse)
@@ -2497,9 +2527,11 @@ async def resolve_alert_with_disposition(
     """
     session = _require_role(session_id, "tier2")
     _require_csrf(request, session_id)
+    lang = resolve_lang(request)
     alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
     if not alert:
-        return HTMLResponse("<div class='p-6 text-stone-500'>Alert not found</div>", status_code=404)
+        not_found_msg = html.escape(translate("alerts.drawer.not_found", lang))
+        return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
 
     username = session["username"]
     role = session["role"]
@@ -2512,7 +2544,9 @@ async def resolve_alert_with_disposition(
     if notes:
         alert["notes"] = notes
 
-    msg = f"Resolved {event_id} ({disposition})"
+    disp_key = _DISPOSITION_KEYS.get(disposition)
+    disp_label = translate(disp_key, lang) if disp_key else disposition
+    toast_msg = translate("toast.alert_resolved", lang, event_id=event_id, disposition=disp_label)
     log_audit(
         action="RESOLVE_ALERT",
         username=username,
@@ -2525,7 +2559,7 @@ async def resolve_alert_with_disposition(
         request=request,
         name="partials/drawer_content.html",
         context={"alert": alert, "timeline": get_incident_timeline(event_id)},
-        headers={"HX-Trigger": json.dumps({"showToast": {"style": "light", "message": msg}})}
+        headers=_hx_toast("light", toast_msg)
     )
 
 @app.get("/api/audit-logs", response_class=JSONResponse)

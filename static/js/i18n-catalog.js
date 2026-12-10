@@ -3,9 +3,273 @@
   'use strict';
 
   global.__NEM_I18N_CATALOG__ = {
+    "alerts.action.acknowledge": {
+      "en": "Acknowledge",
+      "vi": "Tiếp nhận"
+    },
+    "alerts.action.mark_investigating": {
+      "en": "Mark investigating",
+      "vi": "Đánh dấu đang xử lý"
+    },
+    "alerts.action.resolve": {
+      "en": "Resolve",
+      "vi": "Đóng cảnh báo"
+    },
+    "alerts.bulk.aria_label": {
+      "en": "Bulk actions",
+      "vi": "Thao tác hàng loạt"
+    },
+    "alerts.bulk.clear": {
+      "en": "Clear",
+      "vi": "Bỏ chọn"
+    },
+    "alerts.drawer.not_found": {
+      "en": "Alert not found",
+      "vi": "Không tìm thấy cảnh báo"
+    },
+    "alerts.export_csv": {
+      "en": "Export CSV",
+      "vi": "Xuất CSV"
+    },
+    "alerts.filter.advanced": {
+      "en": "Advanced filters",
+      "vi": "Bộ lọc nâng cao"
+    },
+    "alerts.filter.all": {
+      "en": "All",
+      "vi": "Tất cả"
+    },
+    "alerts.filter.all_assets": {
+      "en": "All assets",
+      "vi": "Tất cả thiết bị"
+    },
+    "alerts.filter.all_severities": {
+      "en": "All severities",
+      "vi": "Tất cả mức độ"
+    },
+    "alerts.filter.apply": {
+      "en": "Apply filters",
+      "vi": "Áp dụng bộ lọc"
+    },
+    "alerts.filter.asset": {
+      "en": "Asset",
+      "vi": "Thiết bị"
+    },
+    "alerts.filter.filters_btn": {
+      "en": "Filters",
+      "vi": "Bộ lọc"
+    },
+    "alerts.filter.in_db_title": {
+      "en": "{count} in database",
+      "vi": "{count} trong cơ sở dữ liệu"
+    },
+    "alerts.filter.ip_placeholder": {
+      "en": "e.g. 203.0.113.45",
+      "vi": "vd. 203.0.113.45"
+    },
+    "alerts.filter.reset": {
+      "en": "Reset filters",
+      "vi": "Đặt lại bộ lọc"
+    },
+    "alerts.filter.rule_id": {
+      "en": "Rule ID",
+      "vi": "Mã quy tắc"
+    },
+    "alerts.filter.rule_placeholder": {
+      "en": "e.g. 100201",
+      "vi": "vd. 100201"
+    },
+    "alerts.filter.search_placeholder": {
+      "en": "Rule, device, IP, or event text",
+      "vi": "Quy tắc, thiết bị, IP hoặc nội dung sự kiện"
+    },
+    "alerts.filter.severity": {
+      "en": "Severity",
+      "vi": "Mức độ"
+    },
+    "alerts.filter.source_ip": {
+      "en": "Source IP",
+      "vi": "IP nguồn"
+    },
+    "alerts.filter.state_aria": {
+      "en": "Filter alerts by state",
+      "vi": "Lọc cảnh báo theo trạng thái"
+    },
+    "alerts.filter.time_1h": {
+      "en": "Last 1 hour",
+      "vi": "1 giờ qua"
+    },
+    "alerts.filter.time_24h": {
+      "en": "Last 24 hours",
+      "vi": "24 giờ qua"
+    },
+    "alerts.filter.time_7d": {
+      "en": "Last 7 days",
+      "vi": "7 ngày qua"
+    },
+    "alerts.filter.time_range": {
+      "en": "Time range",
+      "vi": "Khoảng thời gian"
+    },
+    "alerts.filter.toggle_aria": {
+      "en": "Toggle filter options",
+      "vi": "Bật/tắt tùy chọn bộ lọc"
+    },
+    "alerts.filter.total_count": {
+      "en": "{count} total",
+      "vi": "tổng {count}"
+    },
+    "alerts.filter.total_in_db_title": {
+      "en": "{count} total in database",
+      "vi": "Tổng {count} trong cơ sở dữ liệu"
+    },
+    "alerts.heading": {
+      "en": "Alert queue",
+      "vi": "Hàng đợi cảnh báo"
+    },
+    "alerts.kpi.high_sub": {
+      "en": "prioritize next",
+      "vi": "ưu tiên tiếp theo"
+    },
+    "alerts.kpi.matching": {
+      "en": "MATCHING ALERTS",
+      "vi": "CẢNH BÁO PHÙ HỢP"
+    },
+    "alerts.kpi.matching_sub": {
+      "en": "current query",
+      "vi": "truy vấn hiện tại"
+    },
+    "alerts.kpi.new": {
+      "en": "NEW",
+      "vi": "MỚI"
+    },
+    "alerts.kpi.new_sub": {
+      "en": "on this page",
+      "vi": "trên trang này"
+    },
+    "alerts.mitre.active_filter": {
+      "en": "ACTIVE MITRE FILTER:",
+      "vi": "BỘ LỌC MITRE ĐANG BẬT:"
+    },
+    "alerts.mitre.clear_filter": {
+      "en": "Clear filter",
+      "vi": "Xóa bộ lọc"
+    },
+    "alerts.page_title": {
+      "en": "Alerts Queue – Network Security Monitor",
+      "vi": "Hàng đợi cảnh báo – Network Security Monitor"
+    },
+    "alerts.section_aria": {
+      "en": "Alert Queue",
+      "vi": "Hàng đợi cảnh báo"
+    },
     "alerts.selected_count": {
       "en": "{count} selected",
       "vi": "Đã chọn {count}"
+    },
+    "alerts.subtitle": {
+      "en": "Triage detections, inspect affected entities, and prioritize analyst response.",
+      "vi": "Phân loại phát hiện, kiểm tra thực thể bị ảnh hưởng và ưu tiên xử lý sự cố."
+    },
+    "alerts.table.aggregated_badge": {
+      "en": "Aggregated · {hits} hits",
+      "vi": "Gộp · {hits} lượt"
+    },
+    "alerts.table.aggregated_title": {
+      "en": "Aggregated incident: {hits} raw events in 15m window",
+      "vi": "Sự cố gộp: {hits} sự kiện thô trong cửa sổ 15 phút"
+    },
+    "alerts.table.asset_aria": {
+      "en": "Asset {asset}",
+      "vi": "Thiết bị {asset}"
+    },
+    "alerts.table.btn_investigate": {
+      "en": "Investigate →",
+      "vi": "Điều tra →"
+    },
+    "alerts.table.btn_open": {
+      "en": "Open →",
+      "vi": "Mở →"
+    },
+    "alerts.table.col_action": {
+      "en": "Action",
+      "vi": "Thao tác"
+    },
+    "alerts.table.col_asset": {
+      "en": "ASSET",
+      "vi": "THIẾT BỊ"
+    },
+    "alerts.table.col_detection": {
+      "en": "DETECTION",
+      "vi": "PHÁT HIỆN"
+    },
+    "alerts.table.col_observed": {
+      "en": "OBSERVED",
+      "vi": "GHI NHẬN"
+    },
+    "alerts.table.col_severity": {
+      "en": "SEVERITY",
+      "vi": "MỨC ĐỘ"
+    },
+    "alerts.table.col_src_dst": {
+      "en": "SOURCE / DESTINATION",
+      "vi": "NGUỒN / ĐÍCH"
+    },
+    "alerts.table.col_state": {
+      "en": "STATE",
+      "vi": "TRẠNG THÁI"
+    },
+    "alerts.table.empty_sub": {
+      "en": "Try broadening your time window, clearing search terms, or resetting filters.",
+      "vi": "Thử mở rộng khung thời gian, xóa từ khóa tìm kiếm hoặc đặt lại bộ lọc."
+    },
+    "alerts.table.empty_title": {
+      "en": "No alerts match these filters",
+      "vi": "Không có cảnh báo phù hợp bộ lọc"
+    },
+    "alerts.table.mobile_src_dst": {
+      "en": "Source → destination",
+      "vi": "Nguồn → đích"
+    },
+    "alerts.table.pagination_summary": {
+      "en": "Showing 1–{shown} of {total} · 15 rows per page",
+      "vi": "Hiển thị 1–{shown} trên {total} · 15 dòng mỗi trang"
+    },
+    "alerts.table.select_all_aria": {
+      "en": "Select all matching alerts",
+      "vi": "Chọn tất cả cảnh báo phù hợp"
+    },
+    "alerts.table.select_one_aria": {
+      "en": "Select alert {event_id}",
+      "vi": "Chọn cảnh báo {event_id}"
+    },
+    "alerts.table.showing_count": {
+      "en": "Showing {count} matching alerts",
+      "vi": "Hiển thị {count} cảnh báo phù hợp"
+    },
+    "alerts.table.status_title": {
+      "en": "Status: {state}",
+      "vi": "Trạng thái: {state}"
+    },
+    "alerts.table.title": {
+      "en": "Detections",
+      "vi": "Phát hiện"
+    },
+    "common.close": {
+      "en": "Close",
+      "vi": "Đóng"
+    },
+    "common.copy": {
+      "en": "Copy",
+      "vi": "Sao chép"
+    },
+    "common.next": {
+      "en": "Next",
+      "vi": "Tiếp"
+    },
+    "common.previous": {
+      "en": "Previous",
+      "vi": "Trước"
     },
     "device_status.reporting": {
       "en": "Reporting",
@@ -15,9 +279,129 @@
       "en": "Silent",
       "vi": "Mất tín hiệu"
     },
+    "disposition.bp_expected": {
+      "en": "Benign Positive - Expected",
+      "vi": "Lành tính - Hợp lệ dự kiến"
+    },
+    "disposition.bp_expected_short": {
+      "en": "Benign Positive (Expected)",
+      "vi": "Lành tính (Hợp lệ dự kiến)"
+    },
+    "disposition.duplicate": {
+      "en": "Duplicate / Suppressed",
+      "vi": "Trùng lặp / Đã ẩn"
+    },
+    "disposition.fp_tuning": {
+      "en": "False Positive - Tuning Needed",
+      "vi": "Cảnh báo sai - Cần tinh chỉnh"
+    },
+    "disposition.fp_tuning_short": {
+      "en": "False Positive (Tune Rule)",
+      "vi": "Cảnh báo sai (Tinh chỉnh quy tắc)"
+    },
+    "disposition.tp_malicious": {
+      "en": "True Positive - Malicious",
+      "vi": "Dương tính thật - Độc hại"
+    },
+    "disposition.tp_malicious_short": {
+      "en": "True Positive (Malicious)",
+      "vi": "Dương tính thật (Độc hại)"
+    },
+    "drawer.aggregated.first": {
+      "en": "First",
+      "vi": "Đầu tiên"
+    },
+    "drawer.aggregated.last": {
+      "en": "Last",
+      "vi": "Gần nhất"
+    },
+    "drawer.aggregated.raw_events": {
+      "en": "{hits} raw events",
+      "vi": "{hits} sự kiện thô"
+    },
+    "drawer.aggregated.title": {
+      "en": "AGGREGATED INCIDENT",
+      "vi": "SỰ CỐ ĐÃ GỘP"
+    },
+    "drawer.containment.bgp_rtbh_btn": {
+      "en": "[Simulated] BGP RTBH (Null0)",
+      "vi": "[Mô phỏng] BGP RTBH (Null0)"
+    },
+    "drawer.containment.bgp_rtbh_title": {
+      "en": "Announce BGP Remotely-Triggered Black Hole route to Core Router",
+      "vi": "Quảng bá tuyến BGP Remotely-Triggered Black Hole tới Core Router"
+    },
+    "drawer.containment.heading": {
+      "en": "NETWORK CONTAINMENT (MOCK / SIMULATED)",
+      "vi": "CÔ LẬP MẠNG (MÔ PHỎNG)"
+    },
+    "drawer.containment.push_acl_btn": {
+      "en": "[Simulated] Push ACL Drop",
+      "vi": "[Mô phỏng] Đẩy ACL Drop"
+    },
+    "drawer.containment.push_acl_title": {
+      "en": "Push ACL deny rule to edge firewall/router via Netmiko/SSH",
+      "vi": "Đẩy quy tắc ACL chặn lên firewall/router biên qua Netmiko/SSH"
+    },
+    "drawer.containment.quarantine_btn": {
+      "en": "[Simulated] Quarantine Port (VLAN 999)",
+      "vi": "[Mô phỏng] Cô lập cổng (VLAN 999)"
+    },
+    "drawer.containment.quarantine_title": {
+      "en": "Isolate switch access port to Quarantine VLAN 999 via Netmiko/SSH",
+      "vi": "Cô lập cổng truy cập switch sang Quarantine VLAN 999 qua Netmiko/SSH"
+    },
+    "drawer.disposition.options_aria": {
+      "en": "Alert disposition options",
+      "vi": "Các tùy chọn phân loại kết quả"
+    },
+    "drawer.disposition.select_aria": {
+      "en": "Select alert disposition",
+      "vi": "Chọn phân loại kết quả xử lý"
+    },
+    "drawer.label.asset": {
+      "en": "ASSET",
+      "vi": "THIẾT BỊ"
+    },
+    "drawer.label.observed": {
+      "en": "OBSERVED",
+      "vi": "GHI NHẬN"
+    },
+    "drawer.label.src_dst": {
+      "en": "SOURCE / DESTINATION",
+      "vi": "NGUỒN / ĐÍCH"
+    },
     "drawer.loading": {
       "en": "Loading alert details...",
       "vi": "Đang tải chi tiết cảnh báo..."
+    },
+    "drawer.non_attack_label": {
+      "en": "Network Telemetry",
+      "vi": "Dữ liệu đo mạng"
+    },
+    "drawer.raw_payload": {
+      "en": "RAW PAYLOAD",
+      "vi": "DỮ LIỆU SYSLOG THÔ"
+    },
+    "drawer.recommended_response": {
+      "en": "RECOMMENDED RESPONSE",
+      "vi": "HƯỚNG DẪN XỬ LÝ ĐỀ XUẤT"
+    },
+    "drawer.rule_meta": {
+      "en": "Rule {rule_id} · {event_id}",
+      "vi": "Quy tắc {rule_id} · {event_id}"
+    },
+    "drawer.timeline.by": {
+      "en": "By",
+      "vi": "Bởi"
+    },
+    "drawer.timeline.count": {
+      "en": "{count} activities",
+      "vi": "{count} hoạt động"
+    },
+    "drawer.timeline.heading": {
+      "en": "INCIDENT ACTIVITY TRAIL",
+      "vi": "NHẬT KÝ HOẠT ĐỘNG SỰ CỐ"
     },
     "lang.switch_to": {
       "en": "Switch to Tiếng Việt",
@@ -278,6 +662,34 @@
     "status_pill.operational": {
       "en": "All systems operational",
       "vi": "Mọi hệ thống hoạt động bình thường"
+    },
+    "toast.alert_acknowledged": {
+      "en": "Updated 1 alert to Acknowledged",
+      "vi": "Đã cập nhật 1 cảnh báo sang Đã tiếp nhận"
+    },
+    "toast.alert_resolved": {
+      "en": "Resolved {event_id} ({disposition})",
+      "vi": "Đã xử lý {event_id} ({disposition})"
+    },
+    "toast.alert_state_updated": {
+      "en": "Updated {event_id} to {state}",
+      "vi": "Đã cập nhật {event_id} sang {state}"
+    },
+    "toast.containment.bgp_rtbh": {
+      "en": "[SIMULATED] Executed: BGP RTBH Null0 route announced for attacker host {src_ip} to Core Router via Netmiko/BGP.",
+      "vi": "[SIMULATED] Đã thực thi: Quảng bá tuyến BGP RTBH Null0 cho IP nguồn {src_ip} tới Core Router qua Netmiko/BGP."
+    },
+    "toast.containment.generic": {
+      "en": "[SIMULATED] Executed: Applied containment action {action_name} on {hostname}.",
+      "vi": "[SIMULATED] Đã thực thi: Áp dụng hành động cô lập {action_name} trên {hostname}."
+    },
+    "toast.containment.push_acl_drop": {
+      "en": "[SIMULATED] Executed: Pushed ACL deny ip host {src_ip} any to Router {hostname} via Netmiko/SSH.",
+      "vi": "[SIMULATED] Đã thực thi: Đẩy quy tắc ACL deny ip host {src_ip} any lên Router {hostname} qua Netmiko/SSH."
+    },
+    "toast.containment.quarantine_port": {
+      "en": "[SIMULATED] Executed: Moved interface {interface} on {hostname} to Quarantine VLAN 999 via Netmiko/SSH.",
+      "vi": "[SIMULATED] Đã thực thi: Chuyển cổng {interface} trên {hostname} vào Quarantine VLAN 999 qua Netmiko/SSH."
     },
     "topbar.ago": {
       "en": "ago",
