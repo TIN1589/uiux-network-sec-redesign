@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from urllib.parse import parse_qs, urlparse
 
 from fastapi.testclient import TestClient
