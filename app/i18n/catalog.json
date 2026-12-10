@@ -251,6 +251,14 @@
     "en": "Detections",
     "vi": "Phát hiện"
   },
+  "auth.caps_lock_on": {
+    "en": "Caps Lock is on",
+    "vi": "Đang bật Caps Lock"
+  },
+  "auth.show_password": {
+    "en": "Show password",
+    "vi": "Hiện mật khẩu"
+  },
   "common.close": {
     "en": "Close",
     "vi": "Đóng"
@@ -258,6 +266,14 @@
   "common.copy": {
     "en": "Copy",
     "vi": "Sao chép"
+  },
+  "common.delete": {
+    "en": "Delete",
+    "vi": "Xóa"
+  },
+  "common.edit": {
+    "en": "Edit",
+    "vi": "Chỉnh sửa"
   },
   "common.next": {
     "en": "Next",
@@ -274,6 +290,58 @@
   "device_status.silent": {
     "en": "Silent",
     "vi": "Mất tín hiệu"
+  },
+  "devices.card.security_alerts": {
+    "en": "SECURITY ALERTS",
+    "vi": "CẢNH BÁO AN NINH"
+  },
+  "devices.card.telemetry": {
+    "en": "TELEMETRY",
+    "vi": "DỮ LIỆU GIÁM SÁT"
+  },
+  "devices.card.view_alerts": {
+    "en": "View alerts for this device →",
+    "vi": "Xem cảnh báo của thiết bị này →"
+  },
+  "devices.heading": {
+    "en": "Devices",
+    "vi": "Thiết bị"
+  },
+  "devices.kpi.reporting": {
+    "en": "REPORTING",
+    "vi": "ĐANG BÁO CÁO"
+  },
+  "devices.kpi.reporting_sub": {
+    "en": "active heartbeat & log stream",
+    "vi": "nhịp tim & luồng log hoạt động"
+  },
+  "devices.kpi.silent": {
+    "en": "SILENT (NO ALERTS IN 15 MIN)",
+    "vi": "MẤT TÍN HIỆU (15 PHÚT KHÔNG CẢNH BÁO)"
+  },
+  "devices.kpi.silent_sub": {
+    "en": "no alert in 15 min · telemetry online",
+    "vi": "15 phút không cảnh báo · telemetry trực tuyến"
+  },
+  "devices.kpi.total": {
+    "en": "DEVICES",
+    "vi": "THIẾT BỊ"
+  },
+  "devices.kpi.total_sub": {
+    "en": "monitored",
+    "vi": "đang giám sát"
+  },
+  "devices.page_title": {
+    "en": "Monitored Devices – Network Security Monitor",
+    "vi": "Thiết bị giám sát – Network Security Monitor"
+  },
+  "devices.section_aria": {
+    "en": "Monitored Devices",
+    "vi": "Thiết bị giám sát"
+  },
+  "devices.subtitle": {
+    "en": "Silent after 15 minutes without an alert.",
+    "vi": "Chuyển trạng thái mất tín hiệu sau 15 phút không có cảnh báo."
   },
   "disposition.bp_expected": {
     "en": "Benign Positive - Expected",
@@ -611,6 +679,242 @@
     "en": "Tier-2 Analyst",
     "vi": "Chuyên viên phân tích Tier-2"
   },
+  "scenarios.delta.alert_observed": {
+    "en": "Alert observed",
+    "vi": "Ghi nhận cảnh báo"
+  },
+  "scenarios.delta.delta": {
+    "en": "Delta",
+    "vi": "Độ trễ"
+  },
+  "scenarios.delta.exceeded": {
+    "en": "Exceeded 5s",
+    "vi": "Vượt ngưỡng 5s"
+  },
+  "scenarios.delta.heading": {
+    "en": "DETECTION TIME · COMPUTED FROM THE LINKED ALERT",
+    "vi": "THỜI GIAN PHÁT HIỆN · TÍNH TỪ CẢNH BÁO LIÊN KẾT"
+  },
+  "scenarios.delta.target_marker": {
+    "en": "target 5 s",
+    "vi": "mục tiêu 5 s"
+  },
+  "scenarios.delta.test_started": {
+    "en": "Test started",
+    "vi": "Bắt đầu kiểm thử"
+  },
+  "scenarios.delta.within_target": {
+    "en": "Within target",
+    "vi": "Đạt mục tiêu"
+  },
+  "scenarios.form.cancel_edit": {
+    "en": "Cancel edit",
+    "vi": "Hủy chỉnh sửa"
+  },
+  "scenarios.form.detected": {
+    "en": "Detected",
+    "vi": "Đã phát hiện"
+  },
+  "scenarios.form.editing_badge": {
+    "en": "Editing existing test",
+    "vi": "Đang chỉnh sửa kiểm thử"
+  },
+  "scenarios.form.editing_short": {
+    "en": "Editing",
+    "vi": "Đang sửa"
+  },
+  "scenarios.form.linked_alert_label": {
+    "en": "Linked live alert",
+    "vi": "Cảnh báo trực tiếp liên kết"
+  },
+  "scenarios.form.mobile_trigger": {
+    "en": "+ Run / Record New Test",
+    "vi": "+ Chạy / Ghi nhận kiểm thử mới"
+  },
+  "scenarios.form.new_heading": {
+    "en": "New test",
+    "vi": "Kiểm thử mới"
+  },
+  "scenarios.form.notes": {
+    "en": "Notes",
+    "vi": "Ghi chú"
+  },
+  "scenarios.form.notes_placeholder": {
+    "en": "What happened, what was observed",
+    "vi": "Diễn biến kiểm thử và dấu hiệu ghi nhận"
+  },
+  "scenarios.form.record_test": {
+    "en": "Record test",
+    "vi": "Ghi nhận kiểm thử"
+  },
+  "scenarios.form.rule_label": {
+    "en": "Expected rule",
+    "vi": "Quy tắc kỳ vọng"
+  },
+  "scenarios.form.sets_detection_hint": {
+    "en": "sets detection time",
+    "vi": "tự tính thời gian phát hiện"
+  },
+  "scenarios.form.technique_label": {
+    "en": "Attack technique",
+    "vi": "Kỹ thuật tấn công"
+  },
+  "scenarios.form.tool_label": {
+    "en": "Tool",
+    "vi": "Công cụ"
+  },
+  "scenarios.heading": {
+    "en": "Attack scenarios",
+    "vi": "Kịch bản tấn công"
+  },
+  "scenarios.kpi.avg_time": {
+    "en": "AVG DETECTION TIME",
+    "vi": "THỜI GIAN PHÁT HIỆN TB"
+  },
+  "scenarios.kpi.avg_time_sub": {
+    "en": "target ≤ 5 s",
+    "vi": "mục tiêu ≤ 5 s"
+  },
+  "scenarios.kpi.rate": {
+    "en": "DETECTION RATE",
+    "vi": "TỶ LỆ PHÁT HIỆN"
+  },
+  "scenarios.kpi.rate_sub": {
+    "en": "{detected} of {runs} detected",
+    "vi": "Phát hiện {detected}/{runs}"
+  },
+  "scenarios.kpi.rules": {
+    "en": "RULES COVERED",
+    "vi": "QUY TẮC ĐƯỢC PHỦ"
+  },
+  "scenarios.kpi.runs": {
+    "en": "TESTS RUN",
+    "vi": "BÀI KIỂM THỬ"
+  },
+  "scenarios.kpi.runs_sub": {
+    "en": "this month",
+    "vi": "trong tháng này"
+  },
+  "scenarios.mitre.filter_aria": {
+    "en": "Filter alerts by {tech_id}",
+    "vi": "Lọc cảnh báo theo {tech_id}"
+  },
+  "scenarios.mitre.filter_hits_title": {
+    "en": "Filter {hits} alerts",
+    "vi": "Lọc {hits} cảnh báo"
+  },
+  "scenarios.mitre.hit_many": {
+    "en": "{hits} hits",
+    "vi": "{hits} lượt"
+  },
+  "scenarios.mitre.hit_one": {
+    "en": "1 hit",
+    "vi": "1 lượt"
+  },
+  "scenarios.mitre.hit_zero": {
+    "en": "0 hits",
+    "vi": "0 lượt"
+  },
+  "scenarios.mitre.open_kb_title": {
+    "en": "Open MITRE Knowledge Base for {tech_id}",
+    "vi": "Mở cơ sở tri thức MITRE cho {tech_id}"
+  },
+  "scenarios.mitre.profile_badge": {
+    "en": "Network Event Management N4.2 Network Profile",
+    "vi": "Hồ sơ mạng Network Event Management N4.2"
+  },
+  "scenarios.mitre.subtitle": {
+    "en": "Active rule detection coverage across 6 network infrastructure tactics & 10 techniques.",
+    "vi": "Độ phủ quy tắc phát hiện đang hoạt động trên 6 tactic hạ tầng mạng & 10 kỹ thuật."
+  },
+  "scenarios.mitre.title": {
+    "en": "MITRE ATT&CK Network Coverage Matrix",
+    "vi": "Ma trận bao phủ mạng MITRE ATT&CK"
+  },
+  "scenarios.mobile.alert": {
+    "en": "Alert",
+    "vi": "Cảnh báo"
+  },
+  "scenarios.mobile.rule": {
+    "en": "Rule",
+    "vi": "Quy tắc"
+  },
+  "scenarios.mobile.tested": {
+    "en": "Tested",
+    "vi": "Kiểm thử"
+  },
+  "scenarios.mobile.tool": {
+    "en": "Tool",
+    "vi": "Công cụ"
+  },
+  "scenarios.page_title": {
+    "en": "Attack Scenarios – Network Security Monitor",
+    "vi": "Kịch bản tấn công – Network Security Monitor"
+  },
+  "scenarios.result.detected": {
+    "en": "Detected",
+    "vi": "Đã phát hiện"
+  },
+  "scenarios.result.missed": {
+    "en": "Missed",
+    "vi": "Bỏ sót"
+  },
+  "scenarios.section_aria": {
+    "en": "Attack Scenarios",
+    "vi": "Kịch bản tấn công"
+  },
+  "scenarios.subtitle": {
+    "en": "Record detection tests and compare them with your rules.",
+    "vi": "Ghi nhận các bài kiểm thử phát hiện và đối chiếu với quy tắc giám sát."
+  },
+  "scenarios.table.actions_aria": {
+    "en": "Actions for test {code}",
+    "vi": "Thao tác cho bài kiểm thử {code}"
+  },
+  "scenarios.table.col_actions": {
+    "en": "Actions",
+    "vi": "Thao tác"
+  },
+  "scenarios.table.col_alert": {
+    "en": "LINKED ALERT",
+    "vi": "CẢNH BÁO LIÊN KẾT"
+  },
+  "scenarios.table.col_delta": {
+    "en": "DELTA",
+    "vi": "ĐỘ TRỄ"
+  },
+  "scenarios.table.col_notes": {
+    "en": "NOTES",
+    "vi": "GHI CHÚ"
+  },
+  "scenarios.table.col_result": {
+    "en": "RESULT",
+    "vi": "KẾT QUẢ"
+  },
+  "scenarios.table.col_rule": {
+    "en": "RULE",
+    "vi": "QUY TẮC"
+  },
+  "scenarios.table.col_technique": {
+    "en": "TECHNIQUE",
+    "vi": "KỸ THUẬT"
+  },
+  "scenarios.table.col_tested": {
+    "en": "TESTED (GMT+7)",
+    "vi": "THỜI ĐIỂM (GMT+7)"
+  },
+  "scenarios.table.col_tool": {
+    "en": "TOOL",
+    "vi": "CÔNG CỤ"
+  },
+  "scenarios.table.of_5s": {
+    "en": "of 5 s",
+    "vi": "/ 5 s"
+  },
+  "scenarios.table.title": {
+    "en": "Test results",
+    "vi": "Kết quả kiểm thử"
+  },
   "sidebar.aria_modules": {
     "en": "Main modules",
     "vi": "Các phân hệ chính"
@@ -707,6 +1011,18 @@
     "en": "[SIMULATED] Executed: Moved interface {interface} on {hostname} to Quarantine VLAN 999 via Netmiko/SSH.",
     "vi": "[SIMULATED] Đã thực thi: Chuyển cổng {interface} trên {hostname} vào Quarantine VLAN 999 qua Netmiko/SSH."
   },
+  "toast.scenario_recorded": {
+    "en": "Test {code} recorded",
+    "vi": "Đã ghi nhận kiểm thử {code}"
+  },
+  "toast.scenario_removed": {
+    "en": "Removed test record",
+    "vi": "Đã xóa bản ghi kiểm thử"
+  },
+  "toast.scenario_updated": {
+    "en": "Updated test {code}",
+    "vi": "Đã cập nhật kiểm thử {code}"
+  },
   "topbar.open_menu": {
     "en": "Open navigation menu",
     "vi": "Mở menu điều hướng"
@@ -738,5 +1054,9 @@
   "topbar.theme_toggle_title": {
     "en": "Toggle Light / Dark Mode",
     "vi": "Chuyển chế độ Sáng / Tối"
+  },
+  "topbar.updated": {
+    "en": "updated",
+    "vi": "cập nhật"
   }
 }

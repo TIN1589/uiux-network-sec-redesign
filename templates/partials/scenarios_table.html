@@ -2,21 +2,21 @@
    Partial scenarios_table.html trả về từ POST /api/scenarios hoặc DELETE /api/scenarios/{id}
    để cập nhật bảng kết quả kiểm thử MITRE ATT&CK và tính toán SLA delta. #}
 <div class="nem-card nem-card-pad">
-  <h2 class="nem-card-title" style="margin-bottom: 16px;">Test results</h2>
+  <h2 class="nem-card-title" style="margin-bottom: 16px;">{{ t('scenarios.table.title') }}</h2>
   <!-- Desktop Table View (>= 768px) -->
   <div class="desktop-table-wrap nem-table-wrap">
     <table class="nem-table scenarios-table">
       <thead>
         <tr>
-          <th scope="col" class="col-tested">TESTED (GMT+7)</th>
-          <th scope="col" class="col-technique">TECHNIQUE</th>
-          <th scope="col" class="col-tool">TOOL</th>
-          <th scope="col" class="col-rule">RULE</th>
-          <th scope="col" class="col-alert">LINKED ALERT</th>
-          <th scope="col" class="col-result">RESULT</th>
-          <th scope="col" class="col-delta">DELTA</th>
-          <th scope="col" class="col-notes">NOTES</th>
-          <th scope="col" class="col-action" style="text-align: right;"><span class="sr-only">Actions</span></th>
+          <th scope="col" class="col-tested">{{ t('scenarios.table.col_tested') }}</th>
+          <th scope="col" class="col-technique">{{ t('scenarios.table.col_technique') }}</th>
+          <th scope="col" class="col-tool">{{ t('scenarios.table.col_tool') }}</th>
+          <th scope="col" class="col-rule">{{ t('scenarios.table.col_rule') }}</th>
+          <th scope="col" class="col-alert">{{ t('scenarios.table.col_alert') }}</th>
+          <th scope="col" class="col-result">{{ t('scenarios.table.col_result') }}</th>
+          <th scope="col" class="col-delta">{{ t('scenarios.table.col_delta') }}</th>
+          <th scope="col" class="col-notes">{{ t('scenarios.table.col_notes') }}</th>
+          <th scope="col" class="col-action" style="text-align: right;"><span class="sr-only">{{ t('scenarios.table.col_actions') }}</span></th>
         </tr>
       </thead>
       <tbody id="sc-results-tbody">
@@ -36,21 +36,21 @@
           </td>
           <td>
             {% if r.detected %}
-            <span class="nem-badge badge-resolved">Detected</span>
+            <span class="nem-badge badge-resolved">{{ t('scenarios.result.detected') }}</span>
             {% else %}
-            <span class="nem-badge badge-critical">Missed</span>
+            <span class="nem-badge badge-critical">{{ t('scenarios.result.missed') }}</span>
             {% endif %}
           </td>
           <td style="white-space: nowrap;">
             <span style="font-weight: 700; color: var(--color-text-primary);">{{ r.delta }} s</span>
-            <span style="font-size: 12px; color: var(--color-text-muted);"> of 5 s</span>
+            <span style="font-size: 12px; color: var(--color-text-muted);"> {{ t('scenarios.table.of_5s') }}</span>
           </td>
           <td style="font-size: 13px; color: var(--color-text-secondary); max-width: 280px;">{{ r.notes }}</td>
           <td class="row-action-cell">
             <div class="row-action-menu-wrap">
               <button type="button" data-min-role="admin"
                       onclick="toggleRowMenu('sc-menu-{{ r.id }}', event)"
-                      aria-label="Actions for test {{ r.code }}"
+                      aria-label="{{ t('scenarios.table.actions_aria', code=r.code) }}"
                       aria-haspopup="true"
                       class="nem-btn nem-btn-outline nem-btn-icon"
                       style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
@@ -59,14 +59,14 @@
               <div id="sc-menu-{{ r.id }}" class="row-menu-dropdown hidden" role="menu">
                 <button type="button" onclick="editScenarioRow('{{ r.id }}'); closeAllRowMenus();"
                         class="row-menu-item" role="menuitem">
-                  <i class="fa-solid fa-pen-to-square" style="font-size: 11px;" aria-hidden="true"></i> Edit
+                  <i class="fa-solid fa-pen-to-square" style="font-size: 11px;" aria-hidden="true"></i> {{ t('common.edit') }}
                 </button>
                 <button type="button"
                         hx-delete="/api/scenarios/{{ r.id }}"
                         hx-target="#scenarios-table-container"
                         onclick="closeAllRowMenus();"
                         class="row-menu-item danger" role="menuitem">
-                  <i class="fa-solid fa-trash" style="font-size: 11px;" aria-hidden="true"></i> Delete
+                  <i class="fa-solid fa-trash" style="font-size: 11px;" aria-hidden="true"></i> {{ t('common.delete') }}
                 </button>
               </div>
             </div>
@@ -87,15 +87,15 @@
           <span class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">{{ r.code }}</span>
           <span style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.name }}</span>
           {% if r.detected %}
-          <span class="nem-badge badge-resolved">Detected ({{ r.delta }}s)</span>
+          <span class="nem-badge badge-resolved">{{ t('scenarios.result.detected') }} ({{ r.delta }}s)</span>
           {% else %}
-          <span class="nem-badge badge-critical">Missed ({{ r.delta }}s)</span>
+          <span class="nem-badge badge-critical">{{ t('scenarios.result.missed') }} ({{ r.delta }}s)</span>
           {% endif %}
         </div>
         <div class="row-action-menu-wrap" style="flex-shrink: 0;">
           <button type="button" data-min-role="admin"
                   onclick="event.stopPropagation(); toggleRowMenu('sc-m-menu-{{ r.id }}', event)"
-                  aria-label="Actions for test {{ r.code }}"
+                  aria-label="{{ t('scenarios.table.actions_aria', code=r.code) }}"
                   class="nem-btn nem-btn-outline nem-btn-icon"
                   style="width: 32px; height: 32px; min-height: 32px; font-weight: 700; font-size: 14px;">
             ⋯
@@ -103,14 +103,14 @@
           <div id="sc-m-menu-{{ r.id }}" class="row-menu-dropdown hidden" role="menu">
             <button type="button" onclick="editScenarioRow('{{ r.id }}'); closeAllRowMenus();"
                     class="row-menu-item" role="menuitem">
-              <i class="fa-solid fa-pen-to-square" style="font-size: 11px;" aria-hidden="true"></i> Edit
+              <i class="fa-solid fa-pen-to-square" style="font-size: 11px;" aria-hidden="true"></i> {{ t('common.edit') }}
             </button>
             <button type="button"
                     hx-delete="/api/scenarios/{{ r.id }}"
                     hx-target="#scenarios-table-container"
                     onclick="closeAllRowMenus();"
                     class="row-menu-item danger" role="menuitem">
-              <i class="fa-solid fa-trash" style="font-size: 11px;" aria-hidden="true"></i> Delete
+              <i class="fa-solid fa-trash" style="font-size: 11px;" aria-hidden="true"></i> {{ t('common.delete') }}
             </button>
           </div>
         </div>
@@ -118,10 +118,10 @@
 
       <!-- Hàng giữa: Tool: nmap 7.94 • Rule: 100200 • Alert: EVT-2610-089 -->
       <div class="m-sc-row2 font-mono">
-        <span>Tested: <strong>{{ r.testedTs }} GMT+7</strong></span> ·
-        <span>Tool: <strong>{{ r.tool }}</strong></span> ·
-        <span>Rule: <strong>{{ r.rule }}</strong></span> ·
-        <span>Alert: <button type="button" onclick="openAlertDrawer('{{ r.linkedEventId }}')" class="nem-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">{{ r.linkedEventId }}</button></span>
+        <span>{{ t('scenarios.mobile.tested') }}: <strong>{{ r.testedTs }} GMT+7</strong></span> ·
+        <span>{{ t('scenarios.mobile.tool') }}: <strong>{{ r.tool }}</strong></span> ·
+        <span>{{ t('scenarios.mobile.rule') }}: <strong>{{ r.rule }}</strong></span> ·
+        <span>{{ t('scenarios.mobile.alert') }}: <button type="button" onclick="openAlertDrawer('{{ r.linkedEventId }}')" class="nem-btn-link font-mono" style="font-size: 12px; display: inline; padding: 0;">{{ r.linkedEventId }}</button></span>
       </div>
 
       <!-- Hàng dưới (nền xám nhạt): Ghi chú -->

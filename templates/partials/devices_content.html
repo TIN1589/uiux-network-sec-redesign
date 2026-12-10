@@ -1,10 +1,10 @@
 {# PAGE 3: DEVICES (MONITORED DEVICES) #}
-<section id="tab-devices" class="stack-blocks" aria-label="Monitored Devices">
+<section id="tab-devices" class="stack-blocks" aria-label="{{ t('devices.section_aria') }}">
 
   <div>
-    <h1 class="fluid-h1">Devices</h1>
+    <h1 class="fluid-h1">{{ t('devices.heading') }}</h1>
     <p style="font-size: 15px; color: var(--color-text-secondary); margin-top: 2px;">
-      Silent after 15 minutes without an alert.
+      {{ t('devices.subtitle') }}
     </p>
   </div>
 
@@ -13,28 +13,28 @@
     <div class="kpi-cell">
       <div class="kpi-header">
         <span class="status-dot dot-dark" aria-hidden="true"></span>
-        <span>DEVICES</span>
+        <span>{{ t('devices.kpi.total') }}</span>
       </div>
       <div id="dev-kpi-total" class="kpi-number">{{ devices_stats.total }}</div>
-      <div class="kpi-footer">monitored</div>
+      <div class="kpi-footer">{{ t('devices.kpi.total_sub') }}</div>
     </div>
 
     <div class="kpi-cell">
       <div class="kpi-header">
         <span class="status-dot dot-live" aria-hidden="true"></span>
-        <span>REPORTING</span>
+        <span>{{ t('devices.kpi.reporting') }}</span>
       </div>
       <div id="dev-kpi-reporting" class="kpi-number">{{ devices_stats.reporting }}</div>
-      <div class="kpi-footer">active heartbeat &amp; log stream</div>
+      <div class="kpi-footer">{{ t('devices.kpi.reporting_sub') }}</div>
     </div>
 
     <div class="kpi-cell">
       <div class="kpi-header">
         <span class="status-dot dot-paused" aria-hidden="true"></span>
-        <span>SILENT (NO ALERTS IN 15 MIN)</span>
+        <span>{{ t('devices.kpi.silent') }}</span>
       </div>
       <div id="dev-kpi-silent" class="kpi-number">{{ devices_stats.silent }}</div>
-      <div class="kpi-footer">no alert in 15 min · telemetry online</div>
+      <div class="kpi-footer">{{ t('devices.kpi.silent_sub') }}</div>
     </div>
   </div>
 
@@ -49,7 +49,7 @@
             <i class="fa-solid {{ d.icon }}" style="font-size: 16px;" aria-hidden="true"></i>
           </div>
           <span class="nem-badge {% if d.status == 'Reporting' %}badge-reporting{% else %}badge-silent{% endif %}">
-            {{ d.status }}
+            {{ t('device_status.reporting') if d.status == 'Reporting' else (t('device_status.silent') if d.status == 'Silent' else d.status) }}
           </span>
         </div>
         <div class="font-mono" style="font-size: 16px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ d.name }}">{{ d.name }}</div>
@@ -58,7 +58,7 @@
 
       <!-- Middle Telemetry Section (Rule Section 5: Telemetry #f7f5ef; thẻ Silent #fbf6e6) -->
       <div class="device-telemetry-strip {% if d.status == 'Silent' %}silent{% endif %}">
-        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted);">TELEMETRY</div>
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted);">{{ t('devices.card.telemetry') }}</div>
         <div style="font-size: 12px; font-weight: 600; color: var(--color-text-primary);">{{ d.lastEventRel }}</div>
         <div class="font-mono" style="font-size: 11px; color: var(--color-text-muted);">{{ d.lastEventTs }}</div>
         <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.45;">{{ d.note }}</p>
@@ -66,7 +66,7 @@
 
       <!-- Bottom Security Alerts Section -->
       <div class="nem-card-pad" style="display: flex; flex-direction: column; gap: 12px;">
-        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted);">SECURITY ALERTS</div>
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted);">{{ t('devices.card.security_alerts') }}</div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <span style="font-size: 24px; font-weight: 700; color: var(--color-text-primary);">{{ d.alertCount }}</span>
           <div class="bar-track">
@@ -78,7 +78,7 @@
            hx-target="#main-content"
            hx-push-url="/alerts?asset={{ d.name }}"
            class="nem-btn nem-btn-outline" style="width: 100%; font-size: 12px;">
-          View alerts for this device →
+          {{ t('devices.card.view_alerts') }}
         </a>
       </div>
     </div>

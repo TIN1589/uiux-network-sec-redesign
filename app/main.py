@@ -2651,6 +2651,8 @@ async def save_scenario(
     for s in scenarios_store:
         s["highlighted"] = False
 
+    lang = resolve_lang(request)
+    toast_msg = translate("toast.scenario_updated", lang, code=code)
     if id:
         # Edit existing
         existing = next((s for s in scenarios_store if s["id"] == id), None)
@@ -2666,7 +2668,7 @@ async def save_scenario(
                 "notes": notes,
                 "highlighted": True
             })
-            msg = f"Updated test {code}"
+            toast_msg = translate("toast.scenario_updated", lang, code=code)
     else:
         # Create new
         new_id = f"SC-{len(scenarios_store) + 1:02d}"
@@ -2688,7 +2690,7 @@ async def save_scenario(
             "notes": notes,
             "highlighted": True
         })
-        msg = f"Test {code} recorded"
+        toast_msg = translate("toast.scenario_recorded", lang, code=code)
 
     return templates.TemplateResponse(
         request=request,
@@ -2696,7 +2698,7 @@ async def save_scenario(
         context={
             "scenarios": scenarios_store
         },
-        headers={"HX-Trigger": f'{{"showToast": {{"style": "dark", "message": "{msg}"}}}}'}
+        headers=_hx_toast("dark", toast_msg)
     )
 
 @app.get("/api/scenarios/{scenario_id}/edit", response_class=JSONResponse)
@@ -2735,15 +2737,15 @@ async def delete_scenario(
     """
     _require_role(session_id, "admin")
     _require_csrf(request, session_id)
-    global scenarios_store
-    scenarios_store = [s for s in scenarios_store if s["id"] != scenario_id]
+    scenarios_store[:] = [s for s in scenarios_store if s["id"] != scenario_id]
+    toast_msg = translate("toast.scenario_removed", resolve_lang(request))
     return templates.TemplateResponse(
         request=request,
         name="partials/scenarios_table.html",
         context={
             "scenarios": scenarios_store
         },
-        headers={"HX-Trigger": '{"showToast": {"style": "light", "message": "Removed test record"}}'}
+        headers=_hx_toast("light", toast_msg)
     )
 
 @app.get("/api/scenarios/calculate-delta", response_class=JSONResponse)
@@ -2769,15 +2771,20 @@ async def calculate_delta(linked_id: str):
     }
 
 @app.get("/api/live-status", response_class=HTMLResponse)
-async def live_status_pulse():
+async def live_status_pulse(request: Request):
     """Tạo fragment trạng thái nhịp tim trực tiếp phục vụ polling trên thanh Topbar.
 
     Returns:
         HTMLResponse: Thẻ HTML thể hiện chấm xanh trực tiếp và thời gian cập nhật.
     """
+    lang = resolve_lang(request)
+    live_label = html.escape(translate("topbar.live", lang))
+    updated_label = html.escape(translate("topbar.updated", lang))
+    ago_label = html.escape(translate("topbar.ago", lang))
     return HTMLResponse(
         '<span id="live-status-dot" class="status-dot dot-live" aria-hidden="true"></span>'
-        '<span id="live-status-text">Live · updated <span id="live-sec-counter" class="font-mono">1s</span> ago · GMT+7</span>'
+        f'<span id="live-status-text">{live_label} · {updated_label} '
+        f'<span id="live-sec-counter" class="font-mono">1s</span> {ago_label} · GMT+7</span>'
     )
 
 # Authentication routes and session management

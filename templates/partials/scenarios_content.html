@@ -1,39 +1,39 @@
 {# PAGE 4: ATTACK SCENARIOS #}
-<section id="tab-scenarios" class="stack-blocks" aria-label="Attack Scenarios">
+<section id="tab-scenarios" class="stack-blocks" aria-label="{{ t('scenarios.section_aria') }}">
 
   <!-- Header & Export CSV -->
   <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px;">
     <div>
-      <h1 class="fluid-h1">Attack scenarios</h1>
+      <h1 class="fluid-h1">{{ t('scenarios.heading') }}</h1>
       <p style="font-size: 15px; color: var(--color-text-secondary); margin-top: 2px;">
-        Record detection tests and compare them with your rules.
+        {{ t('scenarios.subtitle') }}
       </p>
     </div>
     <a data-min-role="tier2" href="/api/export/scenarios.csv" download="nem_attack_scenarios.csv" class="nem-btn nem-btn-outline">
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
-      Export CSV
+      {{ t('alerts.export_csv') }}
     </a>
   </div>
 
   <!-- Unified 4-Column KPI Strip (Rule Section 3: 40px/700) -->
   <div class="kpi-strip kpi-strip-4">
     <div class="kpi-cell">
-      <div class="kpi-header">TESTS RUN</div>
+      <div class="kpi-header">{{ t('scenarios.kpi.runs') }}</div>
       <div id="sc-kpi-runs" class="kpi-number">{{ scenario_stats.runs }}</div>
-      <div class="kpi-footer">this month</div>
+      <div class="kpi-footer">{{ t('scenarios.kpi.runs_sub') }}</div>
     </div>
     <div class="kpi-cell">
-      <div class="kpi-header">DETECTION RATE</div>
+      <div class="kpi-header">{{ t('scenarios.kpi.rate') }}</div>
       <div id="sc-kpi-rate" class="kpi-number">{{ scenario_stats.rate }}%</div>
-      <div id="sc-kpi-rate-sub" class="kpi-footer">{{ scenario_stats.detected }} of {{ scenario_stats.runs }} detected</div>
+      <div id="sc-kpi-rate-sub" class="kpi-footer">{{ t('scenarios.kpi.rate_sub', detected=scenario_stats.detected, runs=scenario_stats.runs) }}</div>
     </div>
     <div class="kpi-cell">
-      <div class="kpi-header">AVG DETECTION TIME</div>
+      <div class="kpi-header">{{ t('scenarios.kpi.avg_time') }}</div>
       <div id="sc-kpi-avg" class="kpi-number">{{ scenario_stats.avg }} s</div>
-      <div class="kpi-footer">target ≤ 5 s</div>
+      <div class="kpi-footer">{{ t('scenarios.kpi.avg_time_sub') }}</div>
     </div>
     <div class="kpi-cell">
-      <div class="kpi-header">RULES COVERED</div>
+      <div class="kpi-header">{{ t('scenarios.kpi.rules') }}</div>
       <div id="sc-kpi-rules" class="kpi-number">{{ scenario_stats.rules_count }}</div>
       <div id="sc-kpi-rules-sub" class="kpi-footer font-mono">{{ scenario_stats.rules_covered | join(', ') }}</div>
     </div>
@@ -43,13 +43,13 @@
   <div class="nem-card nem-card-pad" style="margin-bottom: 24px;">
     <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
       <div>
-        <h2 class="nem-card-title">MITRE ATT&CK Network Coverage Matrix</h2>
+        <h2 class="nem-card-title">{{ t('scenarios.mitre.title') }}</h2>
         <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
-          Active rule detection coverage across 6 network infrastructure tactics &amp; 10 techniques.
+          {{ t('scenarios.mitre.subtitle') }}
         </p>
       </div>
       <span class="nem-badge" style="background: #e2e8f0; color: #334155; font-family: var(--font-mono); font-size: 11px;">
-        Network Event Management N4.2 Network Profile
+        {{ t('scenarios.mitre.profile_badge') }}
       </span>
     </div>
 
@@ -71,7 +71,7 @@
                  hx-get="/views/alerts?technique={{ tech.id }}"
                  hx-target="#main-content"
                  hx-push-url="/alerts?technique={{ tech.id }}"
-                 title="Filter alerts by {{ tech.id }}"
+                 title="{{ t('scenarios.mitre.filter_aria', tech_id=tech.id) }}"
                  class="font-mono" style="font-size: 11px; font-weight: 700; color: {% if tech.active %}#166534{% else %}var(--color-text-muted){% endif %}; text-decoration: none;">
                 {{ tech.id }} →
               </a>
@@ -82,16 +82,16 @@
                    hx-target="#main-content"
                    hx-push-url="/alerts?technique={{ tech.id }}"
                    class="nem-badge badge-resolved font-mono" style="font-size: 10px; padding: 1px 6px; cursor: pointer; text-decoration: none;"
-                   title="Filter {{ tech.hits }} alerts">
-                  {{ tech.hits }} hit{% if tech.hits > 1 %}s{% endif %}
+                   title="{{ t('scenarios.mitre.filter_hits_title', hits=tech.hits) }}">
+                  {% if tech.hits == 1 %}{{ t('scenarios.mitre.hit_one') }}{% else %}{{ t('scenarios.mitre.hit_many', hits=tech.hits) }}{% endif %}
                 </a>
                 {% else %}
                 <span class="font-mono" style="font-size: 10px; color: var(--color-text-muted);">
-                  0 hits
+                  {{ t('scenarios.mitre.hit_zero') }}
                 </span>
                 {% endif %}
                 <a href="https://attack.mitre.org/techniques/{{ tech.id }}" target="_blank" rel="noopener noreferrer"
-                   title="Open MITRE Knowledge Base for {{ tech.id }}"
+                   title="{{ t('scenarios.mitre.open_kb_title', tech_id=tech.id) }}"
                    style="color: var(--color-text-muted); font-size: 10px; padding: 2px;">
                   <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
@@ -101,7 +101,7 @@
                hx-get="/views/alerts?technique={{ tech.id }}"
                hx-target="#main-content"
                hx-push-url="/alerts?technique={{ tech.id }}"
-               title="Filter alerts by {{ tech.id }}"
+               title="{{ t('scenarios.mitre.filter_aria', tech_id=tech.id) }}"
                style="font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.3; text-decoration: none;">
               {{ tech.name }}
             </a>
@@ -120,17 +120,17 @@
             class="sc-accordion-trigger" aria-expanded="false" aria-controls="sc-form-collapsible-body">
       <div style="display: flex; align-items: center; gap: 8px;">
         <i class="fa-solid fa-plus-circle" style="color: var(--color-accent-lime-dark, #4D7C0F); font-size: 16px;" aria-hidden="true"></i>
-        <span style="font-weight: 700; font-size: 14px; color: var(--color-text-primary);">+ Run / Record New Test</span>
-        <span id="sc-editing-badge-mobile" class="nem-badge badge-high hidden" style="margin-left: 4px;">Editing</span>
+        <span style="font-weight: 700; font-size: 14px; color: var(--color-text-primary);">{{ t('scenarios.form.mobile_trigger') }}</span>
+        <span id="sc-editing-badge-mobile" class="nem-badge badge-high hidden" style="margin-left: 4px;">{{ t('scenarios.form.editing_short') }}</span>
       </div>
       <i id="sc-accordion-chevron" class="fa-solid fa-chevron-down" style="font-size: 12px; color: var(--color-text-muted); transition: transform 0.2s;" aria-hidden="true"></i>
     </button>
 
     <!-- Desktop Header (hidden on mobile accordion) -->
     <div class="sc-form-desktop-header" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 20px;">
-      <h2 id="sc-form-heading" class="nem-card-title">New test</h2>
+      <h2 id="sc-form-heading" class="nem-card-title">{{ t('scenarios.form.new_heading') }}</h2>
       <span id="sc-editing-badge" class="nem-badge badge-high hidden">
-        Editing existing test
+        {{ t('scenarios.form.editing_badge') }}
       </span>
     </div>
 
@@ -145,7 +145,7 @@
 
         <div class="sc-inputs-grid">
           <div class="nem-form-group">
-            <label for="sc-technique" class="nem-label">Attack technique</label>
+            <label for="sc-technique" class="nem-label">{{ t('scenarios.form.technique_label') }}</label>
             <div class="nem-input-wrap">
               <!-- B9: Dropdown Attack technique hien thi day du chu va cap nhat tooltip title khi chon -->
               <select id="sc-technique" name="code" onchange="handleScenarioTechniqueChange(); this.title = this.options[this.selectedIndex].text;" title="T1046 – Network Service Scanning" class="nem-select">
@@ -159,14 +159,14 @@
           </div>
 
           <div class="nem-form-group">
-            <label for="sc-tool" class="nem-label">Tool</label>
+            <label for="sc-tool" class="nem-label">{{ t('scenarios.form.tool_label') }}</label>
             <div class="nem-input-wrap">
               <input type="text" id="sc-tool" name="tool" value="nmap 7.94" class="nem-input" />
             </div>
           </div>
 
           <div class="nem-form-group">
-            <label for="sc-rule" class="nem-label">Expected rule</label>
+            <label for="sc-rule" class="nem-label">{{ t('scenarios.form.rule_label') }}</label>
             <div class="nem-input-wrap">
               <select id="sc-rule" name="rule" onchange="handleScenarioRuleChange()" class="nem-select font-mono">
                 <option value="100200">100200</option>
@@ -178,7 +178,7 @@
           </div>
 
           <div class="nem-form-group">
-            <label for="sc-linked-alert" class="nem-label">Linked live alert</label>
+            <label for="sc-linked-alert" class="nem-label">{{ t('scenarios.form.linked_alert_label') }}</label>
             <div class="nem-input-wrap">
               <!-- B9: Dropdown Linked live alert cap nhat tooltip title khi chon -->
               <select id="sc-linked-alert" name="linkedEventId" onchange="updateComputedDeltaWell(); this.title = this.options[this.selectedIndex].text;" title="Rule 100200 · Port scan detected · 01:10:47.8" class="nem-select font-mono">
@@ -188,7 +188,7 @@
                 <option value="EVT-2610-095">Rule 100305 · SYN flood threshold · 01:08:42.1</option>
               </select>
             </div>
-            <span class="nem-form-hint">sets detection time</span>
+            <span class="nem-form-hint">{{ t('scenarios.form.sets_detection_hint') }}</span>
           </div>
         </div>
 
@@ -196,24 +196,24 @@
         <div class="delta-well" style="width: 100%; box-sizing: border-box; overflow-x: hidden;">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary);">
-              DETECTION TIME · COMPUTED FROM THE LINKED ALERT
+              {{ t('scenarios.delta.heading') }}
             </span>
             <span id="sc-target-badge" class="nem-badge badge-resolved">
-              Within target
+              {{ t('scenarios.delta.within_target') }}
             </span>
           </div>
 
           <div class="delta-timestamps-grid">
             <div>
-              <div class="delta-ts-label">Test started</div>
+              <div class="delta-ts-label">{{ t('scenarios.delta.test_started') }}</div>
               <div id="sc-start-ts" class="font-mono delta-ts-val">01:10:46.0</div>
             </div>
             <div>
-              <div class="delta-ts-label">Alert observed</div>
+              <div class="delta-ts-label">{{ t('scenarios.delta.alert_observed') }}</div>
               <div id="sc-obs-ts" class="font-mono delta-ts-val">01:10:47.8</div>
             </div>
             <div>
-              <div class="delta-ts-label">Delta</div>
+              <div class="delta-ts-label">{{ t('scenarios.delta.delta') }}</div>
               <div id="sc-delta-display" class="font-mono delta-ts-val delta-bold">1.8 s</div>
             </div>
           </div>
@@ -223,7 +223,7 @@
             <div class="delta-gauge-track" style="width: 100%; box-sizing: border-box;">
               <div id="sc-delta-bar" class="delta-gauge-fill" style="width: 30%;"></div>
               <div class="delta-target-marker">
-                <span class="delta-target-label">target 5 s</span>
+                <span class="delta-target-label">{{ t('scenarios.delta.target_marker') }}</span>
               </div>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-muted); margin-top: 6px;">
@@ -238,21 +238,21 @@
         <div style="padding-bottom: 10px;">
           <label for="sc-detected-check" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; min-height: 36px; padding: 4px 0;">
             <input type="checkbox" id="sc-detected-check" name="detected" checked class="nem-checkbox" />
-            <span style="font-size: 14px; font-weight: 600; color: var(--color-text-primary);">Detected</span>
+            <span style="font-size: 14px; font-weight: 600; color: var(--color-text-primary);">{{ t('scenarios.form.detected') }}</span>
           </label>
         </div>
 
         <div class="nem-form-group" style="flex: 1; min-width: 260px;">
-          <label for="sc-notes" class="nem-label">Notes</label>
-          <textarea id="sc-notes" name="notes" rows="2" placeholder="What happened, what was observed" spellcheck="false" autocapitalize="off" autocomplete="off" class="nem-textarea" style="min-height: 72px; resize: vertical;">Kịch bản kiểm thử E2E tự động hóa Playwright đạt chuẩn nghiệm thu VNPT N4.2.</textarea>
+          <label for="sc-notes" class="nem-label">{{ t('scenarios.form.notes') }}</label>
+          <textarea id="sc-notes" name="notes" rows="2" placeholder="{{ t('scenarios.form.notes_placeholder') }}" spellcheck="false" autocapitalize="off" autocomplete="off" class="nem-textarea" style="min-height: 72px; resize: vertical;">Kịch bản kiểm thử E2E tự động hóa Playwright đạt chuẩn nghiệm thu VNPT N4.2.</textarea>
         </div>
 
         <div class="sc-actions-group">
           <button type="button" id="sc-cancel-edit-btn" onclick="cancelScenarioEdit()" class="nem-btn nem-btn-outline hidden">
-            Cancel edit
+            {{ t('scenarios.form.cancel_edit') }}
           </button>
           <button type="submit" id="sc-submit-btn" class="nem-btn nem-btn-primary" style="height: 40px;">
-            Record test
+            {{ t('scenarios.form.record_test') }}
           </button>
         </div>
       </div>

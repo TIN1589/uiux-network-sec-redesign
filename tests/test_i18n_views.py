@@ -1,4 +1,4 @@
-"""Bilingual VI/EN view rendering tests for shell, overview, alerts, and UI partials (Tasks 5a-5b)."""
+"""Bilingual VI/EN view rendering tests for shell, overview, alerts, devices, scenarios, and UI partials (Tasks 5a-5c)."""
 
 from __future__ import annotations
 
@@ -337,3 +337,266 @@ def test_alerts_mutations_hx_trigger_and_encoding_in_vi(auth_client):
         alert.clear()
         alert.update(original_alert)
         del AUDIT_LOGS[original_audit_len:]
+
+
+@pytest.mark.parametrize("route", ["/devices", "/views/devices"])
+def test_devices_routes_default_en_preserve_copy(auth_client, route):
+    """Default (no cookie) renders exact English devices copy without raw i18n keys."""
+    res = auth_client.get(route)
+    assert res.status_code == 200
+    html = res.text
+
+    assert "Devices" in html
+    assert "Silent after 15 minutes without an alert." in html
+    assert "REPORTING" in html
+    assert "SILENT (NO ALERTS IN 15 MIN)" in html
+    assert "Reporting" in html
+    assert "Silent" in html
+    assert "TELEMETRY" in html
+    assert "SECURITY ALERTS" in html
+    assert "View alerts for this device →" in html
+    if route == "/devices":
+        assert "Monitored Devices – Network Security Monitor" in html
+    assert not RAW_KEY_RE.search(html)
+
+
+@pytest.mark.parametrize("route", ["/devices", "/views/devices"])
+def test_devices_routes_vi_translate_ui_and_preserve_domain_terms(auth_client, route):
+    """Cookie nem_lang=vi translates devices views while preserving hostnames and roles."""
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    res = auth_client.get(route)
+    assert res.status_code == 200
+    html = res.text
+
+    assert "Thiết bị" in html
+    assert "Chuyển trạng thái mất tín hiệu sau 15 phút không có cảnh báo." in html
+    assert "ĐANG BÁO CÁO" in html
+    assert "MẤT TÍN HIỆU (15 PHÚT KHÔNG CẢNH BÁO)" in html
+    assert "Đang báo cáo" in html
+    assert "Mất tín hiệu" in html
+    assert "DỮ LIỆU GIÁM SÁT" in html
+    assert "CẢNH BÁO AN NINH" in html
+    assert "Xem cảnh báo của thiết bị này →" in html
+
+    # Untranslated domain terms & hostnames remain in English
+    assert "vnpt-edge-fw-01" in html
+    assert "vnpt-core-router-01" in html
+    assert "vnpt-agg-switch-05" in html
+    assert "Firewall" in html
+    assert "Router" in html
+    assert "Switch" in html
+    assert "syslog" in html.lower()
+
+    if route == "/devices":
+        assert '<html lang="vi"' in html
+        assert "Thiết bị giám sát – Network Security Monitor" in html
+
+    assert not RAW_KEY_RE.search(html)
+
+
+def test_devices_contract_and_kpi_counts_identical_across_en_and_vi(auth_client):
+    """Device KPI counts, CSS status classes, and hx-* links stay identical across en/vi."""
+    res_en = auth_client.get("/devices")
+    assert res_en.status_code == 200
+
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    res_vi = auth_client.get("/devices")
+    assert res_vi.status_code == 200
+
+    for contract_token in (
+        "badge-reporting",
+        "badge-silent",
+        'hx-get="/views/alerts?asset=vnpt-edge-fw-01"',
+        'hx-target="#main-content"',
+    ):
+        assert contract_token in res_en.text
+        assert contract_token in res_vi.text
+
+    counts_en: list[int] = []
+    counts_vi: list[int] = []
+    for kpi_id in ("dev-kpi-total", "dev-kpi-reporting", "dev-kpi-silent"):
+        m_en = re.search(rf'id="{kpi_id}"[^>]*>\s*(\d+)\s*<', res_en.text)
+        m_vi = re.search(rf'id="{kpi_id}"[^>]*>\s*(\d+)\s*<', res_vi.text)
+        assert m_en is not None and m_vi is not None
+        assert m_en.group(1) == m_vi.group(1)
+        counts_en.append(int(m_en.group(1)))
+        counts_vi.append(int(m_vi.group(1)))
+
+    assert counts_en[0] == counts_en[1] + counts_en[2]
+    assert counts_vi == counts_en
+
+
+@pytest.mark.parametrize("route", ["/scenarios", "/views/scenarios"])
+def test_scenarios_routes_default_en_preserve_copy(auth_client, route):
+    """Default (no cookie) renders exact English attack scenarios copy without raw i18n keys."""
+    res = auth_client.get(route)
+    assert res.status_code == 200
+    html = res.text
+
+    assert "Attack scenarios" in html
+    assert "Export CSV" in html
+    assert "TESTS RUN" in html
+    assert "DETECTION RATE" in html
+    assert "AVG DETECTION TIME" in html
+    assert "RULES COVERED" in html
+    assert "MITRE ATT&CK Network Coverage Matrix" in html
+    assert "New test" in html
+    assert "Within target" in html
+    assert "Record test" in html
+    assert "Test results" in html
+    assert "Detected" in html
+    assert "Cancel edit" in html
+    if route == "/scenarios":
+        assert "Attack Scenarios – Network Security Monitor" in html
+    assert not RAW_KEY_RE.search(html)
+
+
+@pytest.mark.parametrize("route", ["/scenarios", "/views/scenarios"])
+def test_scenarios_routes_vi_translate_ui_and_preserve_domain_terms(auth_client, route):
+    """Cookie nem_lang=vi translates scenarios views while preserving MITRE ATT&CK terms."""
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    res = auth_client.get(route)
+    assert res.status_code == 200
+    html = res.text
+
+    assert "Kịch bản tấn công" in html
+    assert "Xuất CSV" in html
+    assert "BÀI KIỂM THỬ" in html
+    assert "TỶ LỆ PHÁT HIỆN" in html
+    assert "THỜI GIAN PHÁT HIỆN TB" in html
+    assert "QUY TẮC ĐƯỢC PHỦ" in html
+    assert "Ma trận bao phủ mạng MITRE ATT&amp;CK" in html
+    assert "Kiểm thử mới" in html
+    assert "Đạt mục tiêu" in html
+    assert "Ghi nhận kiểm thử" in html
+    assert "Kết quả kiểm thử" in html
+    assert "Đã phát hiện" in html
+    assert "Hủy chỉnh sửa" in html
+
+    # MITRE ATT&CK tactic/technique IDs and names remain untranslated
+    assert "TA0001" in html
+    assert "TA0040" in html
+    assert "T1046" in html
+    assert "T1498" in html
+    assert "Initial Access" in html
+    assert "Impact" in html
+    assert "Valid Accounts" in html
+    assert "Network Service Scanning" in html
+    assert "Network DoS / Flapping" in html
+    assert "MITRE ATT&amp;CK" in html
+
+    if route == "/scenarios":
+        assert '<html lang="vi"' in html
+        assert "Kịch bản tấn công – Network Security Monitor" in html
+
+    assert not RAW_KEY_RE.search(html)
+
+
+def test_scenarios_contract_and_kpi_counts_identical_across_en_and_vi(auth_client):
+    """Scenario KPI numbers, form values, and hx-* contracts stay identical across en/vi."""
+    res_en = auth_client.get("/scenarios")
+    assert res_en.status_code == 200
+
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    res_vi = auth_client.get("/scenarios")
+    assert res_vi.status_code == 200
+
+    for contract_token in (
+        'hx-post="/api/scenarios"',
+        'hx-target="#scenarios-table-container"',
+        'value="T1046"',
+        'value="100200"',
+        'value="EVT-2610-089"',
+        'name="detected"',
+    ):
+        assert contract_token in res_en.text
+        assert contract_token in res_vi.text
+
+    for kpi_id in ("sc-kpi-runs", "sc-kpi-rate", "sc-kpi-avg", "sc-kpi-rules"):
+        m_en = re.search(rf'id="{kpi_id}"[^>]*>([^<]+)<', res_en.text)
+        m_vi = re.search(rf'id="{kpi_id}"[^>]*>([^<]+)<', res_vi.text)
+        assert m_en is not None and m_vi is not None
+        assert m_en.group(1).strip() == m_vi.group(1).strip()
+
+
+def test_scenarios_mutations_hx_trigger_and_live_status_in_en_and_vi(auth_client):
+    """Scenario mutations emit ASCII-safe HX-Trigger Vietnamese toasts and /api/live-status localizes."""
+    from app import main as app_main
+
+    res_live_en = auth_client.get("/api/live-status")
+    assert res_live_en.status_code == 200
+    assert "Live · updated" in res_live_en.text
+    assert "ago · GMT+7" in res_live_en.text
+
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    res_live_vi = auth_client.get("/api/live-status")
+    assert res_live_vi.status_code == 200
+    assert "Trực tiếp · cập nhật" in res_live_vi.text
+    assert "trước · GMT+7" in res_live_vi.text
+
+    original = deepcopy(app_main.scenarios_store)
+    try:
+        res_create = auth_client.post(
+            "/api/scenarios",
+            data={
+                "id": "",
+                "code": "T1046",
+                "tool": "nmap 7.94",
+                "rule": "100200",
+                "linkedEventId": "EVT-2610-089",
+                "detected": "true",
+                "notes": "Test note",
+            },
+        )
+        assert res_create.status_code == 200
+        create_trigger = json.loads(res_create.headers["HX-Trigger"])
+        assert create_trigger["showToast"]["message"] == "Đã ghi nhận kiểm thử T1046"
+        assert "Kết quả kiểm thử" in res_create.text
+        assert "Đã phát hiện" in res_create.text
+
+        created_id = app_main.scenarios_store[0]["id"]
+        res_update = auth_client.post(
+            "/api/scenarios",
+            data={
+                "id": created_id,
+                "code": "T1046",
+                "tool": "nmap 7.95",
+                "rule": "100200",
+                "linkedEventId": "EVT-2610-089",
+                "detected": "true",
+                "notes": "Updated note",
+            },
+        )
+        assert res_update.status_code == 200
+        update_trigger = json.loads(res_update.headers["HX-Trigger"])
+        assert update_trigger["showToast"]["message"] == "Đã cập nhật kiểm thử T1046"
+
+        res_delete = auth_client.delete(f"/api/scenarios/{created_id}")
+        assert res_delete.status_code == 200
+        del_trigger = json.loads(res_delete.headers["HX-Trigger"])
+        assert del_trigger["showToast"]["message"] == "Đã xóa bản ghi kiểm thử"
+        assert "Kết quả kiểm thử" in res_delete.text
+    finally:
+        app_main.scenarios_store[:] = original
+
+
+def test_auth_fields_macro_en_and_vi():
+    """Auth password field macro translates aria-label and Caps Lock hint when given request context."""
+    from types import SimpleNamespace
+
+    from app import main as app_main
+
+    tmpl = app_main.templates.env.from_string(
+        "{% import 'macros/fields.html' as fields with context %}"
+        "{{ fields.password_field('password', 'Password') }}"
+    )
+
+    html_en = tmpl.render(request=SimpleNamespace(cookies={}))
+    assert 'aria-label="Show password"' in html_en
+    assert "Caps Lock is on" in html_en
+    assert not RAW_KEY_RE.search(html_en)
+
+    html_vi = tmpl.render(request=SimpleNamespace(cookies={LANG_COOKIE: "vi"}))
+    assert 'aria-label="Hiện mật khẩu"' in html_vi
+    assert "Đang bật Caps Lock" in html_vi
+    assert not RAW_KEY_RE.search(html_vi)
