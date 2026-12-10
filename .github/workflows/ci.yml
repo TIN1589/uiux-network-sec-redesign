@@ -1,0 +1,23 @@
+name: Network Event Management CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: python -m pip install -r requirements.txt pytest pytest-cov httpx ruff
+      - run: ruff check app tests scripts run.py
+      - run: python -m pytest -q --ignore=tests/test_browser_behavior.py --ignore=tests/test_passkey_e2e.py --ignore=tests/test_api_v1_console.py --cov=app --cov-report=term-missing --cov-fail-under=80
+      - run: node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-scheduler.test.mjs
