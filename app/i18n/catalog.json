@@ -1,0 +1,26 @@
+{
+  "nav.overview": {
+    "en": "Overview",
+    "vi": "Tổng quan"
+  },
+  "nav.alerts": {
+    "en": "Alerts",
+    "vi": "Cảnh báo"
+  },
+  "nav.devices": {
+    "en": "Devices",
+    "vi": "Thiết bị"
+  },
+  "nav.scenarios": {
+    "en": "Attack scenarios",
+    "vi": "Kịch bản tấn công"
+  },
+  "nav.console": {
+    "en": "API Console",
+    "vi": "Bảng điều khiển API"
+  },
+  "alerts.selected_count": {
+    "en": "{count} selected",
+    "vi": "Đã chọn {count}"
+  }
+}

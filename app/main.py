@@ -49,6 +49,7 @@ from webauthn.helpers.structs import (
 )
 
 from app.auth_store import AuthStore
+from app.i18n import register_jinja_i18n
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 STATIC_DIR = BASE_DIR / "static"
@@ -430,6 +431,7 @@ templates.env.globals["csrf_token"] = _jinja_csrf_token
 templates.env.globals["demo_mode"] = DEMO_MODE
 templates.env.globals["demo_password"] = _ADMIN_PWD_PLAIN if DEMO_MODE else ""
 templates.env.globals["show_build_version"] = SHOW_BUILD_VERSION
+register_jinja_i18n(templates.env)
 
 # Danh mục kỹ thuật mạng MITRE ATT&CK tiêu chuẩn (6 Tactics x 10 Techniques)
 NETWORK_MITRE_TECHNIQUES = [
