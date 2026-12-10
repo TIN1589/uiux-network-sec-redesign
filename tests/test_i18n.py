@@ -142,3 +142,11 @@ def test_invalid_cookie_renders_default_and_is_not_reflected(client):
     assert r.status_code == 200
     assert '<html lang="en"' in r.text
     assert "<script>" not in r.text.split("<body")[0]
+
+
+def test_js_catalog_in_sync():
+    from scripts.build_i18n_catalog import OUTPUT_PATH, render
+
+    assert OUTPUT_PATH.exists(), f"Missing generated JS catalog at {OUTPUT_PATH}"
+    disk_content = OUTPUT_PATH.read_text(encoding="utf-8")
+    assert disk_content == render()

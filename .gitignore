@@ -75,6 +75,7 @@ scripts/*
 !scripts/generate_sprint2_evidence.py
 !scripts/run_manual_acceptance.py
 !scripts/manage_auth.py
+!scripts/build_i18n_catalog.py
 evidence/
 .evidence/
 test-results/
