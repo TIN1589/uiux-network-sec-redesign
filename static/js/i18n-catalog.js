@@ -259,9 +259,85 @@
       "en": "Caps Lock is on",
       "vi": "Đang bật Caps Lock"
     },
+    "auth.err_invalid_credentials": {
+      "en": "Invalid username or password",
+      "vi": "Tên đăng nhập hoặc mật khẩu không đúng"
+    },
+    "auth.err_invalid_input": {
+      "en": "Please enter a valid username and password (min 4 characters).",
+      "vi": "Vui lòng nhập tên đăng nhập và mật khẩu hợp lệ (tối thiểu 4 ký tự)."
+    },
+    "auth.err_network": {
+      "en": "Authentication network error",
+      "vi": "Lỗi mạng khi xác thực"
+    },
+    "auth.pwd_hide": {
+      "en": "Hide",
+      "vi": "Ẩn"
+    },
+    "auth.pwd_show": {
+      "en": "Show",
+      "vi": "Hiện"
+    },
     "auth.show_password": {
       "en": "Show password",
       "vi": "Hiện mật khẩu"
+    },
+    "charts.axis.12h": {
+      "en": "12h",
+      "vi": "12 giờ"
+    },
+    "charts.axis.1h_ago": {
+      "en": "1h ago",
+      "vi": "1 giờ trước"
+    },
+    "charts.axis.24h_ago": {
+      "en": "24h ago",
+      "vi": "24 giờ trước"
+    },
+    "charts.axis.30m": {
+      "en": "30m",
+      "vi": "30 phút"
+    },
+    "charts.axis.3_5d": {
+      "en": "3.5d",
+      "vi": "3,5 ngày"
+    },
+    "charts.axis.7d_ago": {
+      "en": "7d ago",
+      "vi": "7 ngày trước"
+    },
+    "charts.axis.now": {
+      "en": "now",
+      "vi": "hiện tại"
+    },
+    "charts.donut.tooltip_alerts": {
+      "en": "{count} alerts ({pct}%)",
+      "vi": "{count} cảnh báo ({pct}%)"
+    },
+    "charts.tooltip.days_ago": {
+      "en": "{count}d ago",
+      "vi": "{count} ngày trước"
+    },
+    "charts.tooltip.hours_ago": {
+      "en": "{count}h ago",
+      "vi": "{count} giờ trước"
+    },
+    "charts.tooltip.last_5m": {
+      "en": "Last 5 min",
+      "vi": "5 phút qua"
+    },
+    "charts.tooltip.minutes_ago": {
+      "en": "{count}m ago",
+      "vi": "{count} phút trước"
+    },
+    "charts.tooltip.past_hour": {
+      "en": "Past Hour",
+      "vi": "Giờ vừa qua"
+    },
+    "charts.tooltip.today": {
+      "en": "Today",
+      "vi": "Hôm nay"
     },
     "common.close": {
       "en": "Close",
@@ -719,6 +795,10 @@
       "en": "Detected",
       "vi": "Đã phát hiện"
     },
+    "scenarios.form.edit_heading": {
+      "en": "Edit test ({code})",
+      "vi": "Chỉnh sửa kiểm thử ({code})"
+    },
     "scenarios.form.editing_badge": {
       "en": "Editing existing test",
       "vi": "Đang chỉnh sửa kiểm thử"
@@ -766,6 +846,10 @@
     "scenarios.form.tool_label": {
       "en": "Tool",
       "vi": "Công cụ"
+    },
+    "scenarios.form.update_test": {
+      "en": "Update test",
+      "vi": "Cập nhật kiểm thử"
     },
     "scenarios.heading": {
       "en": "Attack scenarios",
@@ -967,6 +1051,10 @@
       "en": "All systems operational",
       "vi": "Mọi hệ thống hoạt động bình thường"
     },
+    "toast.active_role": {
+      "en": "Active Role: {role}",
+      "vi": "Vai trò hiện tại: {role}"
+    },
     "toast.alert_acknowledged": {
       "en": "Updated 1 alert to Acknowledged",
       "vi": "Đã cập nhật 1 cảnh báo sang Đã tiếp nhận"
@@ -978,6 +1066,22 @@
     "toast.alert_state_updated": {
       "en": "Updated {event_id} to {state}",
       "vi": "Đã cập nhật {event_id} sang {state}"
+    },
+    "toast.autorefresh_enabled": {
+      "en": "Live auto-refresh enabled",
+      "vi": "Đã bật tự động làm mới trực tiếp"
+    },
+    "toast.autorefresh_paused": {
+      "en": "Live auto-refresh paused",
+      "vi": "Đã tạm dừng tự động làm mới trực tiếp"
+    },
+    "toast.bulk_state_updated": {
+      "en": "Updated {count} alerts to {state}",
+      "vi": "Đã cập nhật {count} cảnh báo sang {state}"
+    },
+    "toast.bulk_update_failed": {
+      "en": "Bulk update failed",
+      "vi": "Cập nhật hàng loạt thất bại"
     },
     "toast.containment.bgp_rtbh": {
       "en": "[SIMULATED] Executed: BGP RTBH Null0 route announced for attacker host {src_ip} to Core Router via Netmiko/BGP.",
@@ -995,6 +1099,50 @@
       "en": "[SIMULATED] Executed: Moved interface {interface} on {hostname} to Quarantine VLAN 999 via Netmiko/SSH.",
       "vi": "[SIMULATED] Đã thực thi: Chuyển cổng {interface} trên {hostname} vào Quarantine VLAN 999 qua Netmiko/SSH."
     },
+    "toast.demo_creds_loaded": {
+      "en": "Loaded demo credentials: {role}",
+      "vi": "Đã điền thông tin demo: {role}"
+    },
+    "toast.demo_creds_unavailable": {
+      "en": "Demo credentials are unavailable",
+      "vi": "Thông tin đăng nhập demo không khả dụng"
+    },
+    "toast.forgot_credentials_hint": {
+      "en": "Contact your administrator or use Quick Demo Fill when demo mode is enabled",
+      "vi": "Liên hệ quản trị viên hoặc dùng Điền nhanh Demo khi chế độ demo đang bật"
+    },
+    "toast.network_error": {
+      "en": "Network error: could not fetch monitoring data",
+      "vi": "Lỗi mạng: không thể tải dữ liệu giám sát"
+    },
+    "toast.payload_copied": {
+      "en": "Raw syslog payload copied to clipboard",
+      "vi": "Đã sao chép dữ liệu syslog thô vào bộ nhớ tạm"
+    },
+    "toast.payload_copy_failed": {
+      "en": "Unable to copy payload",
+      "vi": "Không thể sao chép dữ liệu"
+    },
+    "toast.preview_demo_active": {
+      "en": "Viewing simulated Preview demo data",
+      "vi": "Đang xem dữ liệu mô phỏng bản xem trước"
+    },
+    "toast.role_assigned_by_session": {
+      "en": "Your role is assigned by the authenticated session",
+      "vi": "Vai trò của bạn được gán theo phiên đã xác thực"
+    },
+    "toast.scenario_edit_canceled": {
+      "en": "Canceled test edit",
+      "vi": "Đã hủy chỉnh sửa kiểm thử"
+    },
+    "toast.scenario_load_failed": {
+      "en": "Failed to load test data",
+      "vi": "Không thể tải dữ liệu kiểm thử"
+    },
+    "toast.scenario_loaded": {
+      "en": "Loaded {code} into editor",
+      "vi": "Đã nạp {code} vào trình chỉnh sửa"
+    },
     "toast.scenario_recorded": {
       "en": "Test {code} recorded",
       "vi": "Đã ghi nhận kiểm thử {code}"
@@ -1007,6 +1155,14 @@
       "en": "Updated test {code}",
       "vi": "Đã cập nhật kiểm thử {code}"
     },
+    "toast.signed_in_as": {
+      "en": "Signed in as {username} ({role})",
+      "vi": "Đã đăng nhập với {username} ({role})"
+    },
+    "toast.signed_out": {
+      "en": "Signed out successfully",
+      "vi": "Đã đăng xuất thành công"
+    },
     "topbar.ago": {
       "en": "ago",
       "vi": "trước"
@@ -1018,6 +1174,10 @@
     "topbar.analyst_menu_title": {
       "en": "Sign in / Switch analyst / Change role",
       "vi": "Đăng nhập / Chuyển phân tích viên / Đổi vai trò"
+    },
+    "topbar.auto_off": {
+      "en": "Auto: OFF",
+      "vi": "Tự động: TẮT"
     },
     "topbar.auto_on": {
       "en": "Auto: ON",
@@ -1035,6 +1195,14 @@
       "en": "Passkeys & security",
       "vi": "Passkey & bảo mật"
     },
+    "topbar.paused": {
+      "en": "Paused",
+      "vi": "Tạm dừng"
+    },
+    "topbar.preview_demo": {
+      "en": "Preview demo",
+      "vi": "Bản xem trước demo"
+    },
     "topbar.role_heading": {
       "en": "Role",
       "vi": "Vai trò"
@@ -1050,6 +1218,18 @@
     "topbar.sign_out": {
       "en": "Sign out",
       "vi": "Đăng xuất"
+    },
+    "topbar.signed_out": {
+      "en": "Signed out",
+      "vi": "Đã đăng xuất"
+    },
+    "topbar.switch_to_dark": {
+      "en": "Switch to Dark Mode",
+      "vi": "Chuyển sang chế độ Tối"
+    },
+    "topbar.switch_to_light": {
+      "en": "Switch to Light Mode",
+      "vi": "Chuyển sang chế độ Sáng"
     },
     "topbar.theme_toggle_aria": {
       "en": "Toggle theme (Light / Dark Mode)",

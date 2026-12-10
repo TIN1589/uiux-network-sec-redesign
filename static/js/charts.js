@@ -1,3 +1,14 @@
+function hasI18n() {
+  return typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.t === 'function';
+}
+
+function formatNum(value) {
+  if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.formatNumber === 'function') {
+    return window.NEMI18n.formatNumber(value);
+  }
+  return String(value);
+}
+
 /**
  * Lay mau sac bieu do dong bo voi Design Tokens cua Theme hien tai (Light / Dark).
  *
@@ -81,7 +92,7 @@ export function initOverviewCharts(data = null) {
 
     // Update center metric text if present
     const totalEl = document.getElementById('ov-donut-total');
-    if (totalEl) totalEl.textContent = total;
+    if (totalEl) totalEl.textContent = formatNum(total);
 
     // Center metric element
     const centerMetricEl = donutCanvas.parentElement?.querySelector('.donut-center-metric');
@@ -128,7 +139,10 @@ export function initOverviewCharts(data = null) {
               label: function(context) {
                 const val = context.raw || 0;
                 const pct = total > 0 ? Math.round((val / total) * 100) : 0;
-                return ` ${val} alerts (${pct}%)`;
+                const msg = hasI18n()
+                  ? window.NEMI18n.t('charts.donut.tooltip_alerts', { count: formatNum(val), pct })
+                  : `${val} alerts (${pct}%)`;
+                return ` ${msg}`;
               }
             }
           }
@@ -163,9 +177,9 @@ export function initOverviewCharts(data = null) {
     if (win === '1h') {
       countSlots = 12; // 12 x 5-minute slots
       labels = Array.from({ length: countSlots }, (_, i) => {
-        if (i === 0) return '1h ago';
-        if (i === 6) return '30m';
-        if (i === countSlots - 1) return 'now';
+        if (i === 0) return hasI18n() ? window.NEMI18n.t('charts.axis.1h_ago') : '1h ago';
+        if (i === 6) return hasI18n() ? window.NEMI18n.t('charts.axis.30m') : '30m';
+        if (i === countSlots - 1) return hasI18n() ? window.NEMI18n.t('charts.axis.now') : 'now';
         return '';
       });
       critData = Array(countSlots).fill(0);
@@ -178,9 +192,9 @@ export function initOverviewCharts(data = null) {
     } else if (win === '7d') {
       countSlots = 7; // 7 days
       labels = Array.from({ length: countSlots }, (_, i) => {
-        if (i === 0) return '7d ago';
-        if (i === 3) return '3.5d';
-        if (i === countSlots - 1) return 'now';
+        if (i === 0) return hasI18n() ? window.NEMI18n.t('charts.axis.7d_ago') : '7d ago';
+        if (i === 3) return hasI18n() ? window.NEMI18n.t('charts.axis.3_5d') : '3.5d';
+        if (i === countSlots - 1) return hasI18n() ? window.NEMI18n.t('charts.axis.now') : 'now';
         return '';
       });
       critData = Array(countSlots).fill(0);
@@ -195,9 +209,9 @@ export function initOverviewCharts(data = null) {
       // 24h default (Req 6: Nhãn trục X: "24h ago | 12h | now")
       countSlots = 24;
       labels = Array.from({ length: countSlots }, (_, i) => {
-        if (i === 0) return '24h ago';
-        if (i === 12) return '12h';
-        if (i === countSlots - 1) return 'now';
+        if (i === 0) return hasI18n() ? window.NEMI18n.t('charts.axis.24h_ago') : '24h ago';
+        if (i === 12) return hasI18n() ? window.NEMI18n.t('charts.axis.12h') : '12h';
+        if (i === countSlots - 1) return hasI18n() ? window.NEMI18n.t('charts.axis.now') : 'now';
         return '';
       });
       critData = Array(countSlots).fill(0);
@@ -293,9 +307,25 @@ export function initOverviewCharts(data = null) {
             callbacks: {
               title: function(items) {
                 const idx = items[0]?.dataIndex ?? 0;
-                if (win === '1h') return idx === countSlots - 1 ? 'Last 5 min' : `${(countSlots - 1 - idx) * 5}m ago`;
-                if (win === '7d') return idx === countSlots - 1 ? 'Today' : `${countSlots - 1 - idx}d ago`;
-                return idx === 23 ? 'Past Hour' : `${24 - idx}h ago`;
+                if (win === '1h') {
+                  if (idx === countSlots - 1) {
+                    return hasI18n() ? window.NEMI18n.t('charts.tooltip.last_5m') : 'Last 5 min';
+                  }
+                  const count = (countSlots - 1 - idx) * 5;
+                  return hasI18n() ? window.NEMI18n.t('charts.tooltip.minutes_ago', { count }) : `${count}m ago`;
+                }
+                if (win === '7d') {
+                  if (idx === countSlots - 1) {
+                    return hasI18n() ? window.NEMI18n.t('charts.tooltip.today') : 'Today';
+                  }
+                  const count = countSlots - 1 - idx;
+                  return hasI18n() ? window.NEMI18n.t('charts.tooltip.days_ago', { count }) : `${count}d ago`;
+                }
+                if (idx === 23) {
+                  return hasI18n() ? window.NEMI18n.t('charts.tooltip.past_hour') : 'Past Hour';
+                }
+                const count = 24 - idx;
+                return hasI18n() ? window.NEMI18n.t('charts.tooltip.hours_ago', { count }) : `${count}h ago`;
               }
             }
           }
@@ -344,12 +374,14 @@ export function initOverviewCharts(data = null) {
 window.initOverviewCharts = initOverviewCharts;
 window.destroyOverviewCharts = destroyOverviewCharts;
 
-// Lang nghe su kien chuyen doi Theme de cap nhat lai bieu do Overview
+// Lang nghe su kien chuyen doi Theme va ngon ngu de cap nhat lai bieu do Overview
 if (typeof window !== 'undefined') {
-  window.addEventListener('theme-changed', () => {
+  const reinitOverviewIfVisible = () => {
     const ovTab = document.getElementById('tab-overview');
     if (ovTab && (!ovTab.classList.contains('hidden') || ovTab.offsetParent !== null)) {
       initOverviewCharts();
     }
-  });
+  };
+  window.addEventListener('theme-changed', reinitOverviewIfVisible);
+  window.addEventListener('nem:langchange', reinitOverviewIfVisible);
 }

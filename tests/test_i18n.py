@@ -128,6 +128,16 @@ def test_all_template_keys_exist_in_catalog():
     assert missing_keys(keys) == set()
 
 
+def test_all_js_keys_exist_in_catalog():
+    pattern = re.compile(r"NEMI18n\.t\(\s*['\"]([a-z0-9_.]+)")
+    keys: set[str] = set()
+    for js_path in (ROOT / "static/js").rglob("*.js"):
+        if js_path.name == "i18n-catalog.js":
+            continue
+        keys.update(pattern.findall(js_path.read_text(encoding="utf-8")))
+    assert missing_keys(keys) == set()
+
+
 def test_register_jinja_i18n_registered_on_both_engines():
     from app import main as main_mod
     from app.ui import routes as ui_routes_mod

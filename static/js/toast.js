@@ -25,8 +25,7 @@ export function showToast(style = 'dark', message = '') {
   }
 
   const toast = document.createElement('div');
-  const safeMsg = escapeHtml(message);
-  
+
   let dotClass = 'dot-lime';
   let toastClass = 'toast-dark';
 
@@ -41,8 +40,17 @@ export function showToast(style = 'dark', message = '') {
     dotClass = 'dot-lime';
   }
 
+  // Build nodes with textContent rather than innerHTML so translated or dynamic messages cannot inject markup.
+  const dot = document.createElement('span');
+  dot.className = `status-dot ${dotClass}`;
+  dot.setAttribute('aria-hidden', 'true');
+
+  const textSpan = document.createElement('span');
+  textSpan.textContent = String(message ?? '');
+
   toast.className = `toast-item ${toastClass}`;
-  toast.innerHTML = `<span class="status-dot ${dotClass}" aria-hidden="true"></span><span>${safeMsg}</span>`;
+  toast.appendChild(dot);
+  toast.appendChild(textSpan);
 
   stack.appendChild(toast);
 
@@ -52,15 +60,6 @@ export function showToast(style = 'dark', message = '') {
     toast.style.transform = 'translateY(12px) scale(0.96)';
     setTimeout(() => toast.remove(), 250);
   }, 3200);
-}
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 window.showToast = showToast;
