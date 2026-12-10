@@ -1,17 +1,17 @@
 {# PAGE 1: OVERVIEW (NETWORK EVENT MANAGEMENT) #}
-<section id="tab-overview" class="stack-blocks" aria-label="Network Monitoring Dashboard Overview" data-window="{{ current_window or '24h' }}">
+<section id="tab-overview" class="stack-blocks" aria-label="{{ t('overview.section_aria') }}" data-window="{{ current_window or '24h' }}">
 
   <!-- Title & Segmented Time Pill -->
   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
     <div>
-      <h1 class="fluid-h1">Network Monitoring Dashboard</h1>
+      <h1 class="fluid-h1">{{ t('overview.heading') }}</h1>
       <p style="font-size: 15px; color: var(--color-text-secondary); margin-top: 2px;">
-        Triage and investigate network threats.
+        {{ t('overview.subtitle') }}
       </p>
     </div>
 
     <!-- 1h / 24h / 7d Pill Switcher -->
-    <div class="segmented-pill-group" role="group" aria-label="Time window filter">
+    <div class="segmented-pill-group" role="group" aria-label="{{ t('overview.time_window_aria') }}">
       <button type="button"
               hx-get="/api/overview/stats?window=1h"
               hx-target="#tab-overview"
@@ -40,13 +40,13 @@
   </div>
 
   <!-- Unified 5-Column KPI Strip Card -->
-  {% set time_sub = 'last 1h' if current_window == '1h' else ('last 7d' if current_window == '7d' else 'last 24 hours') %}
+  {% set time_sub = t('overview.window_1h') if current_window == '1h' else (t('overview.window_7d') if current_window == '7d' else t('overview.window_24h')) %}
   <div id="ov-kpi-strip" class="kpi-strip kpi-strip-5">
     <!-- Total Alerts (Banner trên cùng trên mobile, ô thứ nhất trên desktop) -->
     <div class="kpi-cell kpi-cell-total">
       <div class="kpi-header">
         <span class="status-dot dot-dark" aria-hidden="true"></span>
-        <span>TOTAL ALERTS</span>
+        <span>{{ t('overview.kpi.total_alerts') }}</span>
       </div>
       <div class="kpi-total-val-wrap">
         <span id="ov-kpi-total" class="kpi-number">{{ stats.total }}</span>
@@ -59,13 +59,13 @@
          hx-get="/views/alerts?severity=Critical"
          hx-target="#main-content"
          hx-push-url="/alerts"
-         role="button" tabindex="0" aria-label="Filter Critical alerts">
+         role="button" tabindex="0" aria-label="{{ t('overview.kpi.filter_critical_aria') }}">
       <div class="kpi-header">
         <span class="status-dot dot-critical" aria-hidden="true"></span>
         <span>CRITICAL</span>
       </div>
       <div id="ov-kpi-crit" class="kpi-number">{{ stats.crit }}</div>
-      <div class="kpi-footer">immediate review</div>
+      <div class="kpi-footer">{{ t('overview.kpi.crit_sub') }}</div>
     </div>
 
     <!-- High -->
@@ -73,13 +73,13 @@
          hx-get="/views/alerts?severity=High"
          hx-target="#main-content"
          hx-push-url="/alerts"
-         role="button" tabindex="0" aria-label="Filter High alerts">
+         role="button" tabindex="0" aria-label="{{ t('overview.kpi.filter_high_aria') }}">
       <div class="kpi-header">
         <span class="status-dot dot-high" aria-hidden="true"></span>
         <span>HIGH</span>
       </div>
       <div id="ov-kpi-high" class="kpi-number">{{ stats.high }}</div>
-      <div class="kpi-footer">investigate soon</div>
+      <div class="kpi-footer">{{ t('overview.kpi.high_sub') }}</div>
     </div>
 
     <!-- Medium -->
@@ -87,13 +87,13 @@
          hx-get="/views/alerts?severity=Medium"
          hx-target="#main-content"
          hx-push-url="/alerts"
-         role="button" tabindex="0" aria-label="Filter Medium alerts">
+         role="button" tabindex="0" aria-label="{{ t('overview.kpi.filter_medium_aria') }}">
       <div class="kpi-header">
         <span class="status-dot dot-medium" aria-hidden="true"></span>
         <span>MEDIUM</span>
       </div>
       <div id="ov-kpi-med" class="kpi-number">{{ stats.med }}</div>
-      <div class="kpi-footer">scheduled review</div>
+      <div class="kpi-footer">{{ t('overview.kpi.med_sub') }}</div>
     </div>
 
     <!-- Low -->
@@ -101,13 +101,13 @@
          hx-get="/views/alerts?severity=Low"
          hx-target="#main-content"
          hx-push-url="/alerts"
-         role="button" tabindex="0" aria-label="Filter Low alerts">
+         role="button" tabindex="0" aria-label="{{ t('overview.kpi.filter_low_aria') }}">
       <div class="kpi-header">
         <span class="status-dot dot-low" aria-hidden="true"></span>
         <span>LOW</span>
       </div>
       <div id="ov-kpi-low" class="kpi-number">{{ stats.low }}</div>
-      <div class="kpi-footer">no active threats</div>
+      <div class="kpi-footer">{{ t('overview.kpi.low_sub') }}</div>
     </div>
   </div>
 
@@ -117,19 +117,19 @@
     <div id="ov-queue-card" class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
       <div>
         <div class="nem-card-header">
-          <h2 class="nem-card-title">Investigation queue</h2>
+          <h2 class="nem-card-title">{{ t('overview.queue.title') }}</h2>
           <a href="/alerts"
              hx-get="/views/alerts"
              hx-target="#main-content"
              hx-push-url="/alerts"
              class="nem-btn-link">
-            View all alerts
+            {{ t('overview.queue.view_all') }}
           </a>
         </div>
 
         <div id="ov-queue-container" style="display: flex; flex-direction: column; gap: 8px;">
           {% for a in queue_alerts %}
-          <div role="button" tabindex="0" aria-label="Inspect alert {{ a.title }}"
+          <div role="button" tabindex="0" aria-label="{{ t('overview.queue.inspect_aria', title=a.title) }}"
                onclick="openAlertDrawer('{{ a.eventId }}')"
                class="queue-row {% if loop.first and a.severity == 'Critical' %}critical-first{% else %}normal{% endif %}">
             <div class="q-badge">
@@ -140,7 +140,7 @@
               <div class="q-meta font-mono" title="{{ a.asset }} · {{ a.srcIp }}">{{ a.asset }} · {{ a.srcIp }}</div>
             </div>
             <div class="q-status">
-              <span class="nem-badge badge-{{ a.state | lower }}">{{ a.state }}</span>
+              <span class="nem-badge badge-{{ a.state | lower }}">{% if a.state == 'New' %}{{ t('status.new') }}{% elif a.state == 'Acknowledged' %}{{ t('status.acknowledged') }}{% elif a.state == 'Investigating' %}{{ t('status.investigating') }}{% elif a.state == 'Resolved' %}{{ t('status.resolved') }}{% else %}{{ a.state }}{% endif %}</span>
               <span class="q-status-time">{{ a.observedRel }}</span>
             </div>
             <div class="q-action" onclick="event.stopPropagation()">
@@ -151,11 +151,11 @@
                       hx-target="#tab-overview"
                       hx-swap="outerHTML"
                       class="nem-btn nem-btn-outline">
-                Acknowledge
+                {{ t('overview.queue.acknowledge') }}
               </button>
               {% else %}
               <button type="button" onclick="openAlertDrawer('{{ a.eventId }}')" class="nem-btn nem-btn-outline">
-                Open
+                {{ t('overview.queue.open') }}
               </button>
               {% endif %}
             </div>
@@ -167,13 +167,13 @@
 
     <!-- Severity Mix Card -->
     <div class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-      <h2 class="nem-card-title">Severity mix</h2>
+      <h2 class="nem-card-title">{{ t('overview.severity_mix.title') }}</h2>
 
       <div class="donut-chart-container">
-        <canvas id="severityDonutChart" role="img" aria-label="Severity mix doughnut chart"></canvas>
+        <canvas id="severityDonutChart" role="img" aria-label="{{ t('overview.severity_mix.chart_aria') }}"></canvas>
         <div class="donut-center-metric">
           <span id="ov-donut-total" class="metric-val">{{ stats.total }}</span>
-          <span class="metric-label">ALERTS</span>
+          <span class="metric-label">{{ t('overview.severity_mix.center_label') }}</span>
         </div>
       </div>
 
@@ -212,9 +212,9 @@
     <div class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
       <div class="nem-card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
         <div style="display: flex; align-items: baseline; gap: 8px;">
-          <h2 class="nem-card-title">Alerts per hour</h2>
+          <h2 class="nem-card-title">{{ t('overview.hourly.title') }}</h2>
           <span id="ov-hourly-sub" style="font-size: 12px; color: var(--color-text-muted);">
-            {% if current_window == '1h' %}per 5 min{% elif current_window == '7d' %}per day{% endif %}
+            {% if current_window == '1h' %}{{ t('overview.hourly.per_5min') }}{% elif current_window == '7d' %}{{ t('overview.hourly.per_day') }}{% endif %}
           </span>
         </div>
 
@@ -237,14 +237,14 @@
 
       <!-- Chart.js Stacked Bar Canvas -->
       <div class="hourly-chart-container">
-        <canvas id="hourlyBarChart" role="img" aria-label="Hourly alerts distribution stacked bar chart"></canvas>
+        <canvas id="hourlyBarChart" role="img" aria-label="{{ t('overview.hourly.chart_aria') }}"></canvas>
       </div>
     </div>
 
     <!-- Right Combined Card: Top Source IPs + By device type -->
     <div class="nem-card" style="display: flex; flex-direction: column; justify-content: space-between;">
       <div>
-        <h2 class="nem-card-title" style="margin-bottom: 14px;">Top source IPs</h2>
+        <h2 class="nem-card-title" style="margin-bottom: 14px;">{{ t('overview.top_ips.title') }}</h2>
         <div class="distribution-list">
           {% for ip in top_ips %}
           <div class="distribution-row">
@@ -259,7 +259,7 @@
       </div>
 
       <div class="distribution-divider">
-        <h2 class="nem-card-title" style="margin-bottom: 14px;">By device type</h2>
+        <h2 class="nem-card-title" style="margin-bottom: 14px;">{{ t('overview.device_types.title') }}</h2>
         <div class="distribution-list">
           {% for dev in dev_types %}
           <div class="distribution-row">
@@ -279,9 +279,9 @@
   <div class="nem-card nem-card-pad">
     <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
       <div>
-        <h2 class="nem-card-title">Core infrastructure topology</h2>
+        <h2 class="nem-card-title">{{ t('overview.topology.title') }}</h2>
         <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
-          Telemetry status of 5 key backbone nodes across VNPT Network architecture.
+          {{ t('overview.topology.subtitle') }}
         </p>
       </div>
       <a href="/devices"
@@ -289,7 +289,7 @@
          hx-target="#main-content"
          hx-push-url="/devices"
          class="nem-btn-link" style="font-size: 13px;">
-        View all monitored devices →
+        {{ t('overview.topology.view_all') }}
       </a>
     </div>
 
@@ -306,7 +306,7 @@
             <span class="status-dot dot-critical" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Router</span>
           </div>
-          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">1 alert</span>
+          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('overview.topology.one_alert') }}</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">vnpt-core-router-01</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">TenGigE0/0/0 · Core PoP</div>
@@ -323,7 +323,7 @@
             <span class="status-dot dot-live" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Firewall</span>
           </div>
-          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">Reporting</span>
+          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('device_status.reporting') }}</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">vnpt-edge-fw-01</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">eth0/1 · Edge Perimeter</div>
@@ -340,7 +340,7 @@
             <span class="status-dot dot-critical" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Switch</span>
           </div>
-          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">1 alert</span>
+          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('overview.topology.one_alert') }}</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">vnpt-agg-switch-05</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Gi0/24 · Aggregation Tier</div>
@@ -357,7 +357,7 @@
             <span class="status-dot dot-live" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">BNG</span>
           </div>
-          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">Reporting</span>
+          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('device_status.reporting') }}</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">vnpt-bng-01</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Subscriber Gateway</div>
@@ -374,7 +374,7 @@
             <span class="status-dot dot-paused" aria-hidden="true"></span>
             <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Switch</span>
           </div>
-          <span class="nem-badge badge-silent font-mono" style="font-size: 10px; padding: 1px 6px;">Silent</span>
+          <span class="nem-badge badge-silent font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('device_status.silent') }}</span>
         </div>
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">vnpt-dist-switch-02</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Access Distribution</div>
@@ -384,16 +384,16 @@
 
   <!-- Bottom Card: Top Triggered Rules -->
   <div class="nem-card">
-    <h2 class="nem-card-title" style="margin-bottom: 16px;">Top triggered rules</h2>
+    <h2 class="nem-card-title" style="margin-bottom: 16px;">{{ t('overview.top_rules.title') }}</h2>
     <div class="nem-table-wrap">
       <table class="nem-table rules-table">
         <thead>
           <tr>
-            <th scope="col" class="rule-col" style="width: 110px; min-width: 110px;">RULE</th>
-            <th scope="col" class="desc-col" style="min-width: 250px;">DESCRIPTION</th>
-            <th scope="col" class="sev-col" style="width: 120px; min-width: 120px;">SEVERITY</th>
-            <th scope="col" class="hits-col" style="width: 80px; min-width: 80px; text-align: right;">HITS</th>
-            <th scope="col" class="last-seen-col" style="width: 120px; min-width: 120px; text-align: right;">LAST SEEN</th>
+            <th scope="col" class="rule-col" style="width: 110px; min-width: 110px;">{{ t('overview.top_rules.col_rule') }}</th>
+            <th scope="col" class="desc-col" style="min-width: 250px;">{{ t('overview.top_rules.col_description') }}</th>
+            <th scope="col" class="sev-col" style="width: 120px; min-width: 120px;">{{ t('overview.top_rules.col_severity') }}</th>
+            <th scope="col" class="hits-col" style="width: 80px; min-width: 80px; text-align: right;">{{ t('overview.top_rules.col_hits') }}</th>
+            <th scope="col" class="last-seen-col" style="width: 120px; min-width: 120px; text-align: right;">{{ t('overview.top_rules.col_last_seen') }}</th>
           </tr>
         </thead>
         <tbody>

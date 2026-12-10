@@ -3,20 +3,20 @@
   <!-- Left: Mobile Brand Shield + Live Pill Badge -->
   <div class="topbar-left">
     <!-- Nút Hamburger chỉ hiện trên Tablet (768px-1023px), ẩn hoàn toàn trên Mobile (<768px) -->
-    <button type="button" id="topbar-menu-btn" onclick="openMobileSidebar()" aria-label="Open navigation menu"
+    <button type="button" id="topbar-menu-btn" onclick="openMobileSidebar()" aria-label="{{ t('topbar.open_menu') }}"
       class="nem-btn nem-btn-secondary nem-btn-icon">
       <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
     <!-- Logo nhận diện thương hiệu trên Mobile -->
     <div class="topbar-brand-mobile" title="Network Event Management">
-      <img src="/static/img/favicon/nsm-favicon.svg" alt="Network Event Management logo" style="width: 24px; height: 24px; object-fit: contain;" />
+      <img src="/static/img/favicon/nsm-favicon.svg" alt="{{ t('sidebar.logo_alt') }}" style="width: 24px; height: 24px; object-fit: contain;" />
     </div>
 
     <div id="live-status-pill" role="status" aria-live="polite" class="nem-badge" style="background-color: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-muted); box-shadow: var(--shadow-2xs); padding: 5px 10px;">
       <span id="live-status-dot" class="status-dot dot-live pulse-dot" aria-hidden="true"></span>
       <span id="live-status-text">
-        <span>Live</span> · <span id="live-sec-counter" class="font-mono">5s</span> ago<span class="live-desktop-tz"> · GMT+7</span>
+        <span>{{ t('topbar.live') }}</span> · <span id="live-sec-counter" class="font-mono">5s</span> {{ t('topbar.ago') }}<span class="live-desktop-tz"> · GMT+7</span>
       </span>
     </div>
   </div>
@@ -31,8 +31,8 @@
 
     <!-- Theme Toggle Button (Light / Dark Mode for 24/7 Operations Video Wall) -->
     <button type="button" onclick="toggleTheme()" id="btn-theme-toggle"
-      aria-label="Toggle theme (Light / Dark Mode)"
-      title="Toggle Light / Dark Mode"
+      aria-label="{{ t('topbar.theme_toggle_aria') }}"
+      title="{{ t('topbar.theme_toggle_title') }}"
       class="nem-btn nem-btn-outline nem-btn-sm nem-btn-icon"
       style="width: 36px; height: 36px; min-height: 36px; min-width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
       <i id="theme-toggle-icon" class="fa-solid fa-moon" style="font-size: 15px; width: 16px; height: 16px;" aria-hidden="true"></i>
@@ -40,13 +40,13 @@
 
     <button type="button" onclick="toggleAutoRefresh()" id="btn-autorefresh" aria-pressed="true"
       class="nem-btn nem-btn-outline nem-btn-sm" style="min-height: 32px; padding: 4px 10px;">
-      <span id="autorefresh-label">Auto: ON</span>
+      <span id="autorefresh-label">{{ t('topbar.auto_on') }}</span>
     </button>
 
     <!-- Analyst Profile & Role Switcher Dropdown (ASSUMPTION-03) -->
     <div style="position: relative;" id="analyst-menu-wrapper">
       <button type="button" onclick="toggleAnalystMenu()" id="analyst-avatar-btn"
-        title="Sign in / Switch analyst / Change role"
+        title="{{ t('topbar.analyst_menu_title') }}"
         aria-haspopup="true" aria-expanded="false"
         style="display: flex; align-items: center; gap: 10px; padding: 2px 4px; border-radius: var(--radius-full); text-align: left; cursor: pointer;">
         <div id="analyst-avatar-circle"
@@ -54,7 +54,7 @@
           A
         </div>
         <div style="display: flex; flex-direction: column; line-height: 1.15;" class="analyst-info-text">
-          <span style="font-size: 11px; color: var(--color-text-muted);">Analyst</span>
+          <span style="font-size: 11px; color: var(--color-text-muted);">{{ t('topbar.analyst_label') }}</span>
           <span id="topbar-analyst-name" style="font-size: 12px; font-weight: 700; color: var(--color-text-primary);">admin</span>
         </div>
         <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: var(--color-text-muted); margin-left: 2px;" aria-hidden="true"></i>
@@ -68,28 +68,28 @@
 
         <!-- Sign In / Out Section -->
         <div style="padding: 12px 16px; border-bottom: 1px solid var(--color-border-card);">
-          <div style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">Session</div>
+          <div style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">{{ t('topbar.session_heading') }}</div>
           <button type="button" onclick="openSignInModal(); closeAnalystMenu();"
             style="width: 100%; text-align: left; font-size: 13px; color: var(--color-text-primary); padding: 6px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; background: none; border: none;">
             <i class="fa-solid fa-right-to-bracket" style="width: 14px;" aria-hidden="true"></i>
-            Sign in / Switch account
+            {{ t('topbar.sign_in_switch') }}
           </button>
           <button type="button" id="passkey-manager-trigger"
             style="width: 100%; text-align: left; font-size: 13px; color: var(--color-text-primary); padding: 6px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; background: none; border: none;">
             <i class="fa-solid fa-key" style="width: 14px;" aria-hidden="true"></i>
-            Passkeys &amp; security
+            {{ t('topbar.passkeys_security') }}
           </button>
           <button type="button" onclick="handleSignOut();"
             style="width: 100%; text-align: left; font-size: 13px; color: var(--color-text-secondary); padding: 6px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; background: none; border: none;">
             <i class="fa-solid fa-right-from-bracket" style="width: 14px;" aria-hidden="true"></i>
-            Sign out
+            {{ t('topbar.sign_out') }}
           </button>
         </div>
 
         <!-- Role Switcher Section (ASSUMPTION-03) -->
         <div id="role-demo-switcher" style="padding: 12px 16px;">
           <div style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">
-            Role <span style="color: var(--color-accent-lime); font-weight: 700;">[DEMO]</span>
+            {{ t('topbar.role_heading') }} <span style="color: var(--color-accent-lime); font-weight: 700;">[DEMO]</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 2px;">
             <button type="button" onclick="switchRole('admin')" data-role="admin"
@@ -97,7 +97,7 @@
               style="width: 100%; text-align: left; font-size: 13px; padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
               <span style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-user-shield" style="width: 14px; color: var(--color-accent-lime);" aria-hidden="true"></i>
-                SecOps Admin
+                {{ t('role.admin') }}
               </span>
               <i id="role-check-admin" class="fa-solid fa-check" style="font-size: 11px; color: var(--color-accent-lime);" aria-hidden="true"></i>
             </button>
@@ -106,7 +106,7 @@
               style="width: 100%; text-align: left; font-size: 13px; padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
               <span style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-magnifying-glass-chart" style="width: 14px; color: var(--color-text-secondary);" aria-hidden="true"></i>
-                Tier-2 Analyst
+                {{ t('role.tier2') }}
               </span>
               <i id="role-check-tier2" class="fa-solid fa-check hidden" style="font-size: 11px; color: var(--color-accent-lime);" aria-hidden="true"></i>
             </button>
@@ -115,7 +115,7 @@
               style="width: 100%; text-align: left; font-size: 13px; padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
               <span style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-user" style="width: 14px; color: var(--color-text-secondary);" aria-hidden="true"></i>
-                Tier-1 Responder
+                {{ t('role.tier1') }}
               </span>
               <i id="role-check-tier1" class="fa-solid fa-check hidden" style="font-size: 11px; color: var(--color-accent-lime);" aria-hidden="true"></i>
             </button>
