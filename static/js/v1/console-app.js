@@ -412,7 +412,7 @@ function bootstrap() {
     } catch (err) {
       setLoginFieldErrors(err.fieldErrors || {});
       const reqPart = err.requestId ? ` [X-Request-ID: ${err.requestId}]` : '';
-      loginError.textContent = `${formatApiErrorMessage(err)}${reqPart}`;
+      loginError.textContent = `${formatApiErrorMessage(err, { isLogin: true })}${reqPart}`;
       loginError.classList.remove('v1-hidden');
     }
   });

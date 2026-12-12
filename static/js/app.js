@@ -1548,10 +1548,12 @@ export function selectDispositionOption(e, value, label) {
     hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  const resolvedLabel = label || (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.label) || '';
+
   // Cập nhật nhãn hiển thị trên trigger button
   const labelEl = document.querySelector('#dw-disposition-trigger .dw-disposition-label');
   if (labelEl) {
-    labelEl.textContent = label;
+    labelEl.textContent = resolvedLabel;
   }
 
   // Đánh dấu mục đang chọn

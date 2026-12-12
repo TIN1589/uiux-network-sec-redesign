@@ -233,7 +233,7 @@
              aria-selected="true"
              data-value="True Positive - Malicious"
              data-label="{{ t('disposition.tp_malicious_short') }}"
-             onclick="window.selectDispositionOption(event, 'True Positive - Malicious', '{{ t('disposition.tp_malicious_short') }}')">
+             onclick="window.selectDispositionOption(event, 'True Positive - Malicious', this.dataset.label)">
           <span class="nem-item-text">{{ t('disposition.tp_malicious_short') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
@@ -244,7 +244,7 @@
              aria-selected="false"
              data-value="False Positive - Tuning Needed"
              data-label="{{ t('disposition.fp_tuning_short') }}"
-             onclick="window.selectDispositionOption(event, 'False Positive - Tuning Needed', '{{ t('disposition.fp_tuning_short') }}')">
+             onclick="window.selectDispositionOption(event, 'False Positive - Tuning Needed', this.dataset.label)">
           <span class="nem-item-text">{{ t('disposition.fp_tuning_short') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
@@ -255,7 +255,7 @@
              aria-selected="false"
              data-value="Benign Positive - Expected"
              data-label="{{ t('disposition.bp_expected_short') }}"
-             onclick="window.selectDispositionOption(event, 'Benign Positive - Expected', '{{ t('disposition.bp_expected_short') }}')">
+             onclick="window.selectDispositionOption(event, 'Benign Positive - Expected', this.dataset.label)">
           <span class="nem-item-text">{{ t('disposition.bp_expected_short') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
@@ -266,7 +266,7 @@
              aria-selected="false"
              data-value="Duplicate / Suppressed"
              data-label="{{ t('disposition.duplicate') }}"
-             onclick="window.selectDispositionOption(event, 'Duplicate / Suppressed', '{{ t('disposition.duplicate') }}')">
+             onclick="window.selectDispositionOption(event, 'Duplicate / Suppressed', this.dataset.label)">
           <span class="nem-item-text">{{ t('disposition.duplicate') }}</span>
           <svg class="nem-item-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>

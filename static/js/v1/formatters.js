@@ -94,9 +94,10 @@ export function formatNumber(value) {
 /**
  * Translate API errors by status/network condition without mutating server validation payloads.
  * @param {any} err
+ * @param {{ isLogin?: boolean }} [options]
  * @returns {string}
  */
-export function formatApiErrorMessage(err) {
+export function formatApiErrorMessage(err, options = {}) {
   const fallback = translateConsole('console.common.request_failed', null, 'Request failed.');
   if (!err) {
     return fallback;
@@ -109,21 +110,24 @@ export function formatApiErrorMessage(err) {
   ) {
     return translateConsole('console.error.network', null, err.message);
   }
+  if (options && options.isLogin && err.status === 401) {
+    if (getConsoleLang() === 'vi') {
+      return translateConsole('auth.err_invalid_credentials', null, 'Tên đăng nhập hoặc mật khẩu không đúng');
+    }
+    return (typeof err.rawDetail === 'string' && err.rawDetail)
+      || translateConsole('auth.err_invalid_credentials', null, 'Invalid username or password');
+  }
   if (err.status === 401) {
     return translateConsole('console.error.401', null, err.message || 'Session expired or revoked. Please sign in again.');
+  }
+  // In English mode, preserve server-provided detail strings across 403 and mapped status codes.
+  if (getConsoleLang() === 'en' && err.rawDetail) {
+    return err.message || fallback;
   }
   if (err.status === 403) {
     return translateConsole('console.error.403', null, err.message || 'Your account does not have permission for this operation.');
   }
   const mappedStatuses = [400, 404, 409, 413, 422, 429, 502, 503];
-  // In Vietnamese mode, status translations take precedence over English server detail strings.
-  if (getConsoleLang() === 'vi' && mappedStatuses.includes(err.status)) {
-    const key = err.status === 502 ? '503' : String(err.status);
-    return translateConsole(`console.error.${key}`, null, err.message || fallback);
-  }
-  if (err.rawDetail) {
-    return err.message || fallback;
-  }
   if (mappedStatuses.includes(err.status)) {
     const key = err.status === 502 ? '503' : String(err.status);
     return translateConsole(`console.error.${key}`, null, err.message || fallback);
