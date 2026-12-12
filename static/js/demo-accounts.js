@@ -37,7 +37,7 @@ export function initDemoAccounts(root = document) {
     // Xóa phản hồi lỗi cũ khi người dùng chọn tài khoản mới
     const feedback = document.getElementById('auth-feedback');
     if (feedback) {
-      feedback.innerHTML = '';
+      feedback.replaceChildren();
     }
 
     if (pwdInput) {

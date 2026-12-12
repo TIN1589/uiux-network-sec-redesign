@@ -49,7 +49,7 @@
     <button
       type="button"
       class="auth-field__action"
-      aria-label="Show password"
+      aria-label="{{ t('auth.show_password') }}"
       aria-pressed="false"
       data-toggle-password
     >
@@ -60,7 +60,7 @@
     </button>
   </div>
   <div class="auth-field__hint" data-capslock-hint hidden>
-    Caps Lock is on
+    {{ t('auth.caps_lock_on') }}
   </div>
 </div>
 {% endmacro %}

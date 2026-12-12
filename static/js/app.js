@@ -7,6 +7,68 @@ import { showToast } from './toast.js';
 import { initOverviewCharts, destroyOverviewCharts } from './charts.js';
 import { initPasskeyManager } from './passkey-manager.js';
 
+function hasI18n() {
+  return typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.t === 'function';
+}
+
+function getRoleLabel(role) {
+  if (role === 'admin') return hasI18n() ? window.NEMI18n.t('role.admin') : 'SecOps Admin';
+  if (role === 'tier2') return hasI18n() ? window.NEMI18n.t('role.tier2') : 'Tier-2 Analyst';
+  if (role === 'tier1') return hasI18n() ? window.NEMI18n.t('role.tier1') : 'Tier-1 Responder';
+  return role;
+}
+
+function getAlertStateLabel(alertState) {
+  switch (alertState) {
+    case 'New':
+      return hasI18n() ? window.NEMI18n.t('status.new') : 'New';
+    case 'Acknowledged':
+      return hasI18n() ? window.NEMI18n.t('status.acknowledged') : 'Acknowledged';
+    case 'Investigating':
+      return hasI18n() ? window.NEMI18n.t('status.investigating') : 'Investigating';
+    case 'In progress':
+      return hasI18n() ? window.NEMI18n.t('status.in_progress') : 'In progress';
+    case 'Resolved':
+      return hasI18n() ? window.NEMI18n.t('status.resolved') : 'Resolved';
+    case 'False positive':
+      return hasI18n() ? window.NEMI18n.t('status.false_positive') : 'False positive';
+    default:
+      return alertState;
+  }
+}
+
+function renderLiveStatusText(isLive, secText = '1s') {
+  const text = document.getElementById('live-status-text');
+  if (!text) return;
+
+  // Rebuild children via textContent/createElement so translated strings never touch innerHTML.
+  text.textContent = '';
+  const statusSpan = document.createElement('span');
+  if (isLive) {
+    statusSpan.textContent = hasI18n() ? window.NEMI18n.t('topbar.live') : 'Live';
+    const sepNode = document.createTextNode(' · ');
+    const counterSpan = document.createElement('span');
+    counterSpan.id = 'live-sec-counter';
+    counterSpan.className = 'font-mono';
+    counterSpan.textContent = secText;
+    const agoText = hasI18n() ? window.NEMI18n.t('topbar.ago') : 'ago';
+    const tzSpan = document.createElement('span');
+    tzSpan.className = 'live-desktop-tz';
+    tzSpan.textContent = ` ${agoText} · GMT+7`;
+    text.appendChild(statusSpan);
+    text.appendChild(sepNode);
+    text.appendChild(counterSpan);
+    text.appendChild(tzSpan);
+  } else {
+    statusSpan.textContent = hasI18n() ? window.NEMI18n.t('topbar.paused') : 'Paused';
+    const tzSpan = document.createElement('span');
+    tzSpan.className = 'live-desktop-tz';
+    tzSpan.textContent = ' · GMT+7';
+    text.appendChild(statusSpan);
+    text.appendChild(tzSpan);
+  }
+}
+
 // Application State
 export const state = {
   currentTab: 'overview',
@@ -176,9 +238,9 @@ export async function copyDrawerPayload() {
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
-    showToast('dark', 'Raw syslog payload copied to clipboard');
+    showToast('dark', hasI18n() ? window.NEMI18n.t('toast.payload_copied') : 'Raw syslog payload copied to clipboard');
   } catch (err) {
-    showToast('error', 'Unable to copy payload');
+    showToast('error', hasI18n() ? window.NEMI18n.t('toast.payload_copy_failed') : 'Unable to copy payload');
   }
 }
 
@@ -233,7 +295,11 @@ export function syncBulkBar() {
 
   bar.classList.toggle('hidden', !hasSelection);
   alertsPage?.classList.toggle('bulk-selection-active', hasSelection);
-  if (countText) countText.textContent = `${count} selected`;
+  if (countText) {
+    countText.textContent = hasI18n()
+      ? window.NEMI18n.t('alerts.selected_count', { count })
+      : `${count} selected`;
+  }
 }
 
 export async function executeBulkState(newState) {
@@ -258,10 +324,16 @@ export async function executeBulkState(newState) {
         htmx.trigger('#al-search', 'change');
       }
       clearBulkSelection();
-      showToast('light', `Updated ${count} alerts to ${newState}`);
+      const stateLabel = getAlertStateLabel(newState);
+      showToast(
+        'light',
+        hasI18n()
+          ? window.NEMI18n.t('toast.bulk_state_updated', { count, state: stateLabel })
+          : `Updated ${count} alerts to ${stateLabel}`,
+      );
     }
   } catch (e) {
-    showToast('error', 'Bulk update failed');
+    showToast('error', hasI18n() ? window.NEMI18n.t('toast.bulk_update_failed') : 'Bulk update failed');
   }
 }
 
@@ -381,10 +453,10 @@ export function updateComputedDeltaWell() {
 
       if (badgeEl) {
         if (data.testDeltaSec <= 5.0) {
-          badgeEl.textContent = 'Within target';
+          badgeEl.textContent = hasI18n() ? window.NEMI18n.t('scenarios.delta.within_target') : 'Within target';
           badgeEl.className = 'nem-badge badge-resolved';
         } else {
-          badgeEl.textContent = 'Exceeded 5s';
+          badgeEl.textContent = hasI18n() ? window.NEMI18n.t('scenarios.delta.exceeded') : 'Exceeded 5s';
           badgeEl.className = 'nem-badge badge-critical';
         }
       }
@@ -407,8 +479,12 @@ export function editScenarioRow(id) {
 
       updateComputedDeltaWell();
 
-      document.getElementById('sc-form-heading').textContent = `Edit test (${row.code})`;
-      document.getElementById('sc-submit-btn').textContent = 'Update test';
+      document.getElementById('sc-form-heading').textContent = hasI18n()
+        ? window.NEMI18n.t('scenarios.form.edit_heading', { code: row.code })
+        : `Edit test (${row.code})`;
+      document.getElementById('sc-submit-btn').textContent = hasI18n()
+        ? window.NEMI18n.t('scenarios.form.update_test')
+        : 'Update test';
       document.getElementById('sc-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('sc-editing-badge').classList.remove('hidden');
 
@@ -424,9 +500,12 @@ export function editScenarioRow(id) {
       const card = document.getElementById('sc-form-card');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       document.getElementById('sc-notes')?.focus();
-      showToast('light', `Loaded ${row.code} into editor`);
+      showToast(
+        'light',
+        hasI18n() ? window.NEMI18n.t('toast.scenario_loaded', { code: row.code }) : `Loaded ${row.code} into editor`,
+      );
     })
-    .catch(() => showToast('error', 'Failed to load test data'));
+    .catch(() => showToast('error', hasI18n() ? window.NEMI18n.t('toast.scenario_load_failed') : 'Failed to load test data'));
 }
 
 export function cancelScenarioEdit(silent = false) {
@@ -434,15 +513,19 @@ export function cancelScenarioEdit(silent = false) {
   const idInput = document.getElementById('sc-edit-id-input');
   if (idInput) idInput.value = '';
 
-  document.getElementById('sc-form-heading').textContent = 'New test';
-  document.getElementById('sc-submit-btn').textContent = 'Record test';
+  document.getElementById('sc-form-heading').textContent = hasI18n()
+    ? window.NEMI18n.t('scenarios.form.new_heading')
+    : 'New test';
+  document.getElementById('sc-submit-btn').textContent = hasI18n()
+    ? window.NEMI18n.t('scenarios.form.record_test')
+    : 'Record test';
   document.getElementById('sc-cancel-edit-btn').classList.add('hidden');
   document.getElementById('sc-editing-badge').classList.add('hidden');
   const badgeMob = document.getElementById('sc-editing-badge-mobile');
   if (badgeMob) badgeMob.classList.add('hidden');
 
   if (!silent) {
-    showToast('light', 'Canceled test edit');
+    showToast('light', hasI18n() ? window.NEMI18n.t('toast.scenario_edit_canceled') : 'Canceled test edit');
   }
 }
 
@@ -479,13 +562,13 @@ export function continueAsGuest() {
   closeSignInModal();
   const analystNameEl = document.getElementById('topbar-analyst-name');
   if (analystNameEl && !state.isAuthenticated) {
-    analystNameEl.textContent = 'Preview demo';
+    analystNameEl.textContent = hasI18n() ? window.NEMI18n.t('topbar.preview_demo') : 'Preview demo';
   }
   const avatarCircle = document.getElementById('analyst-avatar-circle');
   if (avatarCircle && !state.isAuthenticated) {
     avatarCircle.textContent = 'P';
   }
-  showToast('light', 'Viewing simulated Preview demo data');
+  showToast('light', hasI18n() ? window.NEMI18n.t('toast.preview_demo_active') : 'Viewing simulated Preview demo data');
 }
 
 export function hideSignInError() {
@@ -518,7 +601,7 @@ export function handleSignInPwdInput() {
   } else {
     btn.classList.add('hidden');
     inp.type = 'password';
-    btn.textContent = 'Show';
+    btn.textContent = hasI18n() ? window.NEMI18n.t('auth.pwd_show') : 'Show';
   }
 }
 
@@ -528,10 +611,10 @@ export function toggleSignInPwd() {
   if (!inp || !btn) return;
   if (inp.type === 'password') {
     inp.type = 'text';
-    btn.textContent = 'Hide';
+    btn.textContent = hasI18n() ? window.NEMI18n.t('auth.pwd_hide') : 'Hide';
   } else {
     inp.type = 'password';
-    btn.textContent = 'Show';
+    btn.textContent = hasI18n() ? window.NEMI18n.t('auth.pwd_show') : 'Show';
   }
 }
 
@@ -551,7 +634,7 @@ export function fillDemoCredentials(role) {
   const user = chip?.getAttribute('data-demo-user') || '';
   const pwd = chip?.getAttribute('data-demo-pwd') || '';
   if (!user || !pwd) {
-    showToast('light', 'Demo credentials are unavailable');
+    showToast('light', hasI18n() ? window.NEMI18n.t('toast.demo_creds_unavailable') : 'Demo credentials are unavailable');
     return;
   }
   if (userInp) userInp.value = user;
@@ -559,7 +642,13 @@ export function fillDemoCredentials(role) {
     pwdInp.value = pwd;
     handleSignInPwdInput();
   }
-  showToast('light', `Loaded demo credentials: ${ROLE_LABELS[safeRole]}`);
+  const roleLabel = getRoleLabel(safeRole);
+  showToast(
+    'light',
+    hasI18n()
+      ? window.NEMI18n.t('toast.demo_creds_loaded', { role: roleLabel })
+      : `Loaded demo credentials: ${roleLabel}`,
+  );
 }
 
 /**
@@ -567,7 +656,12 @@ export function fillDemoCredentials(role) {
  * Cung cấp hướng dẫn trực quan ngay trên modal và làm nổi bật cụm Quick Demo Fill.
  */
 export function showForgotCredentialsHint() {
-  showToast('dark', 'Contact your administrator or use Quick Demo Fill when demo mode is enabled');
+  showToast(
+    'dark',
+    hasI18n()
+      ? window.NEMI18n.t('toast.forgot_credentials_hint')
+      : 'Contact your administrator or use Quick Demo Fill when demo mode is enabled',
+  );
   const demoBox = document.querySelector('.signin-demo-box');
   if (demoBox) {
     demoBox.style.transition = 'all 0.3s ease';
@@ -591,7 +685,9 @@ export async function submitSignInForm(e) {
   if (!user || pwd.length < 4) {
     const err = document.getElementById('signin-err-banner');
     if (err) {
-      err.textContent = 'Please enter a valid username and password (min 4 characters).';
+      err.textContent = hasI18n()
+        ? window.NEMI18n.t('auth.err_invalid_input')
+        : 'Please enter a valid username and password (min 4 characters).';
       err.classList.remove('hidden');
     }
     return;
@@ -619,7 +715,10 @@ export async function submitSignInForm(e) {
     if (!res.ok || !data.success) {
       const err = document.getElementById('signin-err-banner');
       if (err) {
-        err.textContent = data.error || 'Invalid username or password';
+        // Always use the localized generic credential error rather than raw server text to preserve i18n and anti-enumeration
+        err.textContent = hasI18n()
+          ? window.NEMI18n.t('auth.err_invalid_credentials')
+          : 'Invalid username or password';
         err.classList.remove('hidden');
       }
       return;
@@ -644,7 +743,14 @@ export async function submitSignInForm(e) {
     }
     switchRole(assignedRole);
     closeSignInModal();
-    showToast('dark', `Signed in as ${data.username || user} (${ROLE_LABELS[assignedRole] || assignedRole})`);
+    const displayUser = data.username || user;
+    const roleLabel = getRoleLabel(assignedRole);
+    showToast(
+      'dark',
+      hasI18n()
+        ? window.NEMI18n.t('toast.signed_in_as', { username: displayUser, role: roleLabel })
+        : `Signed in as ${displayUser} (${roleLabel})`,
+    );
   } catch (err) {
     // Dual-Mode Fallback: Xử lý đăng nhập giả lập khi chạy xem trước tĩnh (file:// hoặc không chạy FastAPI cổng 8000)
     if (window.location.protocol === 'file:') {
@@ -664,12 +770,18 @@ export async function submitSignInForm(e) {
       }
       switchRole(assignedRole);
       closeSignInModal();
-      showToast('dark', `Signed in as ${user} (${ROLE_LABELS[assignedRole] || assignedRole})`);
+      const roleLabel = getRoleLabel(assignedRole);
+      showToast(
+        'dark',
+        hasI18n()
+          ? window.NEMI18n.t('toast.signed_in_as', { username: user, role: roleLabel })
+          : `Signed in as ${user} (${roleLabel})`,
+      );
       return;
     }
     const errEl = document.getElementById('signin-err-banner');
     if (errEl) {
-      errEl.textContent = 'Authentication network error';
+      errEl.textContent = hasI18n() ? window.NEMI18n.t('auth.err_network') : 'Authentication network error';
       errEl.classList.remove('hidden');
     }
   }
@@ -678,7 +790,6 @@ export async function submitSignInForm(e) {
 // Analyst menu and role switcher
 
 const ROLE_HIERARCHY = { guest: 0, tier1: 1, tier2: 2, admin: 3 };
-const ROLE_LABELS = { tier1: 'Tier-1 Responder', tier2: 'Tier-2 Analyst', admin: 'SecOps Admin' };
 
 export function toggleAnalystMenu() {
   const dropdown = document.getElementById('analyst-dropdown');
@@ -700,7 +811,7 @@ export function switchRole(role) {
   if (!Object.hasOwn(ROLE_HIERARCHY, role) || role === 'guest') return;
   const isStandalone = window.location.protocol === 'file:';
   if (!isStandalone && (!state.isAuthenticated || role !== state.authenticatedRole)) {
-    showToast('light', 'Your role is assigned by the authenticated session');
+    showToast('light', hasI18n() ? window.NEMI18n.t('toast.role_assigned_by_session') : 'Your role is assigned by the authenticated session');
     return;
   }
   state.currentRole = role;
@@ -716,7 +827,11 @@ export function switchRole(role) {
   // Apply permissions to DOM
   applyRolePermissions(role);
   closeAnalystMenu();
-  showToast('light', `Active Role: ${ROLE_LABELS[role]}`);
+  const roleLabel = getRoleLabel(role);
+  showToast(
+    'light',
+    hasI18n() ? window.NEMI18n.t('toast.active_role', { role: roleLabel }) : `Active Role: ${roleLabel}`,
+  );
 }
 
 export function applyRolePermissions(role) {
@@ -754,11 +869,15 @@ export function handleSignOut() {
       applyRolePermissions('guest');
 
       const nameEl = document.getElementById('topbar-analyst-name');
-      if (nameEl) nameEl.textContent = window.location.protocol === 'file:' ? 'Preview demo' : 'Signed out';
+      if (nameEl) {
+        nameEl.textContent = window.location.protocol === 'file:'
+          ? (hasI18n() ? window.NEMI18n.t('topbar.preview_demo') : 'Preview demo')
+          : (hasI18n() ? window.NEMI18n.t('topbar.signed_out') : 'Signed out');
+      }
       const avatarEl = document.getElementById('analyst-avatar-circle');
       if (avatarEl) avatarEl.textContent = window.location.protocol === 'file:' ? 'P' : '—';
 
-      showToast('light', 'Signed out successfully');
+      showToast('light', hasI18n() ? window.NEMI18n.t('toast.signed_out') : 'Signed out successfully');
       openSignInModal();
     });
 }
@@ -776,35 +895,36 @@ export function toggleAutoRefresh() {
   state.autoRefreshOn = !state.autoRefreshOn;
   const btn = document.getElementById('btn-autorefresh');
   const dot = document.getElementById('live-status-dot');
-  const text = document.getElementById('live-status-text');
   const label = document.getElementById('autorefresh-label');
 
   if (state.autoRefreshOn) {
+    const autoOnText = hasI18n() ? window.NEMI18n.t('topbar.auto_on') : 'Auto: ON';
     if (btn) {
       btn.setAttribute('aria-pressed', 'true');
       btn.className = 'nem-btn nem-btn-outline nem-btn-sm';
     }
     if (label) {
-      label.textContent = 'Auto: ON';
+      label.textContent = autoOnText;
     } else if (btn) {
-      btn.textContent = 'Auto: ON';
+      btn.textContent = autoOnText;
     }
     if (dot) dot.className = 'status-dot dot-live pulse-dot';
-    if (text) text.innerHTML = '<span>Live</span> · <span id="live-sec-counter" class="font-mono">1s</span> ago<span class="live-desktop-tz"> · GMT+7</span>';
-    showToast('dark', 'Live auto-refresh enabled');
+    renderLiveStatusText(true, '1s');
+    showToast('dark', hasI18n() ? window.NEMI18n.t('toast.autorefresh_enabled') : 'Live auto-refresh enabled');
   } else {
+    const autoOffText = hasI18n() ? window.NEMI18n.t('topbar.auto_off') : 'Auto: OFF';
     if (btn) {
       btn.setAttribute('aria-pressed', 'false');
       btn.className = 'nem-btn nem-btn-secondary nem-btn-sm';
     }
     if (label) {
-      label.textContent = 'Auto: OFF';
+      label.textContent = autoOffText;
     } else if (btn) {
-      btn.textContent = 'Auto: OFF';
+      btn.textContent = autoOffText;
     }
     if (dot) dot.className = 'status-dot dot-paused';
-    if (text) text.innerHTML = '<span>Paused</span><span class="live-desktop-tz"> · GMT+7</span>';
-    showToast('light', 'Live auto-refresh paused');
+    renderLiveStatusText(false);
+    showToast('light', hasI18n() ? window.NEMI18n.t('toast.autorefresh_paused') : 'Live auto-refresh paused');
   }
 }
 
@@ -861,14 +981,16 @@ export function updateThemeToggleIcon(theme) {
   if (theme === 'dark') {
     icon.className = 'fa-solid fa-sun';
     if (btn) {
-      btn.setAttribute('aria-label', 'Switch to Light Mode');
-      btn.title = 'Switch to Light Mode';
+      const label = hasI18n() ? window.NEMI18n.t('topbar.switch_to_light') : 'Switch to Light Mode';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
     }
   } else {
     icon.className = 'fa-solid fa-moon';
     if (btn) {
-      btn.setAttribute('aria-label', 'Switch to Dark Mode');
-      btn.title = 'Switch to Dark Mode';
+      const label = hasI18n() ? window.NEMI18n.t('topbar.switch_to_dark') : 'Switch to Dark Mode';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
     }
   }
   if (typeof window.refreshLocalIcons === 'function') {
@@ -1105,7 +1227,7 @@ document.addEventListener('htmx:afterSwap', (evt) => {
 
 // HTMX error handler
 document.addEventListener('htmx:responseError', () => {
-  showToast('error', 'Network error: could not fetch monitoring data');
+  showToast('error', hasI18n() ? window.NEMI18n.t('toast.network_error') : 'Network error: could not fetch monitoring data');
 });
 
 // Measurement verification helper
@@ -1274,7 +1396,7 @@ function handleUnauthenticatedState(isHashSignIn) {
   const isPreviewMode = sessionStorage.getItem('nem_preview_mode') === 'true';
 
   const nameEl = document.getElementById('topbar-analyst-name');
-  if (nameEl) nameEl.textContent = 'Preview demo';
+  if (nameEl) nameEl.textContent = hasI18n() ? window.NEMI18n.t('topbar.preview_demo') : 'Preview demo';
   const avatarEl = document.getElementById('analyst-avatar-circle');
   if (avatarEl) avatarEl.textContent = 'P';
   applyRolePermissions(state.currentRole);
@@ -1284,9 +1406,35 @@ function handleUnauthenticatedState(isHashSignIn) {
   }
 }
 
+function initLanguageToggle() {
+  const langBtn = document.getElementById('btn-lang-toggle');
+  if (!langBtn || !window.NEMI18n) return;
+  langBtn.addEventListener('click', () => {
+    const nextLang = window.NEMI18n.getLang() === 'vi' ? 'en' : 'vi';
+    // Reload so server-rendered shell, sidebar, and HTMX partials render consistently without mixed-language fragments.
+    window.NEMI18n.setLang(nextLang);
+  });
+}
+
+document.addEventListener('nem:langchange', () => {
+  updateThemeToggleIcon(getCurrentTheme());
+  const autoLabel = document.getElementById('autorefresh-label');
+  if (autoLabel) {
+    autoLabel.textContent = state.autoRefreshOn
+      ? (hasI18n() ? window.NEMI18n.t('topbar.auto_on') : 'Auto: ON')
+      : (hasI18n() ? window.NEMI18n.t('topbar.auto_off') : 'Auto: OFF');
+  }
+  const secCounter = document.getElementById('live-sec-counter');
+  renderLiveStatusText(state.autoRefreshOn, secCounter ? secCounter.textContent : `${state.secSinceRefresh}s`);
+  if (state.selectedAlertIds.size > 0) {
+    syncBulkBar();
+  }
+});
+
 // Initialize when DOM is ready
 window.addEventListener('DOMContentLoaded', () => {
   initPasskeyManager();
+  initLanguageToggle();
   // Ghi nhận cờ guest nếu được chuyển hướng từ /login
   const urlParams = new URLSearchParams(window.location.search);
   if (window.location.protocol === 'file:' && urlParams.get('preview') === '1') {
@@ -1400,10 +1548,12 @@ export function selectDispositionOption(e, value, label) {
     hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  const resolvedLabel = label || (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.label) || '';
+
   // Cập nhật nhãn hiển thị trên trigger button
   const labelEl = document.querySelector('#dw-disposition-trigger .dw-disposition-label');
   if (labelEl) {
-    labelEl.textContent = label;
+    labelEl.textContent = resolvedLabel;
   }
 
   // Đánh dấu mục đang chọn

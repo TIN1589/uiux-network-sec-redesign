@@ -1,17 +1,17 @@
 {# PAGE 2: ALERTS (ALERT QUEUE) #}
-<section id="tab-alerts" class="stack-blocks" aria-label="Alert Queue">
+<section id="tab-alerts" class="stack-blocks" aria-label="{{ t('alerts.section_aria') }}">
 
   <!-- Title & Export CSV Button (Rule Section 4: Export CSV căn đáy với dòng phụ đề) -->
   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
     <div>
-      <h1 class="fluid-h1">Alert queue</h1>
+      <h1 class="fluid-h1">{{ t('alerts.heading') }}</h1>
       <p style="font-size: 15px; color: var(--color-text-secondary); margin-top: 2px;">
-        Triage detections, inspect affected entities, and prioritize analyst response.
+        {{ t('alerts.subtitle') }}
       </p>
     </div>
     <a data-min-role="tier2" href="/api/export/alerts.csv" download="nem_alerts_export.csv" class="nem-btn nem-btn-outline">
       <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
-      Export CSV
+      {{ t('alerts.export_csv') }}
     </a>
   </div>
 
@@ -20,18 +20,18 @@
     <div class="kpi-cell">
       <div class="kpi-header">
         <span class="status-dot dot-dark" aria-hidden="true"></span>
-        <span>MATCHING ALERTS</span>
+        <span>{{ t('alerts.kpi.matching') }}</span>
       </div>
       <div id="al-kpi-matching" class="kpi-number">{{ alerts_stats.total }}</div>
-      <div class="kpi-footer">current query</div>
+      <div class="kpi-footer">{{ t('alerts.kpi.matching_sub') }}</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-header">
         <span class="status-dot dot-low" aria-hidden="true"></span>
-        <span>NEW</span>
+        <span>{{ t('alerts.kpi.new') }}</span>
       </div>
       <div id="al-kpi-new" class="kpi-number">{{ alerts_stats.new }}</div>
-      <div class="kpi-footer">on this page</div>
+      <div class="kpi-footer">{{ t('alerts.kpi.new_sub') }}</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-header">
@@ -39,7 +39,7 @@
         <span>CRITICAL</span>
       </div>
       <div id="al-kpi-crit" class="kpi-number">{{ alerts_stats.crit }}</div>
-      <div class="kpi-footer">immediate review</div>
+      <div class="kpi-footer">{{ t('overview.kpi.crit_sub') }}</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-header">
@@ -47,19 +47,19 @@
         <span>HIGH</span>
       </div>
       <div id="al-kpi-high" class="kpi-number">{{ alerts_stats.high }}</div>
-      <div class="kpi-footer">prioritize next</div>
+      <div class="kpi-footer">{{ t('alerts.kpi.high_sub') }}</div>
     </div>
   </div>
 
   <!-- State Quick-Filter Segmented Pills -->
-  <div class="segmented-pill-group" role="group" aria-label="Filter alerts by state">
+  <div class="segmented-pill-group" role="group" aria-label="{{ t('alerts.filter.state_aria') }}">
     <button type="button"
             hx-get="/api/alerts/filter?state=ALL"
             hx-target="#alerts-table-container"
             hx-include="#alerts-filter-form"
             onclick="const h = document.getElementById('al-state-hidden'); if(h) h.value='ALL'; document.querySelectorAll('.state-pill').forEach(b => b.classList.remove('active')); this.classList.add('active');"
             class="segmented-pill-btn state-pill {% if not current_state or current_state == 'ALL' %}active{% endif %}">
-      All <span style="margin-left: 4px; opacity: 0.8;" title="{{ total_count }} total in database">({{ total_count }} total)</span>
+      {{ t('alerts.filter.all') }} <span style="margin-left: 4px; opacity: 0.8;" title="{{ t('alerts.filter.total_in_db_title', count=total_count) }}">({{ t('alerts.filter.total_count', count=total_count) }})</span>
     </button>
     <button type="button"
             hx-get="/api/alerts/filter?state=New"
@@ -67,7 +67,7 @@
             hx-include="#alerts-filter-form"
             onclick="const h = document.getElementById('al-state-hidden'); if(h) h.value='New'; document.querySelectorAll('.state-pill').forEach(b => b.classList.remove('active')); this.classList.add('active');"
             class="segmented-pill-btn state-pill {% if current_state == 'New' %}active{% endif %}">
-      New <span style="margin-left: 4px; opacity: 0.8;" title="{{ alerts_stats.new }} in database">({{ alerts_stats.new }})</span>
+      {{ t('status.new') }} <span style="margin-left: 4px; opacity: 0.8;" title="{{ t('alerts.filter.in_db_title', count=alerts_stats.new) }}">({{ alerts_stats.new }})</span>
     </button>
     <button type="button"
             hx-get="/api/alerts/filter?state=Investigating"
@@ -75,7 +75,7 @@
             hx-include="#alerts-filter-form"
             onclick="const h = document.getElementById('al-state-hidden'); if(h) h.value='Investigating'; document.querySelectorAll('.state-pill').forEach(b => b.classList.remove('active')); this.classList.add('active');"
             class="segmented-pill-btn state-pill {% if current_state == 'Investigating' %}active{% endif %}">
-      Investigating <span style="margin-left: 4px; opacity: 0.8;" title="{{ alerts_stats.investigating }} in database">({{ alerts_stats.investigating }})</span>
+      {{ t('status.investigating') }} <span style="margin-left: 4px; opacity: 0.8;" title="{{ t('alerts.filter.in_db_title', count=alerts_stats.investigating) }}">({{ alerts_stats.investigating }})</span>
     </button>
     <button type="button"
             hx-get="/api/alerts/filter?state=Resolved"
@@ -83,27 +83,27 @@
             hx-include="#alerts-filter-form"
             onclick="const h = document.getElementById('al-state-hidden'); if(h) h.value='Resolved'; document.querySelectorAll('.state-pill').forEach(b => b.classList.remove('active')); this.classList.add('active');"
             class="segmented-pill-btn state-pill {% if current_state == 'Resolved' %}active{% endif %}">
-      Resolved <span style="margin-left: 4px; opacity: 0.8;" title="{{ alerts_stats.resolved }} in database">({{ alerts_stats.resolved }})</span>
+      {{ t('status.resolved') }} <span style="margin-left: 4px; opacity: 0.8;" title="{{ t('alerts.filter.in_db_title', count=alerts_stats.resolved) }}">({{ alerts_stats.resolved }})</span>
     </button>
   </div>
 
   <!-- Floating Sticky Bulk Selection Action Bar -->
-  <div id="bulk-action-bar" class="bulk-action-bar hidden" role="region" aria-label="Bulk actions">
+  <div id="bulk-action-bar" class="bulk-action-bar hidden" role="region" aria-label="{{ t('alerts.bulk.aria_label') }}">
     <div style="font-weight: 600; font-size: 15px;">
-      <span id="bulk-count-text">0 selected</span>
+      <span id="bulk-count-text">{{ t('alerts.selected_count', count=0) }}</span>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
       <button type="button" data-min-role="tier1" onclick="executeBulkState('Acknowledged')" class="nem-btn nem-btn-sm" style="background-color: var(--btn-pri-bg); color: var(--btn-pri-text);">
-        Acknowledge
+        {{ t('alerts.action.acknowledge') }}
       </button>
       <button type="button" data-min-role="tier2" onclick="executeBulkState('Investigating')" class="nem-btn nem-btn-outline nem-btn-sm">
-        Mark investigating
+        {{ t('alerts.action.mark_investigating') }}
       </button>
       <button type="button" data-min-role="tier2" onclick="executeBulkState('Resolved')" class="nem-btn nem-btn-outline nem-btn-sm">
-        Resolve
+        {{ t('alerts.action.resolve') }}
       </button>
       <button type="button" onclick="clearBulkSelection()" style="font-size: 12px; color: #A8A29E; text-decoration: underline; margin-left: 4px; cursor: pointer;">
-        Clear
+        {{ t('alerts.bulk.clear') }}
       </button>
     </div>
   </div>
@@ -113,7 +113,7 @@
   <div id="mitre-active-filter-banner" class="nem-card" style="padding: 12px 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--color-surface-card-subtle); border-left: 4px solid var(--color-accent-lime);">
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);">
-        ACTIVE MITRE FILTER:
+        {{ t('alerts.mitre.active_filter') }}
       </span>
       <span class="nem-badge font-mono" style="background: var(--color-obsidian-900); color: var(--color-accent-lime); font-size: 12px; font-weight: 700; padding: 4px 10px;">
         {{ selected_technique }}{% if technique_name %} · {{ technique_name }}{% endif %}
@@ -124,7 +124,7 @@
        hx-target="#main-content"
        hx-push-url="/alerts"
        class="nem-btn nem-btn-outline nem-btn-sm" style="height: 30px; padding: 4px 10px;">
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear filter
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ t('alerts.mitre.clear_filter') }}
     </a>
   </div>
   {% endif %}
@@ -142,12 +142,12 @@
       <div class="alerts-search-row">
         <div class="nem-input-icon-wrap" style="flex: 1; min-width: 0;">
           <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <input type="text" id="al-search" name="q" placeholder="Rule, device, IP, or event text" class="nem-input" />
+          <input type="text" id="al-search" name="q" placeholder="{{ t('alerts.filter.search_placeholder') }}" class="nem-input" />
         </div>
         <button type="button" id="al-mobile-filter-btn" onclick="toggleMobileFilterBar()"
-                class="nem-btn nem-btn-outline al-mobile-filter-btn" aria-expanded="false" aria-label="Toggle filter options">
+                class="nem-btn nem-btn-outline al-mobile-filter-btn" aria-expanded="false" aria-label="{{ t('alerts.filter.toggle_aria') }}">
           <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-          <span>Filters</span>
+          <span>{{ t('alerts.filter.filters_btn') }}</span>
           <span id="al-filter-active-indicator" class="al-filter-dot hidden"></span>
         </button>
       </div>
@@ -155,21 +155,21 @@
       <!-- Collapsible Filter Options (Always visible on Desktop, collapsible on Mobile) -->
       <div id="alerts-collapsible-filters" class="alerts-filter-options-grid">
         <div>
-          <label for="al-time" class="nem-label">Time range</label>
+          <label for="al-time" class="nem-label">{{ t('alerts.filter.time_range') }}</label>
           <div class="nem-input-wrap" style="margin-top: 6px;">
             <select id="al-time" name="time" class="nem-select">
-              <option value="Last 24 hours">Last 24 hours</option>
-              <option value="Last 1 hour">Last 1 hour</option>
-              <option value="Last 7 days">Last 7 days</option>
+              <option value="Last 24 hours">{{ t('alerts.filter.time_24h') }}</option>
+              <option value="Last 1 hour">{{ t('alerts.filter.time_1h') }}</option>
+              <option value="Last 7 days">{{ t('alerts.filter.time_7d') }}</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label for="al-severity" class="nem-label">Severity</label>
+          <label for="al-severity" class="nem-label">{{ t('alerts.filter.severity') }}</label>
           <div class="nem-input-wrap" style="margin-top: 6px;">
             <select id="al-severity" name="severity" class="nem-select">
-              <option value="ALL" {% if not current_severity or current_severity == 'ALL' %}selected{% endif %}>All severities</option>
+              <option value="ALL" {% if not current_severity or current_severity == 'ALL' %}selected{% endif %}>{{ t('alerts.filter.all_severities') }}</option>
               <option value="Critical" {% if current_severity == 'Critical' %}selected{% endif %}>Critical</option>
               <option value="High" {% if current_severity == 'High' %}selected{% endif %}>High</option>
               <option value="Medium" {% if current_severity == 'Medium' %}selected{% endif %}>Medium</option>
@@ -180,7 +180,7 @@
 
         <div>
           <button type="submit" class="nem-btn nem-btn-primary" style="width: 100%; min-height: 40px; margin-top: 6px;">
-            Apply filters
+            {{ t('alerts.filter.apply') }}
           </button>
         </div>
       </div>
@@ -189,11 +189,11 @@
       <div class="alerts-adv-toggle-row">
         <button type="button" onclick="toggleAdvancedFilters()" id="adv-filter-toggle-btn" aria-expanded="false" class="nem-btn-link" style="display: flex; align-items: center; gap: 6px;">
           <i id="adv-filter-caret" class="fa-solid fa-caret-right" aria-hidden="true" style="transition: transform 0.2s;"></i>
-          <span>Advanced filters</span>
+          <span>{{ t('alerts.filter.advanced') }}</span>
         </button>
 
         <button type="button" onclick="resetAllAlertFilters()" class="nem-btn-link">
-          Reset filters
+          {{ t('alerts.filter.reset') }}
         </button>
       </div>
 
@@ -201,22 +201,22 @@
       <div id="adv-filters-panel" class="hidden" style="padding-top: 14px; border-top: 1px solid var(--color-border-divider); margin-top: 10px;">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
           <div class="nem-form-group">
-            <label for="al-rule-id" class="nem-label">Rule ID</label>
+            <label for="al-rule-id" class="nem-label">{{ t('alerts.filter.rule_id') }}</label>
             <div class="nem-input-wrap">
-              <input type="text" id="al-rule-id" name="rule" placeholder="e.g. 100201" class="nem-input font-mono" />
+              <input type="text" id="al-rule-id" name="rule" placeholder="{{ t('alerts.filter.rule_placeholder') }}" class="nem-input font-mono" />
             </div>
           </div>
           <div class="nem-form-group">
-            <label for="al-src-ip" class="nem-label">Source IP</label>
+            <label for="al-src-ip" class="nem-label">{{ t('alerts.filter.source_ip') }}</label>
             <div class="nem-input-wrap">
-              <input type="text" id="al-src-ip" name="ip" placeholder="e.g. 203.0.113.45" class="nem-input font-mono" />
+              <input type="text" id="al-src-ip" name="ip" placeholder="{{ t('alerts.filter.ip_placeholder') }}" class="nem-input font-mono" />
             </div>
           </div>
           <div class="nem-form-group">
-            <label for="al-asset" class="nem-label">Asset</label>
+            <label for="al-asset" class="nem-label">{{ t('alerts.filter.asset') }}</label>
             <div class="nem-input-wrap">
               <select id="al-asset" name="asset" class="nem-select">
-                <option value="ALL">All assets</option>
+                <option value="ALL">{{ t('alerts.filter.all_assets') }}</option>
                 <option value="vnpt-edge-fw-01">vnpt-edge-fw-01</option>
                 <option value="vnpt-core-router-01">vnpt-core-router-01</option>
                 <option value="vnpt-agg-switch-05">vnpt-agg-switch-05</option>

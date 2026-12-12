@@ -7,6 +7,20 @@ import {
 
 let previousFocus = null;
 
+function t(key, fallback, params) {
+  if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.t === 'function') {
+    return window.NEMI18n.t(key, params);
+  }
+  return fallback;
+}
+
+function getDateLocale() {
+  if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.getLang === 'function') {
+    return window.NEMI18n.getLang() === 'vi' ? 'vi-VN' : 'en-US';
+  }
+  return undefined;
+}
+
 function elements() {
   return {
     modal: document.getElementById('passkey-manager-modal'),
@@ -32,8 +46,8 @@ function setFeedback(message, kind = 'info') {
 }
 
 function readableDate(timestamp) {
-  if (!timestamp) return 'Never used';
-  return new Intl.DateTimeFormat(undefined, {
+  if (!timestamp) return t('passkey.never_used', 'Never used');
+  return new Intl.DateTimeFormat(getDateLocale(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(timestamp * 1000));
@@ -54,7 +68,7 @@ function renderPasskeys(credentials) {
   if (!credentials.length) {
     const empty = document.createElement('p');
     empty.className = 'passkey-list__empty';
-    empty.textContent = 'No passkeys registered yet.';
+    empty.textContent = t('passkey.empty', 'No passkeys registered yet.');
     list.append(empty);
     return;
   }
@@ -66,16 +80,29 @@ function renderPasskeys(credentials) {
     const details = document.createElement('div');
     details.className = 'passkey-card__details';
     const title = document.createElement('h4');
-    title.textContent = credential.device_label || `Passkey ••••${credential.id.slice(-6)}`;
+    const suffix = credential.id.slice(-6);
+    title.textContent = credential.device_label || t('passkey.fallback_label', `Passkey ••••${suffix}`, { suffix });
     const meta = document.createElement('p');
-    meta.textContent = `Added ${readableDate(credential.created_at)} · Last used ${readableDate(credential.last_used_at)}`;
+    const createdText = readableDate(credential.created_at);
+    const lastUsedText = readableDate(credential.last_used_at);
+    meta.textContent = t(
+      'passkey.card_meta',
+      `Added ${createdText} · Last used ${lastUsedText}`,
+      { created: createdText, last_used: lastUsedText },
+    );
     const badges = document.createElement('div');
     badges.className = 'passkey-card__badges';
     (credential.transports || []).forEach((transport) => {
       badges.append(metadataBadge(transport));
     });
     if (credential.backup_eligible) {
-      badges.append(metadataBadge(credential.backup_state ? 'synced' : 'sync capable'));
+      badges.append(
+        metadataBadge(
+          credential.backup_state
+            ? t('passkey.badge_synced', 'synced')
+            : t('passkey.badge_sync_capable', 'sync capable'),
+        ),
+      );
     }
     details.append(title, meta, badges);
 
@@ -83,8 +110,11 @@ function renderPasskeys(credentials) {
     remove.type = 'button';
     remove.className = 'nem-btn nem-btn-outline passkey-remove-btn';
     remove.dataset.credentialId = credential.id;
-    remove.textContent = 'Remove';
-    remove.setAttribute('aria-label', `Remove ${title.textContent}`);
+    remove.textContent = t('passkey.remove_btn', 'Remove');
+    remove.setAttribute(
+      'aria-label',
+      t('passkey.remove_aria', `Remove ${title.textContent}`, { label: title.textContent }),
+    );
 
     card.append(details, remove);
     list.append(card);
@@ -93,13 +123,18 @@ function renderPasskeys(credentials) {
 
 async function refreshPasskeys() {
   const { list } = elements();
-  if (list) list.innerHTML = '<p class="passkey-list__empty">Loading passkeys...</p>';
+  if (list) {
+    const loading = document.createElement('p');
+    loading.className = 'passkey-list__empty';
+    loading.textContent = t('passkey.loading', 'Loading passkeys...');
+    list.replaceChildren(loading);
+  }
   try {
     const data = await listPasskeys();
     renderPasskeys(data.credentials || []);
   } catch (error) {
     renderPasskeys([]);
-    setFeedback(error.message || 'Unable to load passkeys', 'error');
+    setFeedback(error.message || t('passkey.err_load', 'Unable to load passkeys'), 'error');
   }
 }
 
@@ -130,48 +165,48 @@ async function handleRegistration(event) {
   event.preventDefault();
   const { button, password, label } = elements();
   if (!password?.value) {
-    setFeedback('Enter your current password first.', 'error');
+    setFeedback(t('passkey.err_password_required_add', 'Enter your current password first.'), 'error');
     password?.focus();
     return;
   }
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
-  button.textContent = 'Waiting for authenticator...';
-  setFeedback('Follow the browser prompt to create your passkey.');
+  button.textContent = t('passkey.waiting_authenticator', 'Waiting for authenticator...');
+  setFeedback(t('passkey.follow_prompt', 'Follow the browser prompt to create your passkey.'));
   try {
     await registerPasskey(password.value, label?.value.trim() || '');
     password.value = '';
     if (label) label.value = '';
-    setFeedback('Passkey added successfully.', 'success');
+    setFeedback(t('passkey.added_success', 'Passkey added successfully.'), 'success');
     await refreshPasskeys();
   } catch (error) {
-    setFeedback(error.message || 'Unable to add passkey', 'error');
+    setFeedback(error.message || t('passkey.err_add', 'Unable to add passkey'), 'error');
   } finally {
     button.disabled = false;
     button.removeAttribute('aria-busy');
-    button.textContent = 'Add passkey';
+    button.textContent = t('passkey.add_btn', 'Add passkey');
   }
 }
 
 async function handleRemoval(button) {
   const { password } = elements();
   if (!password?.value) {
-    setFeedback('Enter your current password before removing a passkey.', 'error');
+    setFeedback(t('passkey.err_password_required_remove', 'Enter your current password before removing a passkey.'), 'error');
     password?.focus();
     return;
   }
-  if (!window.confirm('Remove this passkey from your account?')) return;
+  if (!window.confirm(t('passkey.confirm_remove', 'Remove this passkey from your account?'))) return;
   button.disabled = true;
-  button.textContent = 'Removing...';
+  button.textContent = t('passkey.removing', 'Removing...');
   try {
     await revokePasskey(button.dataset.credentialId, password.value);
     password.value = '';
-    setFeedback('Passkey removed.', 'success');
+    setFeedback(t('passkey.removed_success', 'Passkey removed.'), 'success');
     await refreshPasskeys();
   } catch (error) {
-    setFeedback(error.message || 'Unable to remove passkey', 'error');
+    setFeedback(error.message || t('passkey.err_remove', 'Unable to remove passkey'), 'error');
     button.disabled = false;
-    button.textContent = 'Remove';
+    button.textContent = t('passkey.remove_btn', 'Remove');
   }
 }
 
@@ -198,7 +233,7 @@ export function initPasskeyManager() {
   if (!modal || !trigger) return;
   if (!isWebAuthnAvailable()) {
     trigger.disabled = true;
-    trigger.title = 'Passkeys are not supported by this browser';
+    trigger.title = t('passkey.unsupported', 'Passkeys are not supported by this browser');
   }
   trigger.addEventListener('click', openManager);
   close?.addEventListener('click', closeManager);

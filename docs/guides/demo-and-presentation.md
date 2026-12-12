@@ -90,7 +90,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 | STT | Bước kiểm tra | Thao tác thực hiện | Tiêu chí đạt chuẩn |
 | :---: | :--- | :--- | :--- |
 | **1** | **Khởi chạy Backend** | Chạy lệnh: `$env:ENV="development"; $env:DEMO_MODE="true"; .\.venv\Scripts\python.exe run.py` (`DEMO_MODE` mặc định tắt ngoài production). | Server phản hồi `Uvicorn running on http://0.0.0.0:8000`. |
-| **2** | **Sẵn sàng Bản Standalone** | Mở sẵn 1 tab trình duyệt trỏ vào file: `d:/.../redesign/index.html`. | Giao diện nạp trong 0ms, sẵn sàng dự phòng khi mất mạng. |
+| **2** | **Sẵn sàng Bản Standalone** | Mở sẵn 1 tab trình duyệt trỏ vào file: `../../index.html`. | Giao diện nạp trong 0ms, sẵn sàng dự phòng khi mất mạng. |
 | **3** | **Kiểm tra Developer Console** | Nhấn `F12` trên trình duyệt mở tab **Console**. | Tuyệt đối **0 Error** (không có lỗi đỏ nào của JS/CSS). |
 | **4** | **Tài khoản Demo Sẵn sàng** | Chuẩn bị tài khoản trên `/login` (bản Dynamic không cho phép guest bypass): | `admin` (SecOps Admin), `tier2` (Analyst), `tier1` (Responder) — Mật khẩu: `vnpt-nem-2026`, hoặc dùng Passkey đã đăng ký trên `http://localhost:8000`. |
 
@@ -117,7 +117,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 
 ### CHẶNG 1: XÁC THỰC, PHÂN QUYỀN RBAC & BẢO MẬT PHIÊN (1.5 PHÚT)
 * **Thao tác trên giao diện**:
-  1. Truy cập `/login` ([`templates/auth/sign_in.html`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/templates/auth/sign_in.html)): nếu chưa đăng nhập, mọi route dashboard Dynamic tự động chuyển hướng về trang này.
+  1. Truy cập `/login` ([`templates/auth/sign_in.html`](../../templates/auth/sign_in.html)): nếu chưa đăng nhập, mọi route dashboard Dynamic tự động chuyển hướng về trang này.
   2. Mở rộng phần **Demo Accounts Accordion** ở chân form đăng nhập (chỉ hiện khi `DEMO_MODE=true` ngoài production).
   3. Lần lượt giải thích 3 vai trò:
      - `admin` (SecOps Admin): Toàn quyền.
@@ -131,11 +131,11 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 * **Lời thoại thuyết trình mẫu**:
   > *"Để đáp ứng quy trình vận hành an ninh thông tin, hệ thống phân tách nghiêm ngặt 3 cấp độ quyền lực (RBAC): Tier-1 Responder chỉ được tiếp nhận cảnh báo, Tier-2 Analyst được phép mở điều tra và thực hiện tác chiến mạng, còn SecOps Admin nắm toàn quyền. Phiên đăng nhập và thông tin người dùng được lưu bền vững trong SQLite (`data/auth.sqlite3`), hỗ trợ timeout idle/tuyệt đối, thu hồi phiên và xác thực Passkey (WebAuthn). Mọi request đều được bảo vệ bằng CSRF token HMAC và CSP Nonce động."*
 * **Điểm nối với bên kia**:
-  - Khi tích hợp máy chủ định danh tập trung (LDAP/Radius/Keycloak của VNPT), chỉ cần thay đổi logic xác thực trong `POST /auth/login` ([`app/main.py#L3201`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L3201)) hoặc lớp lưu trữ [`app/auth_store.py`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/auth_store.py) mà không cần cấu trúc lại frontend.
+  - Khi tích hợp máy chủ định danh tập trung (LDAP/Radius/Keycloak của VNPT), chỉ cần thay đổi logic xác thực trong `POST /auth/login` ([`app/main.py#L3201`](../../app/main.py#L3201)) hoặc lớp lưu trữ [`app/auth_store.py`](../../app/auth_store.py) mà không cần cấu trúc lại frontend.
 * **Bằng chứng mã nguồn**:
-  - Phân quyền RBAC: Biến `_ROLE_LEVELS = {"tier1": 1, "tier2": 2, "admin": 3}` ([`app/main.py#L129`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L129)).
-  - Middleware cấp Nonce CSP động: `security_headers_middleware` ([`app/main.py#L307-L355`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L307-L355)).
-  - Quản lý Passkey client: [`static/js/passkey-manager.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/passkey-manager.js).
+  - Phân quyền RBAC: Biến `_ROLE_LEVELS = {"tier1": 1, "tier2": 2, "admin": 3}` ([`app/main.py#L129`](../../app/main.py#L129)).
+  - Middleware cấp Nonce CSP động: `security_headers_middleware` ([`app/main.py#L307-L355`](../../app/main.py#L307-L355)).
+  - Quản lý Passkey client: [`static/js/passkey-manager.js`](../../static/js/passkey-manager.js).
 
 ---
 
@@ -159,10 +159,10 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 * **Lời thoại thuyết trình mẫu**:
   > *"Trang Overview được thiết kế theo quy chuẩn 'Nhận thức tình huống trong 3 giây' (3-second situational awareness). Chúng ta loại bỏ hoàn toàn các widget thụ động rườm rà của SIEM truyền thống. 5 thẻ KPI trên cùng phân loại mức độ khẩn cấp theo tôn chỉ 'Red = Actionable'. Khối Topo hạ tầng phản ánh chính xác tình trạng sức khỏe của 5 thiết bị mạng lõi VNPT. Thiết bị nào bị tấn công lập tức chuyển viền đỏ, thiết bị nào mất kết nối log quá 15 phút chuyển sang trạng thái Silent cảnh báo đứt cáp."*
 * **Điểm nối với bên kia**:
-  - Dữ liệu KPI và Topo được cấp bởi endpoint `/api/overview/stats` ([`app/main.py#L2238`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L2238)).
+  - Dữ liệu KPI và Topo được cấp bởi endpoint `/api/overview/stats` ([`app/main.py#L2238`](../../app/main.py#L2238)).
   - Khi nối với database SQLite bên kia, endpoint này thực thi truy vấn đếm sự cố theo mức độ và kiểm tra `last_seen_timestamp` của thiết bị để trả về fragment HTML tương ứng.
 * **Bằng chứng mã nguồn**:
-  - Khử rò rỉ bộ nhớ đồ họa: Hàm `initOverviewCharts()` trong [`static/js/charts.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/charts.js#L35-L70) luôn gọi `chart.destroy()` trước khi render lại canvas mới, đồng thời đồng bộ `Chart.defaults.devicePixelRatio` theo tỷ lệ tự nhiên của màn hình tránh lệch tọa độ.
+  - Khử rò rỉ bộ nhớ đồ họa: Hàm `initOverviewCharts()` trong [`static/js/charts.js`](../../static/js/charts.js#L35-L70) luôn gọi `chart.destroy()` trước khi render lại canvas mới, đồng thời đồng bộ `Chart.defaults.devicePixelRatio` theo tỷ lệ tự nhiên của màn hình tránh lệch tọa độ.
   - Template phân mảnh HTMX: [`templates/partials/overview_content.html`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/templates/partials/overview_content.html).
 
 ---
@@ -184,13 +184,13 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
   - Đây là nơi giải thích cho team về **Cầu nối 4 trạng thái FE <-> 2 cờ SQLite**:
     + SQLite bên kia chỉ có 2 cờ: `acknowledged` (0 hoặc 1) và `suppressed` (true/false).
     + FE yêu cầu 4 trạng thái chuẩn NIST: `New`, `Investigating`, `Acknowledged`, `Resolved`.
-    + Giải pháp của repo: Hàm adapter `state_to_db_flags()` và `db_flags_to_state()` trong [`app/main.py`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L1407-L1442) chuyển đổi 2 chiều:
+    + Giải pháp của repo: Hàm adapter `state_to_db_flags()` và `db_flags_to_state()` trong [`app/main.py`](../../app/main.py#L1407-L1442) chuyển đổi 2 chiều:
       * `acknowledged = 0` $\longleftrightarrow$ `New`
       * `acknowledged = 1, suppressed = false` $\longleftrightarrow$ `Acknowledged` (hoặc `Investigating`)
       * `acknowledged = 1, suppressed = true` $\longleftrightarrow$ `Resolved`
 * **Bằng chứng mã nguồn**:
-  - Debounce tìm kiếm HTMX: `hx-trigger="input from:#al-search delay:200ms, ..."` trong [`templates/partials/alerts_content.html`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/templates/partials/alerts_content.html#L137).
-  - Điều khiển phím `j`/`k`/`/`: File [`static/js/app.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/app.js#L955-L1010) với `e.ctrlKey || e.altKey || e.metaKey || e.isComposing` guard.
+  - Debounce tìm kiếm HTMX: `hx-trigger="input from:#al-search delay:200ms, ..."` trong [`templates/partials/alerts_content.html`](../../templates/partials/alerts_content.html#L137).
+  - Điều khiển phím `j`/`k`/`/`: File [`static/js/app.js`](../../static/js/app.js#L955-L1010) với `e.ctrlKey || e.altKey || e.metaKey || e.isComposing` guard.
 
 ---
 
@@ -213,7 +213,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 * **Lời thoại thuyết trình mẫu**:
   > *"Khác biệt cốt tử giữa bản thiết kế mới này và các hệ thống cũ là chúng ta không làm mất ngữ cảnh (Context Loss). Analyst không bị đá sang tab khác để đọc log. Ngay tại Drawer này, chuyên viên vừa xem được mã MITRE ATT&CK, vừa copy được Syslog thô, vừa bấm nút kích hoạt kịch bản cô lập mạng SOAR. Mọi hành động đều ghi nhận mốc thời gian ISO UTC đồng bộ và định danh người thực hiện (ackedBy, resolvedBy) phục vụ hậu kiểm an ninh."*
 * **Điểm nối với bên kia (ĐẤU NỐI TỰ ĐỘNG HÓA SOAR)**:
-  - Khi analyst bấm nút `Quarantine Port`, frontend gọi route `POST /api/alerts/{event_id}/action/{action_name}` ([`app/main.py#L2421`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L2421)).
+  - Khi analyst bấm nút `Quarantine Port`, frontend gọi route `POST /api/alerts/{event_id}/action/{action_name}` ([`app/main.py#L2421`](../../app/main.py#L2421)).
   - Trong bản demo này, hàm ghi nhận vào `AUDIT_LOGS`. Nhưng khi nối với bên kia, backend sẽ dùng thư viện **Netmiko** hoặc **RESTCONF** SSH trực tiếp vào Switch `vnpt-agg-switch-05`, thực thi lệnh:
     ```cisco
     interface GigabitEthernet0/24
@@ -222,8 +222,8 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
     ```
   - Khi bấm `Resolve`, backend gọi hàm cập nhật trạng thái xuống SQLite bên kia, đánh dấu `suppressed = true`.
 * **Bằng chứng mã nguồn**:
-  - Template Drawer: [`templates/partials/drawer_content.html`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/templates/partials/drawer_content.html).
-  - Endpoint Resolve & Audit log: [`app/main.py#L2476`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L2476).
+  - Template Drawer: [`templates/partials/drawer_content.html`](../../templates/partials/drawer_content.html).
+  - Endpoint Resolve & Audit log: [`app/main.py#L2476`](../../app/main.py#L2476).
 
 ---
 
@@ -241,9 +241,9 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
   > *"Trang Scenarios giải quyết bài toán nghiệm thu kỹ thuật. Chúng ta không dựng biểu đồ MITRE bằng thư viện cồng kềnh mà dựng bằng CSS Grid 6 cột trực tiếp từ Jinja2. Quan trọng nhất là module đo kiểm SLA: Hệ thống ghi nhận mốc thời gian phát động tấn công ($t_{start}$) và thời điểm hệ thống ghi nhận cảnh báo ($t_{observed}$), tự động tính độ trễ Delta. Ngưỡng cam kết là dưới 5 giây và hệ thống đạt trung bình 2.4 giây. Ngoài ra, file CSV xuất ra được bọc tiền tố chống lỗi bảo mật CSV Formula Injection."*
 * **Điểm nối với bên kia**:
   - Khi bên kia (hoặc đội Red Team) chạy script tấn công (ví dụ chạy lệnh Python Scapy hoặc Kali Linux bắn gói tin vào hệ thống mạng VNPT), họ ghi nhận timestamp $t_{start}$. Cảm biến Suricata bên kia bắt được gói tin ghi nhận $t_{observed}$.
-  - API `POST /api/scenarios` ([`app/main.py#L2574`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L2574)) nhận 2 mốc thời gian này, tự động tính Delta và lưu vào báo cáo nghiệm thu.
+  - API `POST /api/scenarios` ([`app/main.py#L2574`](../../app/main.py#L2574)) nhận 2 mốc thời gian này, tự động tính Delta và lưu vào báo cáo nghiệm thu.
 * **Bằng chứng mã nguồn**:
-  - Chống tấn công công thức CSV (REQ-FR-11): Regex `_CSV_INJECT_RE = re.compile(r'^[\s\uFEFF]*[=+\-@|%]')` tự động thêm dấu nháy đơn `'` trước các ký tự nguy hiểm trong hàm `csv_safe_row()` tại [`app/main.py#L1374-L1404`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L1374-L1404).
+  - Chống tấn công công thức CSV (REQ-FR-11): Regex `_CSV_INJECT_RE = re.compile(r'^[\s\uFEFF]*[=+\-@|%]')` tự động thêm dấu nháy đơn `'` trước các ký tự nguy hiểm trong hàm `csv_safe_row()` tại [`app/main.py#L1374-L1404`](../../app/main.py#L1374-L1404).
 
 ---
 
@@ -259,7 +259,7 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
   > *"Để phục vụ các kỹ sư trực di động (on-call), giao diện được tối ưu hóa responsive 3 cấp độ: Desktop 248px sidebar, Tablet 72px icon rail, và Mobile off-canvas drawer kết hợp Bottom Sheet 85vh. Cuối cùng, chúng ta có cơ chế Dual-Mode Preview: Nếu máy chủ demo gặp sự cố kết nối, file `index.html` tĩnh độc lập có thể chạy trực tiếp trên bất kỳ trình duyệt nào trong 0ms mà không cần cài đặt Python."*
 * **Bằng chứng mã nguồn**:
   - Responsive breakpoints trong [`static/css/layout.css`](file:///d:/AllCourse/Học%20Kì%20Doanh%20Nghiệp_10-1(26-27)/UIUX-NetWorkSec/redesign/static/css/layout.css#L50-L150).
-  - Cấu hình PWA Service Worker: [`static/sw.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/sw.js) và [`static/manifest.webmanifest`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/manifest.webmanifest).
+  - Cấu hình PWA Service Worker: [`static/sw.js`](../../static/sw.js) và [`static/manifest.webmanifest`](../../static/manifest.webmanifest).
 
 ---
 
@@ -273,9 +273,9 @@ Trước khi bắt đầu buổi thuyết trình hoặc diễn tập nghiệm th
 * **Lời thoại thuyết trình mẫu**:
   > *"Ngoài chế độ HTMX legacy demo, repo đã hoàn thiện giao diện `/console` chuẩn hợp đồng OpenAPI 3.1.0 để đấu nối trực tiếp với backend `/api/v1`. Điểm cốt lõi về bảo mật là Bearer JWT được giữ hoàn toàn trên RAM trong closure JS (`credentials: 'omit'`), tuyệt đối không chạm vào `localStorage` hay `sessionStorage`, và CSP `connect-src` tự động mở đúng origin của `API_BASE_URL`."*
 * **Bằng chứng mã nguồn & kiểm thử**:
-  - Route & CSP động: [`app/main.py#L1967-L2000`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/main.py#L1967-L2000) và [`templates/pages/console_v1.html`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/templates/pages/console_v1.html).
-  - Client & Views: [`static/js/v1/api-client.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/v1/api-client.js), [`views-p0.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/v1/views-p0.js), [`views-p1-p2.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/v1/views-p1-p2.js).
-  - Kiểm thử hợp đồng & E2E: [`tests/test_api_v1_console.py`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/tests/test_api_v1_console.py) và [`static/js/__tests__/api-v1-client.test.mjs`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/__tests__/api-v1-client.test.mjs).
+  - Route & CSP động: [`app/main.py#L1967-L2000`](../../app/main.py#L1967-L2000) và [`templates/pages/console_v1.html`](../../templates/pages/console_v1.html).
+  - Client & Views: [`static/js/v1/api-client.js`](../../static/js/v1/api-client.js), [`views-p0.js`](../../static/js/v1/views-p0.js), [`views-p1-p2.js`](../../static/js/v1/views-p1-p2.js).
+  - Kiểm thử hợp đồng & E2E: [`tests/test_api_v1_console.py`](../../tests/test_api_v1_console.py) và [`static/js/__tests__/api-v1-client.test.mjs`](../../static/js/__tests__/api-v1-client.test.mjs).
 
 ---
 
@@ -308,10 +308,10 @@ Dưới đây là các câu hỏi "hóc búa" mà giảng viên hoặc thành vi
 - **Trả lời**: *"Hiện tại frontend gửi HTMX POST lên `/api/alerts/{id}/action/quarantine-port`. Backend demo ghi vết vào danh sách `AUDIT_LOGS`. Khi đấu nối thực tế, bên trong hàm Python đó ta chỉ cần import thư viện `netmiko`, thiết lập phiên SSH tới IP của switch (`vnpt-agg-switch-05`) và gửi cặp lệnh: `interface Gi0/24` -> `switchport access vlan 999` -> `shutdown`. Mã lệnh hoàn toàn độc lập và không ảnh hưởng tới UI."*
 
 ### Câu hỏi 5: *"Tại sao `/console` (`/api/v1`) lưu Bearer JWT hoàn toàn trong bộ nhớ JS thay vì `localStorage`, và CSP `connect-src` hoạt động ra sao?"*
-- **Trả lời**: *"Lưu JWT trong `localStorage` khiến token dễ bị đánh cắp nếu phát sinh XSS. Trong [`static/js/v1/api-client.js`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/static/js/v1/api-client.js), token chỉ nằm trong closure trên RAM và mọi request đều đặt `credentials: 'omit'`. Khi gặp `401`, client xóa token ngay; khi gặp `403`, giữ phiên và báo thiếu quyền RBAC. Đồng thời `security_headers_middleware` tự đọc origin từ `API_BASE_URL` để mở đúng một địa chỉ trong CSP `connect-src`."*
+- **Trả lời**: *"Lưu JWT trong `localStorage` khiến token dễ bị đánh cắp nếu phát sinh XSS. Trong [`static/js/v1/api-client.js`](../../static/js/v1/api-client.js), token chỉ nằm trong closure trên RAM và mọi request đều đặt `credentials: 'omit'`. Khi gặp `401`, client xóa token ngay; khi gặp `403`, giữ phiên và báo thiếu quyền RBAC. Đồng thời `security_headers_middleware` tự đọc origin từ `API_BASE_URL` để mở đúng một địa chỉ trong CSP `connect-src`."*
 
 ### Câu hỏi 6: *"Hệ thống xử lý xác thực production và Passkey như thế nào để tránh lộ tài khoản mẫu?"*
-- **Trả lời**: *"Mặc định `DEMO_MODE=false`, hệ thống không tạo tài khoản mẫu và từ chối khởi động ở `ENV=production` nếu thiếu `AUTH_SECRET_KEY`. Mật khẩu được băm PBKDF2-HMAC-SHA256 kèm salt riêng trong SQLite ([`app/auth_store.py`](file:///d:/AllCourse/H%E1%BB%8Dc%20K%C3%AC%20Doanh%20Nghi%E1%BB%87p_10-1%2826-27%29/UIUX-NetWorkSec/redesign/app/auth_store.py)), tạo tài khoản thật qua `scripts/manage_auth.py`. Đăng nhập Passkey kiểm tra RP ID/origin nghiêm ngặt và tự động thu hồi toàn bộ credential khi admin reset mật khẩu hoặc khóa tài khoản."*
+- **Trả lời**: *"Mặc định `DEMO_MODE=false`, hệ thống không tạo tài khoản mẫu và từ chối khởi động ở `ENV=production` nếu thiếu `AUTH_SECRET_KEY`. Mật khẩu được băm PBKDF2-HMAC-SHA256 kèm salt riêng trong SQLite ([`app/auth_store.py`](../../app/auth_store.py)), tạo tài khoản thật qua `scripts/manage_auth.py`. Đăng nhập Passkey kiểm tra RP ID/origin nghiêm ngặt và tự động thu hồi toàn bộ credential khi admin reset mật khẩu hoặc khóa tài khoản."*
 
 ---
 

@@ -12,14 +12,13 @@ import {
   buildTimeRangeParams,
   clearEl,
   el,
+  formatErrorWithRequestId,
+  formatNumber,
   formatTimestamp,
   normalizePageEnvelope,
+  translateConsole,
 } from './formatters.js';
-
-function formatErr(err) {
-  const msg = err && err.message ? err.message : 'Request failed.';
-  return err && err.requestId ? `${msg} (X-Request-ID: ${err.requestId})` : msg;
-}
+import { getRoleLabel } from './rbac.js';
 
 function makeSelect(id, options, selected) {
   const select = el('select', { id, className: 'nem-select' });
@@ -45,7 +44,10 @@ export function createDevicesController(ctx) {
   let state = { page: 1, page_size: 50, search: '', enabled: '' };
 
   async function openDeviceDrawer(deviceId) {
-    ctx.openDrawer(`Device ${deviceId}`, el('div', { text: 'Loading device details…' }));
+    ctx.openDrawer(
+      translateConsole('console.devices.drawer_title', { id: deviceId }, `Device ${deviceId}`),
+      el('div', { text: translateConsole('console.devices.drawer_loading', null, 'Loading device details…') }),
+    );
     const body = ctx.getDrawerBody();
     try {
       const [device, eventsRes, incidentsRes] = await Promise.all([
@@ -55,23 +57,31 @@ export function createDevicesController(ctx) {
       ]);
       clearEl(body);
       const addrs = Array.isArray(device.source_addresses) ? device.source_addresses : [];
+      const enabledLabel = device.enabled === false
+        ? translateConsole('console.common.disabled_state', null, 'disabled')
+        : translateConsole('console.common.enabled_state', null, 'enabled');
       body.appendChild(
         el('div', { className: 'v1-card' },
           el('div', { style: 'font-weight:700; margin-bottom:6px;', text: device.name || device.hostname || deviceId }),
-          el('div', { text: `Device ID: ${device.device_id || deviceId}` }),
-          el('div', { text: `Type / Vendor: ${device.device_type || '—'} / ${device.vendor || '—'}` }),
-          el('div', { text: `Management IP: ${device.management_ip || '—'}` }),
-          el('div', { text: `Source Addresses: ${addrs.length ? addrs.join(', ') : '—'}` }),
-          el('div', { text: `Status: ${device.status || 'unknown'} · Enabled: ${device.enabled === false ? 'disabled' : 'enabled'}` }),
+          el('div', { text: translateConsole('console.devices.meta_id', { id: device.device_id || deviceId }, `Device ID: ${device.device_id || deviceId}`) }),
+          el('div', { text: translateConsole('console.devices.meta_type_vendor', { type: device.device_type || '—', vendor: device.vendor || '—' }, `Type / Vendor: ${device.device_type || '—'} / ${device.vendor || '—'}`) }),
+          el('div', { text: translateConsole('console.devices.meta_mgmt_ip', { ip: device.management_ip || '—' }, `Management IP: ${device.management_ip || '—'}`) }),
+          el('div', { text: translateConsole('console.devices.meta_sources', { sources: addrs.length ? addrs.join(', ') : '—' }, `Source Addresses: ${addrs.length ? addrs.join(', ') : '—'}`) }),
+          el('div', { text: translateConsole('console.devices.meta_status', { status: device.status || 'unknown', enabled: enabledLabel }, `Status: ${device.status || 'unknown'} · Enabled: ${enabledLabel}`) }),
         ),
       );
 
       if (ctx.caps.deviceWrite) {
         const nameIn = el('input', { id: 'v1-dev-edit-name', className: 'nem-input', value: device.name || '' });
         const typeSel = makeSelect('v1-dev-edit-type', DEVICE_TYPE_KEYS.map((t) => ({ value: t, label: t })), device.device_type || 'router');
-        const vendorSel = makeSelect('v1-dev-edit-vendor', [{ value: '', label: 'None' }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], device.vendor || '');
+        const vendorSel = makeSelect('v1-dev-edit-vendor', [{ value: '', label: translateConsole('console.common.none', null, 'None') }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], device.vendor || '');
         const ipIn = el('input', { id: 'v1-dev-edit-ip', className: 'nem-input', value: device.management_ip || '' });
-        const srcIn = el('input', { id: 'v1-dev-edit-sources', className: 'nem-input', value: addrs.join(', '), placeholder: 'Comma-separated source IPs' });
+        const srcIn = el('input', {
+          id: 'v1-dev-edit-sources',
+          className: 'nem-input',
+          value: addrs.join(', '),
+          placeholder: translateConsole('console.devices.field_sources_placeholder', null, 'Comma-separated source IPs'),
+        });
         const enChk = el('input', { id: 'v1-dev-edit-enabled', type: 'checkbox', className: 'nem-checkbox', checked: device.enabled !== false });
         const msgEl = el('div', { id: 'v1-dev-edit-msg', className: 'v1-page-sub' });
 
@@ -91,32 +101,32 @@ export function createDevicesController(ctx) {
                   source_addresses: parseAddresses(srcIn.value),
                   enabled: enChk.checked,
                 });
-                msgEl.textContent = 'Device updated.';
+                msgEl.textContent = translateConsole('console.devices.updated', null, 'Device updated.');
               } catch (err) {
-                msgEl.textContent = formatErr(err);
+                msgEl.textContent = formatErrorWithRequestId(err);
               }
             },
           },
-            el('h4', { style: 'margin:0;', text: 'Edit Device (sends full source_addresses)' }),
-            el('label', { text: 'Name' }), nameIn,
-            el('label', { text: 'Device Type' }), typeSel,
-            el('label', { text: 'Vendor' }), vendorSel,
-            el('label', { text: 'Management IP' }), ipIn,
-            el('label', { text: 'Source Addresses (full array sent on PATCH)' }), srcIn,
-            el('label', { style: 'display:flex; align-items:center; gap:6px;' }, enChk, el('span', { text: 'Enabled' })),
+            el('h4', { style: 'margin:0;', text: translateConsole('console.devices.edit_heading', null, 'Edit Device (sends full source_addresses)') }),
+            el('label', { text: translateConsole('console.devices.field_name', null, 'Name') }), nameIn,
+            el('label', { text: translateConsole('console.devices.field_type', null, 'Device Type') }), typeSel,
+            el('label', { text: translateConsole('console.devices.field_vendor', null, 'Vendor') }), vendorSel,
+            el('label', { text: translateConsole('console.devices.field_mgmt_ip', null, 'Management IP') }), ipIn,
+            el('label', { text: translateConsole('console.devices.field_sources_edit', null, 'Source Addresses (full array sent on PATCH)') }), srcIn,
+            el('label', { style: 'display:flex; align-items:center; gap:6px;' }, enChk, el('span', { text: translateConsole('console.common.enabled', null, 'Enabled') })),
             el('div', { style: 'display:flex; gap:8px; flex-wrap:wrap;' },
-              el('button', { type: 'submit', id: 'v1-dev-save-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Save Changes' }),
+              el('button', { type: 'submit', id: 'v1-dev-save-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: translateConsole('console.devices.save_btn', null, 'Save Changes') }),
               el('button', {
                 type: 'button',
                 id: 'v1-dev-delete-btn',
                 className: 'nem-btn nem-btn-outline nem-btn-sm',
-                text: 'Deactivate (DELETE)',
+                text: translateConsole('console.devices.delete_btn', null, 'Deactivate (DELETE)'),
                 onClick: async () => {
                   try {
                     await ctx.api.deleteDevice(deviceId);
-                    msgEl.textContent = 'Device deactivated (204).';
+                    msgEl.textContent = translateConsole('console.devices.deactivated', null, 'Device deactivated (204).');
                   } catch (err) {
-                    msgEl.textContent = formatErr(err);
+                    msgEl.textContent = formatErrorWithRequestId(err);
                   }
                 },
               }),
@@ -128,13 +138,13 @@ export function createDevicesController(ctx) {
 
       const evItems = normalizePageEnvelope(eventsRes).items;
       const incItems = normalizePageEnvelope(incidentsRes).items;
-      body.appendChild(el('h4', { style: 'margin:4px 0;', text: `Recent Events (${evItems.length})` }));
+      body.appendChild(el('h4', { style: 'margin:4px 0;', text: translateConsole('console.devices.recent_events', { count: formatNumber(evItems.length) }, `Recent Events (${evItems.length})`) }));
       body.appendChild(el('pre', { className: 'v1-mono-pre', text: JSON.stringify(evItems, null, 2) }));
-      body.appendChild(el('h4', { style: 'margin:4px 0;', text: `Recent Incidents (${incItems.length})` }));
+      body.appendChild(el('h4', { style: 'margin:4px 0;', text: translateConsole('console.devices.recent_incidents', { count: formatNumber(incItems.length) }, `Recent Incidents (${incItems.length})`) }));
       body.appendChild(el('pre', { className: 'v1-mono-pre', text: JSON.stringify(incItems, null, 2) }));
     } catch (err) {
       clearEl(body);
-      body.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErr(err) }));
+      body.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
     }
   }
 
@@ -143,17 +153,27 @@ export function createDevicesController(ctx) {
     root.appendChild(
       el('div', { className: 'v1-page-header' },
         el('div', {},
-          el('h1', { className: 'v1-page-title', text: 'Registered Devices' }),
-          el('p', { className: 'v1-page-sub', text: ctx.caps.deviceWrite ? 'Full device inventory CRUD (Admin).' : 'Read-only device inventory & activity (Analyst).' }),
+          el('h1', { className: 'v1-page-title', text: translateConsole('console.devices.title', null, 'Registered Devices') }),
+          el('p', {
+            className: 'v1-page-sub',
+            text: ctx.caps.deviceWrite
+              ? translateConsole('console.devices.sub_admin', null, 'Full device inventory CRUD (Admin).')
+              : translateConsole('console.devices.sub_readonly', null, 'Read-only device inventory & activity (Analyst).'),
+          }),
         ),
       ),
     );
 
-    const searchIn = el('input', { id: 'v1-dev-search', className: 'nem-input', placeholder: 'Search hostname / IP…', value: state.search });
+    const searchIn = el('input', {
+      id: 'v1-dev-search',
+      className: 'nem-input',
+      placeholder: translateConsole('console.devices.search_placeholder', null, 'Search hostname / IP…'),
+      value: state.search,
+    });
     const enSel = makeSelect('v1-dev-enabled', [
-      { value: '', label: 'All' },
-      { value: 'true', label: 'Enabled' },
-      { value: 'false', label: 'Disabled' },
+      { value: '', label: translateConsole('console.common.all', null, 'All') },
+      { value: 'true', label: translateConsole('console.common.enabled', null, 'Enabled') },
+      { value: 'false', label: translateConsole('console.common.disabled', null, 'Disabled') },
     ], state.enabled);
     const resultsArea = el('div', { id: 'v1-devices-results' });
 
@@ -169,34 +189,37 @@ export function createDevicesController(ctx) {
         });
         const pageData = normalizePageEnvelope(raw, state.page, state.page_size);
         if (pageData.items.length === 0) {
-          resultsArea.appendChild(el('div', { className: 'v1-empty', text: 'No devices found.' }));
+          resultsArea.appendChild(el('div', { className: 'v1-empty', text: translateConsole('console.devices.empty', null, 'No devices found.') }));
           return;
         }
         const table = el('table', { className: 'v1-table' },
           el('thead', {}, el('tr', {},
-            el('th', { text: 'Name' }),
-            el('th', { text: 'Type' }),
-            el('th', { text: 'Vendor' }),
-            el('th', { text: 'Management IP' }),
-            el('th', { text: 'Source Addresses' }),
-            el('th', { text: 'Status' }),
-            el('th', { text: 'Action' }),
+            el('th', { text: translateConsole('console.devices.field_name', null, 'Name') }),
+            el('th', { text: translateConsole('console.devices.col_type', null, 'Type') }),
+            el('th', { text: translateConsole('console.devices.field_vendor', null, 'Vendor') }),
+            el('th', { text: translateConsole('console.devices.field_mgmt_ip', null, 'Management IP') }),
+            el('th', { text: translateConsole('console.devices.col_sources', null, 'Source Addresses') }),
+            el('th', { text: translateConsole('console.filter.status', null, 'Status') }),
+            el('th', { text: translateConsole('console.table.action', null, 'Action') }),
           )),
           el('tbody', {}, ...pageData.items.map((d) => {
             const did = d.device_id;
             const srcs = Array.isArray(d.source_addresses) ? d.source_addresses.join(', ') : '—';
+            const enabledState = d.enabled === false
+              ? translateConsole('console.common.disabled_state', null, 'disabled')
+              : translateConsole('console.common.enabled_state', null, 'enabled');
             return el('tr', {},
               el('td', { text: d.name || d.hostname || '—' }),
               el('td', { text: d.device_type || '—' }),
               el('td', { text: d.vendor || '—' }),
               el('td', { text: d.management_ip || '—' }),
               el('td', { text: srcs || '—' }),
-              el('td', { text: `${d.status || 'unknown'} (${d.enabled === false ? 'disabled' : 'enabled'})` }),
+              el('td', { text: `${d.status || 'unknown'} (${enabledState})` }),
               el('td', {},
                 el('button', {
                   type: 'button',
                   className: 'nem-btn nem-btn-outline nem-btn-sm v1-device-inspect-btn',
-                  text: 'Inspect',
+                  text: translateConsole('console.common.inspect', null, 'Inspect'),
                   onClick: () => openDeviceDrawer(did),
                 }),
               ),
@@ -205,14 +228,14 @@ export function createDevicesController(ctx) {
         );
         resultsArea.appendChild(el('div', { className: 'v1-card' }, el('div', { className: 'v1-table-wrap' }, table)));
       } catch (err) {
-        resultsArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErr(err) }));
+        resultsArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
       }
     }
 
     if (ctx.caps.deviceWrite) {
       const cName = el('input', { id: 'v1-dev-new-name', className: 'nem-input', placeholder: 'edge-rtr-01', required: true });
       const cType = makeSelect('v1-dev-new-type', DEVICE_TYPE_KEYS.map((t) => ({ value: t, label: t })), 'router');
-      const cVendor = makeSelect('v1-dev-new-vendor', [{ value: '', label: 'None' }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], 'cisco');
+      const cVendor = makeSelect('v1-dev-new-vendor', [{ value: '', label: translateConsole('console.common.none', null, 'None') }, ...EVENT_VENDOR_KEYS.map((v) => ({ value: v, label: v }))], 'cisco');
       const cIp = el('input', { id: 'v1-dev-new-ip', className: 'nem-input', placeholder: '10.10.1.1' });
       const cSrc = el('input', { id: 'v1-dev-new-sources', className: 'nem-input', placeholder: '10.10.1.1, 10.10.1.2' });
       const cMsg = el('div', { id: 'v1-dev-create-msg', className: 'v1-page-sub' });
@@ -231,20 +254,20 @@ export function createDevicesController(ctx) {
                 source_addresses: parseAddresses(cSrc.value),
                 enabled: true,
               });
-              cMsg.textContent = 'Device created.';
+              cMsg.textContent = translateConsole('console.devices.created', null, 'Device created.');
               cName.value = '';
               await loadDevices(1);
             } catch (err) {
-              cMsg.textContent = formatErr(err);
+              cMsg.textContent = formatErrorWithRequestId(err);
             }
           },
         },
-          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-name', text: 'New Device Name' }), cName),
-          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-type', text: 'Device Type' }), cType),
-          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-vendor', text: 'Vendor' }), cVendor),
-          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-ip', text: 'Management IP' }), cIp),
-          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-sources', text: 'Source Addresses' }), cSrc),
-          el('button', { type: 'submit', id: 'v1-dev-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Add Device' }),
+          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-name', text: translateConsole('console.devices.new_name', null, 'New Device Name') }), cName),
+          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-type', text: translateConsole('console.devices.field_type', null, 'Device Type') }), cType),
+          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-vendor', text: translateConsole('console.devices.field_vendor', null, 'Vendor') }), cVendor),
+          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-ip', text: translateConsole('console.devices.field_mgmt_ip', null, 'Management IP') }), cIp),
+          el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-new-sources', text: translateConsole('console.devices.new_sources', null, 'Source Addresses') }), cSrc),
+          el('button', { type: 'submit', id: 'v1-dev-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: translateConsole('console.devices.add_btn', null, 'Add Device') }),
           cMsg,
         ),
       );
@@ -260,9 +283,9 @@ export function createDevicesController(ctx) {
           loadDevices(1);
         },
       },
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-search', text: 'Search' }), searchIn),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-enabled', text: 'Enabled' }), enSel),
-        el('button', { type: 'submit', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Filter' }),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-search', text: translateConsole('console.filter.search', null, 'Search') }), searchIn),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-dev-enabled', text: translateConsole('console.common.enabled', null, 'Enabled') }), enSel),
+        el('button', { type: 'submit', className: 'nem-btn nem-btn-primary nem-btn-sm', text: translateConsole('console.devices.filter_btn', null, 'Filter') }),
       ),
     );
     root.appendChild(resultsArea);
@@ -279,8 +302,15 @@ export function createUsersController(ctx) {
     root.appendChild(
       el('div', { className: 'v1-page-header' },
         el('div', {},
-          el('h1', { className: 'v1-page-title', text: 'User Accounts' }),
-          el('p', { className: 'v1-page-sub', text: 'Admin-only account management. Passwords require 12–1024 characters; changing role, enabled, or password revokes all active sessions for that user.' }),
+          el('h1', { className: 'v1-page-title', text: translateConsole('console.users.title', null, 'User Accounts') }),
+          el('p', {
+            className: 'v1-page-sub',
+            text: translateConsole(
+              'console.users.subtitle',
+              null,
+              'Admin-only account management. Passwords require 12–1024 characters; changing role, enabled, or password revokes all active sessions for that user.',
+            ),
+          }),
         ),
       ),
     );
@@ -294,25 +324,31 @@ export function createUsersController(ctx) {
         const raw = await ctx.api.getUsers({ page: 1, page_size: 100 });
         const users = Array.isArray(raw) ? raw : normalizePageEnvelope(raw).items;
         if (users.length === 0) {
-          listArea.appendChild(el('div', { className: 'v1-empty', text: 'No user accounts returned.' }));
+          listArea.appendChild(el('div', { className: 'v1-empty', text: translateConsole('console.users.empty', null, 'No user accounts returned.') }));
           return;
         }
         const table = el('table', { className: 'v1-table' },
           el('thead', {}, el('tr', {},
-            el('th', { text: 'Username' }),
-            el('th', { text: 'Role' }),
-            el('th', { text: 'Enabled' }),
-            el('th', { text: 'New Password (12–1024)' }),
-            el('th', { text: 'Action' }),
+            el('th', { text: translateConsole('console.users.col_username', null, 'Username') }),
+            el('th', { text: translateConsole('console.users.col_role', null, 'Role') }),
+            el('th', { text: translateConsole('console.users.col_enabled', null, 'Enabled') }),
+            el('th', { text: translateConsole('console.users.col_new_pwd', null, 'New Password (12–1024)') }),
+            el('th', { text: translateConsole('console.table.action', null, 'Action') }),
           )),
           el('tbody', {}, ...users.map((u) => {
             const roleSel = makeSelect(`v1-user-role-${u.username}`, [
-              { value: 'admin', label: 'admin' },
-              { value: 'analyst', label: 'analyst' },
-              { value: 'viewer', label: 'viewer' },
+              { value: 'admin', label: getRoleLabel('admin') },
+              { value: 'analyst', label: getRoleLabel('analyst') },
+              { value: 'viewer', label: getRoleLabel('viewer') },
             ], u.role);
             const enChk = el('input', { type: 'checkbox', className: 'nem-checkbox', checked: u.enabled !== false });
-            const pwdIn = el('input', { type: 'password', className: 'nem-input', placeholder: 'Optional (12–1024 chars)', minlength: 12, maxlength: 1024 });
+            const pwdIn = el('input', {
+              type: 'password',
+              className: 'nem-input',
+              placeholder: translateConsole('console.users.pwd_optional_placeholder', null, 'Optional (12–1024 chars)'),
+              minlength: 12,
+              maxlength: 1024,
+            });
             return el('tr', {},
               el('td', { text: u.username }),
               el('td', {}, roleSel),
@@ -322,12 +358,12 @@ export function createUsersController(ctx) {
                 el('button', {
                   type: 'button',
                   className: 'nem-btn nem-btn-outline nem-btn-sm',
-                  text: 'Save',
+                  text: translateConsole('console.users.save_btn', null, 'Save'),
                   onClick: async () => {
                     const pwd = pwdIn.value;
                     if (pwd && (pwd.length < 12 || pwd.length > 1024)) {
                       statusBox.className = 'v1-banner v1-banner--error';
-                      statusBox.textContent = 'Password must be between 12 and 1024 characters.';
+                      statusBox.textContent = translateConsole('console.users.pwd_length_error', null, 'Password must be between 12 and 1024 characters.');
                       return;
                     }
                     try {
@@ -338,11 +374,15 @@ export function createUsersController(ctx) {
                       });
                       pwdIn.value = '';
                       statusBox.className = 'v1-banner v1-banner--info';
-                      statusBox.textContent = `Updated ${u.username}. All active sessions for ${u.username} have been revoked.`;
+                      statusBox.textContent = translateConsole(
+                        'console.users.updated',
+                        { username: u.username },
+                        `Updated ${u.username}. All active sessions for ${u.username} have been revoked.`,
+                      );
                       await loadUsers();
                     } catch (err) {
                       statusBox.className = 'v1-banner v1-banner--error';
-                      statusBox.textContent = formatErr(err);
+                      statusBox.textContent = formatErrorWithRequestId(err);
                     }
                   },
                 }),
@@ -352,17 +392,23 @@ export function createUsersController(ctx) {
         );
         listArea.appendChild(el('div', { className: 'v1-card' }, el('div', { className: 'v1-table-wrap' }, table)));
       } catch (err) {
-        listArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErr(err) }));
+        listArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
       }
     }
 
     const newU = el('input', { id: 'v1-user-new-name', className: 'nem-input', placeholder: 'ops.analyst', required: true });
     const newRole = makeSelect('v1-user-new-role', [
-      { value: 'viewer', label: 'viewer' },
-      { value: 'analyst', label: 'analyst' },
-      { value: 'admin', label: 'admin' },
+      { value: 'viewer', label: getRoleLabel('viewer') },
+      { value: 'analyst', label: getRoleLabel('analyst') },
+      { value: 'admin', label: getRoleLabel('admin') },
     ], 'analyst');
-    const newPwd = el('input', { id: 'v1-user-new-pwd', type: 'password', className: 'nem-input', placeholder: 'Min 12 chars', required: true });
+    const newPwd = el('input', {
+      id: 'v1-user-new-pwd',
+      type: 'password',
+      className: 'nem-input',
+      placeholder: translateConsole('console.users.pwd_min_placeholder', null, 'Min 12 chars'),
+      required: true,
+    });
 
     root.appendChild(
       el('form', {
@@ -374,25 +420,25 @@ export function createUsersController(ctx) {
           newPwd.value = '';
           if (password.length < 12 || password.length > 1024) {
             statusBox.className = 'v1-banner v1-banner--error';
-            statusBox.textContent = 'Password must be between 12 and 1024 characters.';
+            statusBox.textContent = translateConsole('console.users.pwd_length_error', null, 'Password must be between 12 and 1024 characters.');
             return;
           }
           try {
             await ctx.api.createUser({ username: newU.value.trim(), role: newRole.value, password });
             newU.value = '';
             statusBox.className = 'v1-banner v1-banner--info';
-            statusBox.textContent = 'User created.';
+            statusBox.textContent = translateConsole('console.users.created', null, 'User created.');
             await loadUsers();
           } catch (err) {
             statusBox.className = 'v1-banner v1-banner--error';
-            statusBox.textContent = formatErr(err);
+            statusBox.textContent = formatErrorWithRequestId(err);
           }
         },
       },
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-user-new-name', text: 'Username' }), newU),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-user-new-role', text: 'Role' }), newRole),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-user-new-pwd', text: 'Password (12–1024)' }), newPwd),
-        el('button', { type: 'submit', id: 'v1-user-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Create User' }),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-user-new-name', text: translateConsole('console.users.col_username', null, 'Username') }), newU),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-user-new-role', text: translateConsole('console.users.col_role', null, 'Role') }), newRole),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-user-new-pwd', text: translateConsole('console.users.pwd_label', null, 'Password (12–1024)') }), newPwd),
+        el('button', { type: 'submit', id: 'v1-user-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: translateConsole('console.users.create_btn', null, 'Create User') }),
       ),
     );
     root.appendChild(statusBox);
@@ -410,8 +456,8 @@ export function createRulesController(ctx) {
     root.appendChild(
       el('div', { className: 'v1-page-header' },
         el('div', {},
-          el('h1', { className: 'v1-page-title', text: 'Correlation Rules' }),
-          el('p', { className: 'v1-page-sub', text: 'Create, validate, and simulate correlation rules. Built-in rules cannot be deleted.' }),
+          el('h1', { className: 'v1-page-title', text: translateConsole('console.rules.title', null, 'Correlation Rules') }),
+          el('p', { className: 'v1-page-sub', text: translateConsole('console.rules.subtitle', null, 'Create, validate, and simulate correlation rules. Built-in rules cannot be deleted.') }),
         ),
       ),
     );
@@ -426,17 +472,17 @@ export function createRulesController(ctx) {
         const raw = await ctx.api.getRules();
         const rules = Array.isArray(raw) ? raw : normalizePageEnvelope(raw).items;
         if (rules.length === 0) {
-          listArea.appendChild(el('div', { className: 'v1-empty', text: 'No correlation rules found.' }));
+          listArea.appendChild(el('div', { className: 'v1-empty', text: translateConsole('console.rules.empty', null, 'No correlation rules found.') }));
           return;
         }
         const table = el('table', { className: 'v1-table' },
           el('thead', {}, el('tr', {},
-            el('th', { text: 'Rule ID' }),
-            el('th', { text: 'Name' }),
-            el('th', { text: 'Origin' }),
-            el('th', { text: 'Severity / Category' }),
-            el('th', { text: 'Enabled' }),
-            el('th', { text: 'Actions' }),
+            el('th', { text: translateConsole('console.rules.col_id', null, 'Rule ID') }),
+            el('th', { text: translateConsole('console.rules.col_name', null, 'Name') }),
+            el('th', { text: translateConsole('console.rules.col_origin', null, 'Origin') }),
+            el('th', { text: translateConsole('console.rules.col_sev_cat', null, 'Severity / Category') }),
+            el('th', { text: translateConsole('console.common.enabled', null, 'Enabled') }),
+            el('th', { text: translateConsole('console.table.actions', null, 'Actions') }),
           )),
           el('tbody', {}, ...rules.map((r) => {
             const rid = r.id;
@@ -447,12 +493,16 @@ export function createRulesController(ctx) {
               el('td', { text: def.name || def.scope || rid }),
               el('td', {}, el('span', { className: 'v1-pill', text: isBuiltIn ? 'built_in' : 'custom' })),
               el('td', { text: `${def.severity || '—'} / ${def.category || '—'}` }),
-              el('td', { text: r.enabled === false ? 'disabled' : 'enabled' }),
+              el('td', {
+                text: r.enabled === false
+                  ? translateConsole('console.common.disabled_state', null, 'disabled')
+                  : translateConsole('console.common.enabled_state', null, 'enabled'),
+              }),
               el('td', { style: 'display:flex; gap:6px; flex-wrap:wrap;' },
                 el('button', {
                   type: 'button',
                   className: 'nem-btn nem-btn-outline nem-btn-sm v1-rule-validate-btn',
-                  text: 'Validate',
+                  text: translateConsole('console.rules.validate_btn', null, 'Validate'),
                   onClick: async () => {
                     try {
                       const res = await ctx.api.validateRule(rid);
@@ -460,14 +510,14 @@ export function createRulesController(ctx) {
                       outputPre.textContent = JSON.stringify(res, null, 2);
                     } catch (err) {
                       statusBox.className = 'v1-banner v1-banner--error';
-                      statusBox.textContent = formatErr(err);
+                      statusBox.textContent = formatErrorWithRequestId(err);
                     }
                   },
                 }),
                 el('button', {
                   type: 'button',
                   className: 'nem-btn nem-btn-outline nem-btn-sm v1-rule-test-btn',
-                  text: 'Test',
+                  text: translateConsole('console.rules.test_btn', null, 'Test'),
                   onClick: async () => {
                     try {
                       const res = await ctx.api.testRule(rid, { events: [] });
@@ -475,24 +525,26 @@ export function createRulesController(ctx) {
                       outputPre.textContent = JSON.stringify(res, null, 2);
                     } catch (err) {
                       statusBox.className = 'v1-banner v1-banner--error';
-                      statusBox.textContent = formatErr(err);
+                      statusBox.textContent = formatErrorWithRequestId(err);
                     }
                   },
                 }),
                 el('button', {
                   type: 'button',
                   className: 'nem-btn nem-btn-outline nem-btn-sm v1-rule-delete-btn',
-                  text: isBuiltIn ? 'Built-in (Locked)' : 'Delete',
+                  text: isBuiltIn
+                    ? translateConsole('console.rules.builtin_locked', null, 'Built-in (Locked)')
+                    : translateConsole('console.rules.delete_btn', null, 'Delete'),
                   disabled: isBuiltIn,
                   onClick: async () => {
                     try {
                       await ctx.api.deleteRule(rid);
                       statusBox.className = 'v1-banner v1-banner--info';
-                      statusBox.textContent = `Rule ${rid} deactivated.`;
+                      statusBox.textContent = translateConsole('console.rules.deactivated', { id: rid }, `Rule ${rid} deactivated.`);
                       await loadRules();
                     } catch (err) {
                       statusBox.className = 'v1-banner v1-banner--error';
-                      statusBox.textContent = formatErr(err);
+                      statusBox.textContent = formatErrorWithRequestId(err);
                     }
                   },
                 }),
@@ -502,7 +554,7 @@ export function createRulesController(ctx) {
         );
         listArea.appendChild(el('div', { className: 'v1-card' }, el('div', { className: 'v1-table-wrap' }, table)));
       } catch (err) {
-        listArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErr(err) }));
+        listArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
       }
     }
 
@@ -534,21 +586,21 @@ export function createRulesController(ctx) {
             rId.value = '';
             rName.value = '';
             statusBox.className = 'v1-banner v1-banner--info';
-            statusBox.textContent = 'Rule created.';
+            statusBox.textContent = translateConsole('console.rules.created', null, 'Rule created.');
             await loadRules();
           } catch (err) {
             statusBox.className = 'v1-banner v1-banner--error';
-            statusBox.textContent = formatErr(err);
+            statusBox.textContent = formatErrorWithRequestId(err);
           }
         },
       },
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-id', text: 'Rule ID' }), rId),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-name', text: 'Rule Name' }), rName),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-sev', text: 'Severity' }), rSev),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-cat', text: 'Category' }), rCat),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-event-type', text: 'Event Type' }), rEvType),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-group-by', text: 'Group By' }), rGroupBy),
-        el('button', { type: 'submit', id: 'v1-rule-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Create Rule' }),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-id', text: translateConsole('console.rules.col_id', null, 'Rule ID') }), rId),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-name', text: translateConsole('console.rules.rule_name', null, 'Rule Name') }), rName),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-sev', text: translateConsole('console.filter.severity', null, 'Severity') }), rSev),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-cat', text: translateConsole('console.filter.category', null, 'Category') }), rCat),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-event-type', text: translateConsole('console.filter.event_type', null, 'Event Type') }), rEvType),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-rule-new-group-by', text: translateConsole('console.rules.group_by', null, 'Group By') }), rGroupBy),
+        el('button', { type: 'submit', id: 'v1-rule-create-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: translateConsole('console.rules.create_btn', null, 'Create Rule') }),
       ),
     );
     root.appendChild(statusBox);
@@ -569,24 +621,34 @@ export function createAuditLogsController(ctx) {
     root.appendChild(
       el('div', { className: 'v1-page-header' },
         el('div', {},
-          el('h1', { className: 'v1-page-title', text: 'Audit Logs' }),
-          el('p', { className: 'v1-page-sub', text: 'Immutable operator activity log filtered by time window, action, actor, and outcome.' }),
+          el('h1', { className: 'v1-page-title', text: translateConsole('console.audit.title', null, 'Audit Logs') }),
+          el('p', { className: 'v1-page-sub', text: translateConsole('console.audit.subtitle', null, 'Immutable operator activity log filtered by time window, action, actor, and outcome.') }),
         ),
       ),
     );
 
     const periodSel = makeSelect('v1-audit-period', [
-      { value: 'daily', label: 'Daily' },
-      { value: 'weekly', label: 'Weekly' },
-      { value: 'monthly', label: 'Monthly' },
-      { value: 'custom', label: 'Custom UTC' },
+      { value: 'daily', label: translateConsole('console.filter.period_daily', null, 'Daily') },
+      { value: 'weekly', label: translateConsole('console.filter.period_weekly', null, 'Weekly') },
+      { value: 'monthly', label: translateConsole('console.filter.period_monthly', null, 'Monthly') },
+      { value: 'custom', label: translateConsole('console.filter.period_custom', null, 'Custom UTC') },
     ], state.period);
     const startIn = el('input', { id: 'v1-audit-start', className: 'nem-input', placeholder: '2026-12-01T00:00:00Z', value: state.start });
     const endIn = el('input', { id: 'v1-audit-end', className: 'nem-input', placeholder: '2026-12-07T00:00:00Z', value: state.end });
-    const actionIn = el('input', { id: 'v1-audit-action', className: 'nem-input', placeholder: 'action', value: state.action });
-    const actorIn = el('input', { id: 'v1-audit-actor', className: 'nem-input', placeholder: 'actor', value: state.actor });
+    const actionIn = el('input', {
+      id: 'v1-audit-action',
+      className: 'nem-input',
+      placeholder: translateConsole('console.audit.action_placeholder', null, 'action'),
+      value: state.action,
+    });
+    const actorIn = el('input', {
+      id: 'v1-audit-actor',
+      className: 'nem-input',
+      placeholder: translateConsole('console.audit.actor_placeholder', null, 'actor'),
+      value: state.actor,
+    });
     const outcomeSel = makeSelect('v1-audit-outcome', [
-      { value: '', label: 'All outcomes' },
+      { value: '', label: translateConsole('console.audit.all_outcomes', null, 'All outcomes') },
       { value: 'success', label: 'success' },
       { value: 'failure', label: 'failure' },
     ], state.outcome);
@@ -610,17 +672,17 @@ export function createAuditLogsController(ctx) {
         });
         const pageData = normalizePageEnvelope(raw, state.page, state.page_size);
         if (pageData.items.length === 0) {
-          listArea.appendChild(el('div', { className: 'v1-empty', text: 'No audit log entries found.' }));
+          listArea.appendChild(el('div', { className: 'v1-empty', text: translateConsole('console.audit.empty', null, 'No audit log entries found.') }));
           return;
         }
         const table = el('table', { className: 'v1-table' },
           el('thead', {}, el('tr', {},
-            el('th', { text: 'Timestamp' }),
-            el('th', { text: 'Actor' }),
-            el('th', { text: 'Action' }),
-            el('th', { text: 'Outcome' }),
-            el('th', { text: 'Resource' }),
-            el('th', { text: 'Request ID' }),
+            el('th', { text: translateConsole('console.table.timestamp', null, 'Timestamp') }),
+            el('th', { text: translateConsole('console.audit.col_actor', null, 'Actor') }),
+            el('th', { text: translateConsole('console.audit.col_action', null, 'Action') }),
+            el('th', { text: translateConsole('console.audit.col_outcome', null, 'Outcome') }),
+            el('th', { text: translateConsole('console.audit.col_resource', null, 'Resource') }),
+            el('th', { text: translateConsole('console.audit.col_request_id', null, 'Request ID') }),
           )),
           el('tbody', {}, ...pageData.items.map((log) =>
             el('tr', {},
@@ -635,7 +697,7 @@ export function createAuditLogsController(ctx) {
         );
         listArea.appendChild(el('div', { className: 'v1-card' }, el('div', { className: 'v1-table-wrap' }, table)));
       } catch (err) {
-        listArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErr(err) }));
+        listArea.appendChild(el('div', { className: 'v1-banner v1-banner--error', text: formatErrorWithRequestId(err) }));
       }
     }
 
@@ -657,13 +719,13 @@ export function createAuditLogsController(ctx) {
           loadLogs();
         },
       },
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-period', text: 'Period' }), periodSel),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-start', text: 'Start (UTC)' }), startIn),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-end', text: 'End (UTC)' }), endIn),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-action', text: 'Action' }), actionIn),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-actor', text: 'Actor' }), actorIn),
-        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-outcome', text: 'Outcome' }), outcomeSel),
-        el('button', { type: 'submit', id: 'v1-audit-apply-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: 'Filter Audit Logs' }),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-period', text: translateConsole('console.filter.period', null, 'Period') }), periodSel),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-start', text: translateConsole('console.filter.start_utc', null, 'Start (UTC)') }), startIn),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-end', text: translateConsole('console.filter.end_utc', null, 'End (UTC)') }), endIn),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-action', text: translateConsole('console.audit.col_action', null, 'Action') }), actionIn),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-actor', text: translateConsole('console.audit.col_actor', null, 'Actor') }), actorIn),
+        el('div', { className: 'v1-field' }, el('label', { for: 'v1-audit-outcome', text: translateConsole('console.audit.col_outcome', null, 'Outcome') }), outcomeSel),
+        el('button', { type: 'submit', id: 'v1-audit-apply-btn', className: 'nem-btn nem-btn-primary nem-btn-sm', text: translateConsole('console.audit.filter_btn', null, 'Filter Audit Logs') }),
       ),
     );
     root.appendChild(listArea);

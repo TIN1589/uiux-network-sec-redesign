@@ -32,8 +32,11 @@ venv.bak/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Editor & IDE settings
+.obsidian/
 .vscode/
 .idea/
 *.sublime-project
@@ -46,6 +49,7 @@ venv.bak/
 *.backup
 *~
 *.tmp
+docs/superpowers/
 
 # Operating System files
 .DS_Store
@@ -64,11 +68,14 @@ AGENTS.md
 .pytest_temp_cache/
 .pytest_basetemp/
 .ruff_cache/
+.coverage
+.coverage.*
 graphify-out/
 scripts/*
 !scripts/generate_sprint2_evidence.py
 !scripts/run_manual_acceptance.py
 !scripts/manage_auth.py
+!scripts/build_i18n_catalog.py
 evidence/
 .evidence/
 test-results/
@@ -81,6 +88,7 @@ playwright-report/
 scratch
 
 # Runtime authentication database and SQLite sidecars
+*.db
 data/*.sqlite3
 data/*.sqlite3-*
 

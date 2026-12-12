@@ -122,6 +122,7 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: 8px;
     width: 100%;
   }
 
@@ -212,7 +213,7 @@
       z-index: 10;
     }
 
-    .auth-panel__top-bar {
+    .auth-panel__top-bar .status-pill {
       display: none;
     }
 
@@ -515,6 +516,36 @@
     height: 7px;
     border-radius: 50%;
     background-color: var(--ok-dot);
+  }
+
+  .public-lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 9999px;
+    background-color: var(--paper-2);
+    border: 1px solid var(--field-border);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .public-lang-toggle:hover {
+    background-color: #DEDCD2;
+    border-color: #8E8D84;
+  }
+
+  .public-lang-toggle:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 
   /* Tieu de va mo ta khoi dang nhap */
@@ -944,6 +975,20 @@ html[data-theme="dark"] .status-pill {
   background-color: #202327;
   color: #F1F0EB;
   border: 1px solid #2C3036;
+}
+
+html[data-theme="dark"] .public-lang-toggle {
+  background-color: #202327;
+  color: #F1F0EB;
+  border: 1px solid #2C3036;
+}
+
+html[data-theme="dark"] .public-lang-toggle:hover {
+  background-color: #2C3036;
+}
+
+html[data-theme="dark"] .public-lang-toggle:focus-visible {
+  outline-color: #F1F0EB;
 }
 
 html[data-theme="dark"] .auth-header__title {

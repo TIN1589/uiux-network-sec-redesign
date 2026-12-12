@@ -77,3 +77,49 @@ def test_passkey_client_assets_are_local_modules_with_no_embedded_secret():
     assert "X-CSRF-Token" in webauthn_client
     assert "innerHTML = credential" not in manager
     assert "vnpt-nem-2026" not in webauthn_client + manager + signin
+
+
+def test_signin_page_passkey_button_translates_in_vi(client: TestClient):
+    client.cookies.set("nem_lang", "vi")
+    response = client.get("/login")
+
+    assert response.status_code == 200
+    assert 'id="passkey-signin-btn"' in response.text
+    assert "Đăng nhập bằng passkey" in response.text
+    assert "Đang chờ passkey của bạn..." in response.text
+
+
+def test_authenticated_shell_renders_passkey_manager_in_vi(client: TestClient):
+    _login(client)
+    client.cookies.set("nem_lang", "vi")
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Passkey &amp; thiết bị tin cậy" in response.text
+    assert "Passkey đã đăng ký" in response.text
+    assert "Thêm passkey" in response.text
+    assert "Mật khẩu hiện tại" in response.text
+    assert "Đang tải danh sách passkey..." in response.text
+
+
+def test_auth_passkey_js_uses_nemi18n_without_unsafe_innerhtml():
+    root = Path(__file__).resolve().parents[1]
+    for rel_path in (
+        "static/js/passkey-manager.js",
+        "static/js/signin.js",
+        "static/js/password-toggle.js",
+        "static/js/webauthn-client.js",
+    ):
+        source = (root / rel_path).read_text(encoding="utf-8")
+        assert "NEMI18n" in source, f"{rel_path} must integrate NEMI18n"
+
+    for rel_path in (
+        "static/js/caps-lock.js",
+        "static/js/demo-accounts.js",
+        "static/js/passkey-manager.js",
+        "static/js/password-toggle.js",
+        "static/js/webauthn-client.js",
+        "static/js/signin.js",
+    ):
+        source = (root / rel_path).read_text(encoding="utf-8")
+        assert "innerHTML" not in source, f"{rel_path} must not assign innerHTML"

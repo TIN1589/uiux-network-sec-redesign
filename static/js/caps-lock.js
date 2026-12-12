@@ -8,6 +8,13 @@
  *
  * @param {HTMLElement|Document} root - Phạm vi lắng nghe sự kiện nhập phím.
  */
+function t(key, fallback) {
+  if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.t === 'function') {
+    return window.NEMI18n.t(key);
+  }
+  return fallback;
+}
+
 export function initCapsLockHint(root = document) {
   const updateHint = (input, isCapsLockOn) => {
     const field = input.closest('.auth-field');
@@ -16,6 +23,7 @@ export function initCapsLockHint(root = document) {
     if (!hint) return;
 
     if (isCapsLockOn) {
+      hint.textContent = t('auth.caps_lock_on', 'Caps Lock is on');
       hint.removeAttribute('hidden');
     } else {
       hint.setAttribute('hidden', '');

@@ -10,6 +10,13 @@ import { initDemoAccounts } from './demo-accounts.js';
 import { startFeeds } from './feed-scheduler.js';
 import { authenticateWithPasskey, isWebAuthnAvailable } from './webauthn-client.js';
 
+function t(key, fallback, params) {
+  if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.t === 'function') {
+    return window.NEMI18n.t(key, params);
+  }
+  return fallback;
+}
+
 function showPasskeyFeedback(message) {
   const feedback = document.getElementById('auth-feedback');
   if (!feedback) return;
@@ -46,7 +53,7 @@ async function signInWithPasskey() {
     await authenticateWithPasskey(remember);
     window.location.assign('/');
   } catch (error) {
-    showPasskeyFeedback(error.message || 'Passkey sign-in failed');
+    showPasskeyFeedback(error.message || t('passkey.err_signin_failed', 'Passkey sign-in failed'));
     setPasskeyRequestState(false);
   }
 }
@@ -57,7 +64,7 @@ function initPasskeySignIn() {
   if (!isWebAuthnAvailable()) {
     button.dataset.passkeyUnavailable = 'true';
     button.disabled = true;
-    button.title = 'Passkeys are not supported by this browser';
+    button.title = t('passkey.unsupported', 'Passkeys are not supported by this browser');
     return;
   }
   button.addEventListener('click', () => void signInWithPasskey());
@@ -126,6 +133,16 @@ async function reconcileHistoryRestore(event) {
   }
 }
 
+function initPublicLangToggle() {
+  const langBtn = document.getElementById('public-lang-toggle');
+  if (!langBtn || !window.NEMI18n) return;
+  langBtn.addEventListener('click', () => {
+    const nextLang = window.NEMI18n.getLang() === 'vi' ? 'en' : 'vi';
+    // Reload so SSR sign-in shell, <html lang>, and HTMX feed fragments render in one language.
+    window.NEMI18n.setLang(nextLang);
+  });
+}
+
 // Khởi chạy các tương tác giao diện sau khi DOM sẵn sàng
 document.addEventListener('DOMContentLoaded', () => {
   initPasswordToggle();
@@ -133,6 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDemoAccounts();
   startFeeds();
   initPasskeySignIn();
+  initPublicLangToggle();
 });
 
 window.addEventListener('pageshow', (event) => {

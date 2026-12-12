@@ -25,6 +25,126 @@ export const DEVICE_STATUS_KEYS = ['active', 'stale', 'unknown', 'disabled'];
 
 const MAX_RANGE_MS = 90 * 24 * 60 * 60 * 1000;
 
+function getI18n() {
+  return typeof window !== 'undefined' && window.NEMI18n ? window.NEMI18n : null;
+}
+
+/**
+ * Return active console UI language ('en' or 'vi'), defaulting to 'en' outside the browser.
+ * @returns {'en'|'vi'}
+ */
+export function getConsoleLang() {
+  const i18n = getI18n();
+  if (i18n && typeof i18n.getLang === 'function') {
+    return i18n.getLang() === 'vi' ? 'vi' : 'en';
+  }
+  return 'en';
+}
+
+/**
+ * Return BCP-47 locale tag for the active console language.
+ * @returns {'vi-VN'|'en-US'}
+ */
+export function getConsoleLocale() {
+  return getConsoleLang() === 'vi' ? 'vi-VN' : 'en-US';
+}
+
+/**
+ * Translate a console catalog key via NEMI18n with safe parameter interpolation and English fallback.
+ * @param {string} key
+ * @param {Record<string, any>|null} [params]
+ * @param {string} [fallback]
+ * @returns {string}
+ */
+export function translateConsole(key, params = null, fallback = '') {
+  const i18n = getI18n();
+  if (i18n && typeof i18n.t === 'function') {
+    const translated = i18n.t(key, params || undefined);
+    if (translated !== key) return translated;
+  }
+  const template = fallback || key;
+  if (!params || typeof params !== 'object') return String(template);
+  return String(template).replace(/\{(\w+)\}/g, (match, name) => (
+    Object.prototype.hasOwnProperty.call(params, name) && params[name] !== undefined && params[name] !== null
+      ? String(params[name])
+      : match
+  ));
+}
+
+/**
+ * Format a numeric value using the active console locale.
+ * @param {number|string|null|undefined} value
+ * @returns {string}
+ */
+export function formatNumber(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return '—';
+  }
+  const num = Number(value);
+  const i18n = getI18n();
+  if (i18n && typeof i18n.formatNumber === 'function') {
+    return i18n.formatNumber(num);
+  }
+  if (typeof Intl !== 'undefined' && typeof Intl.NumberFormat === 'function') {
+    return new Intl.NumberFormat(getConsoleLocale()).format(num);
+  }
+  return String(num);
+}
+
+/**
+ * Translate API errors by status/network condition without mutating server validation payloads.
+ * @param {any} err
+ * @param {{ isLogin?: boolean }} [options]
+ * @returns {string}
+ */
+export function formatApiErrorMessage(err, options = {}) {
+  const fallback = translateConsole('console.common.request_failed', null, 'Request failed.');
+  if (!err) {
+    return fallback;
+  }
+  if (
+    err.degraded
+    && err.status === 503
+    && !err.requestId
+    && err.message === 'Network connection failed. Check API server availability.'
+  ) {
+    return translateConsole('console.error.network', null, err.message);
+  }
+  if (options && options.isLogin && err.status === 401) {
+    if (getConsoleLang() === 'vi') {
+      return translateConsole('auth.err_invalid_credentials', null, 'Tên đăng nhập hoặc mật khẩu không đúng');
+    }
+    return (typeof err.rawDetail === 'string' && err.rawDetail)
+      || translateConsole('auth.err_invalid_credentials', null, 'Invalid username or password');
+  }
+  if (err.status === 401) {
+    return translateConsole('console.error.401', null, err.message || 'Session expired or revoked. Please sign in again.');
+  }
+  // In English mode, preserve server-provided detail strings across 403 and mapped status codes.
+  if (getConsoleLang() === 'en' && err.rawDetail) {
+    return err.message || fallback;
+  }
+  if (err.status === 403) {
+    return translateConsole('console.error.403', null, err.message || 'Your account does not have permission for this operation.');
+  }
+  const mappedStatuses = [400, 404, 409, 413, 422, 429, 502, 503];
+  if (mappedStatuses.includes(err.status)) {
+    const key = err.status === 502 ? '503' : String(err.status);
+    return translateConsole(`console.error.${key}`, null, err.message || fallback);
+  }
+  return err.message || fallback;
+}
+
+/**
+ * Format an API error together with X-Request-ID when available.
+ * @param {any} err
+ * @returns {string}
+ */
+export function formatErrorWithRequestId(err) {
+  const base = formatApiErrorMessage(err);
+  return err && err.requestId ? `${base} (X-Request-ID: ${err.requestId})` : base;
+}
+
 /**
  * Create a DOM element safely using textContent only for text nodes.
  * @param {string} tag
@@ -88,13 +208,14 @@ export function formatMeanResolution(seconds) {
     return '—';
   }
   const total = Math.max(0, Math.round(Number(seconds)));
-  if (total < 60) return `${total}s`;
+  const isVi = getConsoleLang() === 'vi';
+  if (total < 60) return `${total}${isVi ? ' giây' : 's'}`;
   const mins = Math.floor(total / 60);
   const remSec = total % 60;
-  if (mins < 60) return `${mins}m ${remSec}s`;
+  if (mins < 60) return isVi ? `${mins} phút ${remSec} giây` : `${mins}m ${remSec}s`;
   const hours = Math.floor(mins / 60);
   const remMin = mins % 60;
-  return `${hours}h ${remMin}m`;
+  return isVi ? `${hours} giờ ${remMin} phút` : `${hours}h ${remMin}m`;
 }
 
 /**
@@ -107,6 +228,13 @@ export function formatLinkAvailability(value) {
     return 'N/A';
   }
   const num = Number(value);
+  if (typeof Intl !== 'undefined' && typeof Intl.NumberFormat === 'function') {
+    const formatted = new Intl.NumberFormat(getConsoleLocale(), {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(num);
+    return `${formatted}%`;
+  }
   return `${num.toFixed(2)}%`;
 }
 
@@ -132,7 +260,7 @@ export function normalizeCounts(rawMap, expectedKeys) {
 }
 
 /**
- * Format an ISO timestamp in UTC + Asia/Ho_Chi_Minh display helper.
+ * Format an ISO timestamp in Asia/Ho_Chi_Minh (GMT+7) using active UI locale.
  * @param {string|null|undefined} isoStr
  * @returns {string}
  */
@@ -140,6 +268,26 @@ export function formatTimestamp(isoStr) {
   if (!isoStr) return '—';
   const dt = new Date(isoStr);
   if (Number.isNaN(dt.getTime())) return String(isoStr);
+  const lang = getConsoleLang();
+  const locale = lang === 'vi' ? 'vi-VN' : 'en-US';
+  if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+    const opts = {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    };
+    if (lang === 'vi') {
+      return `${new Intl.DateTimeFormat(locale, opts).format(dt)} GMT+7`;
+    }
+    const parts = new Intl.DateTimeFormat(locale, opts).formatToParts(dt);
+    const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second} GMT+7`;
+  }
   return dt.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
 }
 
@@ -171,15 +319,25 @@ export function buildTimeRangeParams({ period = 'daily', start = null, end = nul
   if (!startUtc || !endUtc) {
     return {
       period: cleanPeriod,
-      error: 'Custom time window requires valid start and end timestamps (RFC 3339 UTC).',
+      error: translateConsole(
+        'console.time.range_required',
+        null,
+        'Custom time window requires valid start and end timestamps (RFC 3339 UTC).',
+      ),
     };
   }
   const diff = new Date(endUtc).getTime() - new Date(startUtc).getTime();
   if (diff <= 0) {
-    return { period: cleanPeriod, error: 'End timestamp must be after start timestamp.' };
+    return {
+      period: cleanPeriod,
+      error: translateConsole('console.time.end_after_start', null, 'End timestamp must be after start timestamp.'),
+    };
   }
   if (diff > MAX_RANGE_MS) {
-    return { period: cleanPeriod, error: 'Time range cannot exceed 90 days.' };
+    return {
+      period: cleanPeriod,
+      error: translateConsole('console.time.max_90d', null, 'Time range cannot exceed 90 days.'),
+    };
   }
   return { period: 'custom', start: startUtc, end: endUtc };
 }

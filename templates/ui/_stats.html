@@ -1,7 +1,7 @@
 {# Bộ chỉ số thống kê hiệu năng trên panel tối #}
-<div class="auth-stats stats" role="group" aria-label="Key Performance Indicators">
+<div class="auth-stats stats" role="group" aria-label="{{ t('login_stats.aria_group') }}">
   <div class="auth-stat-col">
-    <span class="auth-stat__label">Alerts · 24h</span>
+    <span class="auth-stat__label">{{ t('login_stats.alerts_24h') }}</span>
     <span class="auth-stat__value">{{ stats.alerts_24h if stats is defined and stats.alerts_24h is defined else 128 }}</span>
   </div>
   <div class="auth-stat-col">
@@ -9,7 +9,7 @@
     <span class="auth-stat__value auth-stat__value--warn">{{ stats.critical if stats is defined and stats.critical is defined else 4 }}</span>
   </div>
   <div class="auth-stat-col">
-    <span class="auth-stat__label">Devices Online</span>
+    <span class="auth-stat__label">{{ t('login_stats.devices_online') }}</span>
     <span class="auth-stat__value">{{ stats.devices_online if stats is defined and stats.devices_online is defined else 42 }}</span>
   </div>
 </div>

@@ -4,9 +4,9 @@
 <div class="nem-card nem-card-pad">
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
     <div>
-      <h2 class="nem-card-title">Detections</h2>
+      <h2 class="nem-card-title">{{ t('alerts.table.title') }}</h2>
       <p id="al-events-found-sub" style="font-size: 12px; color: var(--color-text-muted); margin-top: 2px;">
-        Showing {{ alerts | length }} matching alerts
+        {{ t('alerts.table.showing_count', count=alerts | length) }}
       </p>
     </div>
   </div>
@@ -17,39 +17,41 @@
       <thead>
         <tr>
           <th scope="col" style="width: 36px;">
-            <input type="checkbox" id="al-select-all" data-min-role="tier1" aria-label="Select all matching alerts"
+            <input type="checkbox" id="al-select-all" data-min-role="tier1" aria-label="{{ t('alerts.table.select_all_aria') }}"
                    onchange="toggleSelectAllAlerts(this.checked)" class="nem-checkbox" />
           </th>
-          <th scope="col" style="width: 90px;">SEVERITY</th>
-          <th scope="col" style="min-width: 280px;">DETECTION</th>
-          <th scope="col" style="width: 150px;">SOURCE / DESTINATION</th>
-          <th scope="col" style="width: 170px; min-width: 170px;">ASSET</th>
-          <th scope="col" style="width: 130px;">OBSERVED</th>
+          <th scope="col" style="width: 90px;">{{ t('alerts.table.col_severity') }}</th>
+          <th scope="col" style="min-width: 280px;">{{ t('alerts.table.col_detection') }}</th>
+          <th scope="col" style="width: 150px;">{{ t('alerts.table.col_src_dst') }}</th>
+          <th scope="col" style="width: 170px; min-width: 170px;">{{ t('alerts.table.col_asset') }}</th>
+          <th scope="col" style="width: 130px;">{{ t('alerts.table.col_observed') }}</th>
           <!-- B13: Mo rong cot STATE tu 110px len 135px de chip dai khong bi vo layout -->
-          <th scope="col" style="width: 135px; min-width: 135px;">STATE</th>
-          <th scope="col" style="width: 120px; text-align: right;"><span class="sr-only">Action</span></th>
+          <th scope="col" style="width: 135px; min-width: 135px;">{{ t('alerts.table.col_state') }}</th>
+          <th scope="col" style="width: 120px; text-align: right;"><span class="sr-only">{{ t('alerts.table.col_action') }}</span></th>
         </tr>
       </thead>
       <tbody id="al-table-body">
         {% if alerts | length == 0 %}
         <tr>
           <td colspan="8" style="padding: 48px 16px; text-align: center;">
-            <div style="font-size: 16px; font-weight: 700; color: var(--color-text-primary);">No alerts match these filters</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--color-text-primary);">{{ t('alerts.table.empty_title') }}</div>
             <p style="font-size: 13px; color: var(--color-text-muted); margin-top: 4px;">
-              Try broadening your time window, clearing search terms, or resetting filters.
+              {{ t('alerts.table.empty_sub') }}
             </p>
             <button type="button" onclick="resetAllAlertFilters()" class="nem-btn nem-btn-outline" style="margin-top: 14px;">
-              Reset filters
+              {{ t('alerts.filter.reset') }}
             </button>
           </td>
         </tr>
         {% else %}
         {% for a in alerts %}
+        {% set state_label = t('status.new') if a.state == 'New' else (t('status.acknowledged') if a.state == 'Acknowledged' else (t('status.investigating') if a.state == 'Investigating' else (t('status.resolved') if a.state == 'Resolved' else a.state))) %}
+        {% set disp_label = t('disposition.tp_malicious') if a.disposition == 'True Positive - Malicious' else (t('disposition.fp_tuning') if a.disposition == 'False Positive - Tuning Needed' else (t('disposition.bp_expected') if a.disposition == 'Benign Positive - Expected' else (t('disposition.duplicate') if a.disposition == 'Duplicate / Suppressed' else a.disposition))) %}
         <tr class="clickable" onclick="openAlertDrawer('{{ a.eventId }}')">
           <td onclick="event.stopPropagation();">
             <input type="checkbox" data-min-role="tier1" data-event-id="{{ a.eventId }}"
                    onchange="toggleSelectOneAlert('{{ a.eventId }}', this.checked)"
-                   aria-label="Select alert {{ a.eventId }}" class="nem-checkbox alert-row-checkbox" />
+                   aria-label="{{ t('alerts.table.select_one_aria', event_id=a.eventId) }}" class="nem-checkbox alert-row-checkbox" />
           </td>
           <td>
             <span class="nem-badge badge-{{ a.severity | lower }}">{{ a.severity }}</span>
@@ -59,8 +61,8 @@
             <div style="display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: wrap;">
               <span class="font-mono" style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap;">{{ a.ruleId }}</span>
               {% if a.hits and a.hits > 1 %}
-              <span class="nem-badge font-mono badge-aggregated" title="Aggregated incident: {{ a.hits }} raw events in 15m window">
-                Aggregated · {{ a.hits }} hits
+              <span class="nem-badge font-mono badge-aggregated" title="{{ t('alerts.table.aggregated_title', hits=a.hits) }}">
+                {{ t('alerts.table.aggregated_badge', hits=a.hits) }}
               </span>
               {% endif %}
             </div>
@@ -70,7 +72,7 @@
             <div style="color: var(--color-text-muted); margin-top: 2px;">→ {{ a.dstIp }}</div>
           </td>
           <td style="white-space: nowrap;">
-            <div class="font-mono" title="{{ a.asset }}" aria-label="Asset {{ a.asset }}" style="font-weight: 500; font-size: 13px; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ a.asset }}</div>
+            <div class="font-mono" title="{{ a.asset }}" aria-label="{{ t('alerts.table.asset_aria', asset=a.asset) }}" style="font-weight: 500; font-size: 13px; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ a.asset }}</div>
             <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 2px;">{{ a.assetType }}</div>
           </td>
           <td class="font-mono" style="font-size: 13px; color: var(--color-text-secondary); white-space: nowrap;">
@@ -79,18 +81,18 @@
           </td>
           <td>
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-              <span class="nem-badge badge-{{ a.state | lower }}" title="Status: {{ a.state }}">{{ a.state }}</span>
+              <span class="nem-badge badge-{{ a.state | lower }}" title="{{ t('alerts.table.status_title', state=state_label) }}">{{ state_label }}</span>
               {% if a.state == 'Resolved' and a.disposition %}
               <span class="nem-badge badge-disposition {% if 'True Positive' in a.disposition %}badge-disposition-tp{% elif 'False Positive' in a.disposition %}badge-disposition-fp{% else %}badge-disposition-bp{% endif %}"
-                    style="font-size: 10px; padding: 2px 6px;" title="{{ a.disposition }}">
-                {{ a.disposition }}
+                    style="font-size: 10px; padding: 2px 6px;" title="{{ disp_label }}">
+                {{ disp_label }}
               </span>
               {% endif %}
             </div>
           </td>
           <td style="text-align: right; white-space: nowrap;" onclick="event.stopPropagation();">
             <button type="button" onclick="openAlertDrawer('{{ a.eventId }}')" class="nem-btn nem-btn-outline nem-btn-sm">
-              {% if a.state == 'Resolved' %}Open →{% else %}Investigate →{% endif %}
+              {% if a.state == 'Resolved' %}{{ t('alerts.table.btn_open') }}{% else %}{{ t('alerts.table.btn_investigate') }}{% endif %}
             </button>
           </td>
         </tr>
@@ -104,13 +106,15 @@
   <div class="mobile-alerts-list">
     {% if alerts | length == 0 %}
     <div style="padding: 32px 16px; text-align: center;">
-      <div style="font-size: 15px; font-weight: 700; color: var(--color-text-primary);">No alerts match these filters</div>
+      <div style="font-size: 15px; font-weight: 700; color: var(--color-text-primary);">{{ t('alerts.table.empty_title') }}</div>
       <button type="button" onclick="resetAllAlertFilters()" class="nem-btn nem-btn-outline" style="margin-top: 12px;">
-        Reset filters
+        {{ t('alerts.filter.reset') }}
       </button>
     </div>
     {% else %}
     {% for a in alerts %}
+    {% set state_label = t('status.new') if a.state == 'New' else (t('status.acknowledged') if a.state == 'Acknowledged' else (t('status.investigating') if a.state == 'Investigating' else (t('status.resolved') if a.state == 'Resolved' else a.state))) %}
+    {% set disp_label = t('disposition.tp_malicious') if a.disposition == 'True Positive - Malicious' else (t('disposition.fp_tuning') if a.disposition == 'False Positive - Tuning Needed' else (t('disposition.bp_expected') if a.disposition == 'Benign Positive - Expected' else (t('disposition.duplicate') if a.disposition == 'Duplicate / Suppressed' else a.disposition))) %}
     <div class="mobile-alert-card" onclick="openAlertDrawer('{{ a.eventId }}')">
       <!-- Dòng 1: [Badge: Critical] + Mã #100999 + [Aggregated/Disposition] — Thời gian -->
       <div class="m-alert-row1">
@@ -118,16 +122,16 @@
           <input type="checkbox" data-min-role="tier1" data-event-id="{{ a.eventId }}"
                  onchange="toggleSelectOneAlert('{{ a.eventId }}', this.checked)"
                  onclick="event.stopPropagation();"
-                 aria-label="Select alert {{ a.eventId }}" class="nem-checkbox alert-row-checkbox" />
+                 aria-label="{{ t('alerts.table.select_one_aria', event_id=a.eventId) }}" class="nem-checkbox alert-row-checkbox" />
           <span class="nem-badge badge-{{ a.severity | lower }}">{{ a.severity }}</span>
           <span class="font-mono m-rule-tag">#{{ a.ruleId }}</span>
-          <span class="nem-badge badge-{{ a.state | lower }}">{{ a.state }}</span>
+          <span class="nem-badge badge-{{ a.state | lower }}">{{ state_label }}</span>
           {% if a.hits and a.hits > 1 %}
           <span class="nem-badge font-mono badge-aggregated" style="font-size: 10px; padding: 2px 6px;">x{{ a.hits }}</span>
           {% endif %}
           {% if a.state == 'Resolved' and a.disposition %}
           <span class="nem-badge badge-disposition {% if 'True Positive' in a.disposition %}badge-disposition-tp{% elif 'False Positive' in a.disposition %}badge-disposition-fp{% else %}badge-disposition-bp{% endif %}" style="font-size: 10px; padding: 2px 6px;">
-            {{ a.disposition }}
+            {{ disp_label }}
           </span>
           {% endif %}
         </div>
@@ -139,11 +143,11 @@
 
       <div class="m-alert-details">
         <div class="m-alert-detail">
-          <span class="m-alert-detail-label">Asset</span>
+          <span class="m-alert-detail-label">{{ t('alerts.filter.asset') }}</span>
           <span class="m-alert-detail-value" title="{{ a.asset }} · {{ a.assetType }}">{{ a.asset }} · {{ a.assetType }}</span>
         </div>
         <div class="m-alert-detail">
-          <span class="m-alert-detail-label">Source → destination</span>
+          <span class="m-alert-detail-label">{{ t('alerts.table.mobile_src_dst') }}</span>
           <span class="m-alert-detail-value font-mono" title="{{ a.srcIp }} → {{ a.dstIp }}">{{ a.srcIp }} → {{ a.dstIp }}</span>
         </div>
       </div>
@@ -154,7 +158,7 @@
           <span>{{ a.eventId }}</span> · <span>{{ a.observedRel }}</span>
         </div>
         <button type="button" onclick="event.stopPropagation(); openAlertDrawer('{{ a.eventId }}')" class="nem-btn nem-btn-outline nem-btn-sm m-act-btn">
-          {% if a.state == 'Resolved' %}Open →{% else %}Investigate →{% endif %}
+          {% if a.state == 'Resolved' %}{{ t('alerts.table.btn_open') }}{% else %}{{ t('alerts.table.btn_investigate') }}{% endif %}
         </button>
       </div>
     </div>
@@ -165,17 +169,17 @@
   <!-- Pagination Footer -->
   <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; margin-top: 8px; border-top: 1px solid var(--color-border-divider); font-size: 12px; color: var(--color-text-muted);">
     <span id="al-footer-count">
-      Showing 1–{{ alerts | length }} of {{ alerts | length }} · 15 rows per page
+      {{ t('alerts.table.pagination_summary', shown=alerts | length, total=alerts | length) }}
     </span>
     <div style="display: flex; align-items: center; gap: 6px;">
       <button type="button" disabled class="nem-btn nem-btn-secondary nem-btn-sm" style="opacity: 0.5; cursor: not-allowed;">
-        Previous
+        {{ t('common.previous') }}
       </button>
       <span style="width: 32px; height: 32px; border-radius: var(--radius-full); background-color: var(--color-obsidian-900); color: #FFFFFF; font-weight: 600; display: flex; align-items: center; justify-content: center;">
         1
       </span>
       <button type="button" disabled class="nem-btn nem-btn-secondary nem-btn-sm" style="opacity: 0.5; cursor: not-allowed;">
-        Next
+        {{ t('common.next') }}
       </button>
     </div>
   </div>

@@ -8,16 +8,16 @@
         <path d="m21 2-9.6 9.6" />
         <path d="m15.5 7.5 3 3L22 7l-3-3" />
       </svg>
-      <span>Demo accounts</span>
+      <span>{{ t('auth.demo_accounts') }}</span>
     </div>
     <div class="demo__summary-right">
-      <span>pwd: {{ demo_password }}</span>
+      <span>{{ t('auth.demo_pwd', pwd=demo_password) }}</span>
       <svg class="demo__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m6 9 6 6 6-6" />
       </svg>
     </div>
   </summary>
-  <div class="demo__chips" role="group" aria-label="Demo credentials quick selection">
+  <div class="demo__chips" role="group" aria-label="{{ t('auth.demo_aria') }}">
     <button type="button" class="demo__chip" data-demo-user="admin" data-demo-pwd="{{ demo_password }}" aria-pressed="false">
       <span class="demo__chip-dot demo__chip-dot--admin" aria-hidden="true"></span>
       <span>Admin</span>

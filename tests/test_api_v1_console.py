@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from urllib.parse import parse_qs, urlparse
 
 from fastapi.testclient import TestClient
@@ -44,6 +43,7 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
     state.setdefault("health_status", "ok")
     state.setdefault("events_empty", False)
     state.setdefault("dashboard_503", False)
+    state.setdefault("force_error", {})
 
     def handle_route(route):
         req = route.request
@@ -59,6 +59,41 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
             "auth": headers.get("authorization"),
             "body": req.post_data,
         })
+
+        forced = state["force_error"].get(path)
+        if forced == "network" and req.method != "OPTIONS":
+            return route.abort("failed")
+        if isinstance(forced, dict) and req.method != "OPTIONS":
+            status_code = int(forced.get("status", 500))
+            return route.fulfill(
+                status=status_code,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Request-ID": f"req-{status_code}",
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+                    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+                    "Access-Control-Expose-Headers": "X-Request-ID, Retry-After, Content-Disposition, X-Report-Truncated",
+                },
+                body=json.dumps({"detail": forced.get("detail", f"HTTP {status_code}")}),
+            )
+        if isinstance(forced, int) and req.method != "OPTIONS":
+            detail_map = {
+                401: "Session revoked",
+                403: "Forbidden",
+            }
+            return route.fulfill(
+                status=forced,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Request-ID": f"req-{forced}",
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+                    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+                    "Access-Control-Expose-Headers": "X-Request-ID, Retry-After, Content-Disposition, X-Report-Truncated",
+                },
+                body=json.dumps({"detail": detail_map.get(forced, f"HTTP {forced}")}),
+            )
 
         def fulfill_json(status: int, payload, extra_headers: dict | None = None):
             h = {
@@ -90,6 +125,8 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
                 return fulfill_json(429, {"detail": "Too many attempts"}, {"Retry-After": "12"})
             if body.get("username") == "bad422":
                 return fulfill_json(422, {"detail": [{"loc": ["body", "username"], "type": "value_error", "msg": "Invalid user"}]})
+            if body.get("password") == "wrong":
+                return fulfill_json(401, {"detail": "Invalid username or password"})
             return fulfill_json(200, {
                 "access_token": f"token-{role}",
                 "token_type": "bearer",
@@ -639,4 +676,199 @@ def test_api_v1_console_p0_p1_p2_and_rbac_flows():
 
         assert m_errors == []
         m_ctx.close()
+        browser.close()
+
+
+def test_console_in_place_vi_en_switch_preserves_memory_session():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        state = _install_api_v1_mock(page, role="admin")
+
+        page.goto(f"{BASE_URL}/console", wait_until="networkidle")
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+        expect(page.locator("#kpi-registered-devices")).to_have_text("12")
+
+        load_events = []
+        page.on("load", lambda: load_events.append(page.url))
+        initial_url = page.url
+
+        page.click("#v1-lang-toggle")
+        assert load_events == []
+        assert page.url == initial_url
+        assert page.evaluate("() => document.documentElement.lang") == "vi"
+        expect(page.locator("#v1-lang-toggle")).to_have_text("EN")
+        expect(page.locator("#v1-lang-toggle")).to_have_attribute("aria-label", "Switch to English")
+        expect(page.locator("#v1-nav-dashboard")).to_have_text("Bảng điều khiển")
+        expect(page.locator("#v1-nav-alerts")).to_have_text("Cảnh báo")
+        expect(page.locator("#v1-logout-btn")).to_have_text("Đăng xuất")
+        expect(page.locator("#v1-user-badge")).to_contain_text("Quản trị viên")
+        expect(page.locator(".v1-page-title")).to_have_text("Bảng điều khiển Giám sát Mạng")
+
+        # Session preserved: navigating to Alerts still sends Bearer token without re-login
+        page.click("#v1-nav-alerts")
+        expect(page.locator(".v1-page-title")).to_have_text("Cảnh báo & Sự cố")
+        alert_reqs = [r for r in state["requests"] if r["path"] == "/api/v1/alerts"]
+        assert alert_reqs and alert_reqs[-1]["auth"] == "Bearer token-admin"
+        page.locator(".v1-alert-inspect-btn").first.click()
+        expect(page.locator("#v1-alert-status-select option[value='acknowledged']")).to_have_text("Đã tiếp nhận")
+        expect(page.locator("#v1-alert-status-select option[value='resolved']")).to_have_text("Đã xử lý")
+        page.click("#v1-drawer-close")
+
+        # Web Storage invariant: only theme/lang keys allowed, zero token/jwt/bearer
+        storage_check = page.evaluate("""() => {
+            const lsKeys = Object.keys(localStorage);
+            const ssKeys = Object.keys(sessionStorage);
+            const allText = JSON.stringify(localStorage) + JSON.stringify(sessionStorage);
+            return {
+                lsKeys,
+                ssKeys,
+                hasSecret: /token|jwt|bearer|access_token/i.test(allText),
+            };
+        }""")
+        assert storage_check["ssKeys"] == []
+        assert set(storage_check["lsKeys"]) <= {"nem-theme", "nem-lang"}
+        assert storage_check["hasSecret"] is False
+
+        # Toggle back to EN in-place
+        page.click("#v1-lang-toggle")
+        assert load_events == []
+        assert page.evaluate("() => document.documentElement.lang") == "en"
+        expect(page.locator("#v1-lang-toggle")).to_have_text("VI")
+        page.click("#v1-nav-events")
+        ev_reqs = [r for r in state["requests"] if r["path"] == "/api/v1/events/catalog"]
+        assert ev_reqs and ev_reqs[-1]["auth"] == "Bearer token-admin"
+        expect(page.locator(".v1-page-title")).to_have_text("Network Events")
+
+        assert errors == []
+        ctx.close()
+        browser.close()
+
+
+def test_console_api_errors_translate_to_vi():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        state = _install_api_v1_mock(page, role="admin")
+
+        page.goto(f"{BASE_URL}/console", wait_until="networkidle")
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+
+        page.click("#v1-lang-toggle")
+        assert page.evaluate("() => document.documentElement.lang") == "vi"
+
+        # 403 Forbidden: keeps session, shows Vietnamese console.error.403
+        state["force_error"]["/api/v1/reports/summary"] = 403
+        page.click("#v1-nav-reports")
+        expect(page.locator("#v1-global-banner")).to_be_visible()
+        expect(page.locator("#v1-global-banner-text")).to_contain_text("không có quyền")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+
+        # Network error: shows Vietnamese console.error.network
+        state["force_error"]["/api/v1/devices"] = "network"
+        page.click("#v1-nav-devices")
+        expect(page.locator("#v1-global-banner")).to_be_visible()
+        expect(page.locator("#v1-global-banner-text")).to_contain_text("Kết nối mạng thất bại")
+
+        # 503 with English JSON detail ("Loki backend unreachable"): must translate via console.error.503 in vi
+        state["dashboard_503"] = True
+        page.click("#v1-nav-dashboard")
+        expect(page.locator("#v1-dashboard-error")).to_be_visible()
+        expect(page.locator("#v1-dashboard-error")).to_contain_text("Dịch vụ phụ thuộc (Loki, PostgreSQL hoặc Grafana) tạm thời không khả dụng.")
+        expect(page.locator("#v1-dashboard-error")).not_to_contain_text("Loki backend unreachable")
+        state["dashboard_503"] = False
+
+        # 400 with English JSON detail ("Expired cursor"): must translate via console.error.400 in vi
+        page.click("#v1-nav-events")
+        page.click("#v1-events-tab-cursor")
+        page.click("#v1-cursor-next-btn")
+        expect(page.locator("#v1-cursor-reset-banner")).to_be_visible()
+        expect(page.locator("#v1-cursor-reset-banner")).to_contain_text("Con trỏ hoặc tham số yêu cầu không hợp lệ")
+        expect(page.locator("#v1-cursor-reset-banner")).not_to_contain_text("Expired cursor")
+
+        # 401 Unauthorized: clears session, returns to sign-in card with Vietnamese console.error.401
+        state["force_error"]["/api/v1/audit-logs"] = 401
+        page.click("#v1-nav-audit-logs")
+        expect(page.locator("#v1-signin-view")).to_be_visible()
+        expect(page.locator("#v1-login-notice")).to_be_visible()
+        expect(page.locator("#v1-login-notice")).to_contain_text("Phiên đăng nhập đã hết hạn hoặc bị thu hồi")
+        expect(page.locator("#v1-login-submit")).to_have_text("Đăng nhập")
+
+        assert errors == []
+        ctx.close()
+        browser.close()
+
+
+def test_console_login_401_and_en_raw_detail_precedence():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        state = _install_api_v1_mock(page, role="admin")
+
+        page.goto(f"{BASE_URL}/console", wait_until="networkidle")
+
+        # Failed login 401 in EN must show credential error, not session expired
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "wrong")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-login-error")).to_be_visible()
+        expect(page.locator("#v1-login-error")).to_contain_text("Invalid username or password")
+        expect(page.locator("#v1-login-error")).not_to_contain_text("Session expired")
+
+        # Sign in cleanly, switch to VI, sign out -> failed login 401 in VI must localize
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+        page.click("#v1-lang-toggle")
+        assert page.evaluate("() => document.documentElement.lang") == "vi"
+        page.click("#v1-logout-btn")
+        expect(page.locator("#v1-signin-view")).to_be_visible()
+
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "wrong")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-login-error")).to_be_visible()
+        expect(page.locator("#v1-login-error")).to_contain_text("Tên đăng nhập hoặc mật khẩu không đúng")
+        expect(page.locator("#v1-login-error")).not_to_contain_text("Phiên đăng nhập đã hết hạn")
+
+        # Sign in again (still VI): custom 403 rawDetail renders console.error.403
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+
+        state["force_error"]["/api/v1/reports/summary"] = {
+            "status": 403,
+            "detail": "Custom forbidden reason",
+        }
+        page.click("#v1-nav-reports")
+        expect(page.locator("#v1-global-banner")).to_be_visible()
+        expect(page.locator("#v1-global-banner-text")).to_contain_text("Tài khoản của bạn không có quyền thực hiện thao tác này.")
+        expect(page.locator("#v1-global-banner-text")).not_to_contain_text("Custom forbidden reason")
+
+        # Switch to EN: custom 403 rawDetail is preserved
+        page.click("#v1-lang-toggle")
+        assert page.evaluate("() => document.documentElement.lang") == "en"
+        page.click("#v1-nav-reports")
+        expect(page.locator("#v1-global-banner")).to_be_visible()
+        expect(page.locator("#v1-global-banner-text")).to_contain_text("Custom forbidden reason")
+
+        assert errors == []
+        ctx.close()
         browser.close()

@@ -1,10 +1,12 @@
 {% extends 'base_public.html' %}
 {% from 'ui/_brand_mark.html' import brand_mark %}
 
+{% block title %}{{ t('auth.page_title') }}{% endblock %}
+
 {% block content %}
 <div class="auth-layout">
   <!-- Panel trái: Bối cảnh giám sát và hạ tầng giám sát (Desktop & Header Mobile) -->
-  <aside class="auth-panel auth-panel--dark" aria-label="Product overview">
+  <aside class="auth-panel auth-panel--dark" aria-label="{{ t('auth.overview_aria') }}">
     <div class="auth-panel__grid-bg" aria-hidden="true"></div>
     {% include 'ui/_topology.html' %}
 
@@ -22,12 +24,12 @@
       <section class="auth-hero">
         <div class="auth-hero__eyebrow">
           <span class="auth-hero__eyebrow-dot" aria-hidden="true"></span>
-          <span class="auth-hero__eyebrow-topic">TOPIC N4.2</span>
-          <span class="auth-hero__eyebrow-suffix"> · INFRASTRUCTURE ALERTS</span>
+          <span class="auth-hero__eyebrow-topic">{{ t('auth.eyebrow_topic') }}</span>
+          <span class="auth-hero__eyebrow-suffix"> {{ t('auth.eyebrow_suffix') }}</span>
         </div>
         <p class="auth-hero__display">Network Event Management</p>
         <p class="auth-hero__desc">
-          Alerts from routers, switches and firewalls, collected in one Network Event Management console.
+          {{ t('auth.hero_desc') }}
         </p>
 
         <!-- Dòng ticker cảnh báo dành riêng cho mobile (< 640px) -->
@@ -66,7 +68,7 @@
         <footer class="auth-footer-dark panel-footer">
           <div class="auth-live-pill">
             <span class="auth-live-pill__dot" aria-hidden="true"></span>
-            <span>Live monitoring</span>
+            <span>{{ t('auth.live_monitoring') }}</span>
           </div>
           {% if show_build_version %}
             <div class="auth-footer-dark__version">v2.4 · UTC+7</div>
@@ -79,6 +81,10 @@
   <!-- Panel phải: Biểu mẫu xác thực người dùng và chế độ xem -->
   <main class="auth-panel auth-panel--light">
     <div class="auth-panel__top-bar">
+      <button type="button" id="public-lang-toggle"
+        aria-label="{{ t('lang.switch_to') }}"
+        title="{{ t('lang.switch_to') }}"
+        class="public-lang-toggle">{{ 'VI' if current_lang() == 'en' else 'EN' }}</button>
       {% include 'ui/_status_pill.html' %}
     </div>
 
@@ -91,7 +97,7 @@
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </svg>
-      <span>Authorized personnel only · Network Event Management</span>
+      <span>{{ t('auth.authorized_only') }}</span>
     </footer>
   </main>
 </div>
