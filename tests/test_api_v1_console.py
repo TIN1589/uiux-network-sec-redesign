@@ -766,6 +766,22 @@ def test_console_api_errors_translate_to_vi():
         expect(page.locator("#v1-global-banner")).to_be_visible()
         expect(page.locator("#v1-global-banner-text")).to_contain_text("Kết nối mạng thất bại")
 
+        # 503 with English JSON detail ("Loki backend unreachable"): must translate via console.error.503 in vi
+        state["dashboard_503"] = True
+        page.click("#v1-nav-dashboard")
+        expect(page.locator("#v1-dashboard-error")).to_be_visible()
+        expect(page.locator("#v1-dashboard-error")).to_contain_text("Dịch vụ phụ thuộc (Loki, PostgreSQL hoặc Grafana) tạm thời không khả dụng.")
+        expect(page.locator("#v1-dashboard-error")).not_to_contain_text("Loki backend unreachable")
+        state["dashboard_503"] = False
+
+        # 400 with English JSON detail ("Expired cursor"): must translate via console.error.400 in vi
+        page.click("#v1-nav-events")
+        page.click("#v1-events-tab-cursor")
+        page.click("#v1-cursor-next-btn")
+        expect(page.locator("#v1-cursor-reset-banner")).to_be_visible()
+        expect(page.locator("#v1-cursor-reset-banner")).to_contain_text("Con trỏ hoặc tham số yêu cầu không hợp lệ")
+        expect(page.locator("#v1-cursor-reset-banner")).not_to_contain_text("Expired cursor")
+
         # 401 Unauthorized: clears session, returns to sign-in card with Vietnamese console.error.401
         state["force_error"]["/api/v1/audit-logs"] = 401
         page.click("#v1-nav-audit-logs")

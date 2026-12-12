@@ -97,8 +97,9 @@ export function formatNumber(value) {
  * @returns {string}
  */
 export function formatApiErrorMessage(err) {
+  const fallback = translateConsole('console.common.request_failed', null, 'Request failed.');
   if (!err) {
-    return translateConsole('console.error.request_failed', null, 'Request failed.');
+    return fallback;
   }
   if (
     err.degraded
@@ -114,14 +115,20 @@ export function formatApiErrorMessage(err) {
   if (err.status === 403) {
     return translateConsole('console.error.403', null, err.message || 'Your account does not have permission for this operation.');
   }
-  if (err.rawDetail) {
-    return err.message || translateConsole('console.error.request_failed', null, 'Request failed.');
-  }
-  if ([400, 404, 409, 413, 422, 429, 502, 503].includes(err.status)) {
+  const mappedStatuses = [400, 404, 409, 413, 422, 429, 502, 503];
+  // In Vietnamese mode, status translations take precedence over English server detail strings.
+  if (getConsoleLang() === 'vi' && mappedStatuses.includes(err.status)) {
     const key = err.status === 502 ? '503' : String(err.status);
-    return translateConsole(`console.error.${key}`, null, err.message || 'Request failed.');
+    return translateConsole(`console.error.${key}`, null, err.message || fallback);
   }
-  return err.message || translateConsole('console.error.request_failed', null, 'Request failed.');
+  if (err.rawDetail) {
+    return err.message || fallback;
+  }
+  if (mappedStatuses.includes(err.status)) {
+    const key = err.status === 502 ? '503' : String(err.status);
+    return translateConsole(`console.error.${key}`, null, err.message || fallback);
+  }
+  return err.message || fallback;
 }
 
 /**
