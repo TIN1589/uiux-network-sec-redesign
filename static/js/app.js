@@ -52,14 +52,12 @@ function renderLiveStatusText(isLive, secText = '1s') {
     counterSpan.className = 'font-mono';
     counterSpan.textContent = secText;
     const agoText = hasI18n() ? window.NEMI18n.t('topbar.ago') : 'ago';
-    const agoNode = document.createTextNode(` ${agoText}`);
     const tzSpan = document.createElement('span');
     tzSpan.className = 'live-desktop-tz';
-    tzSpan.textContent = ' · GMT+7';
+    tzSpan.textContent = ` ${agoText} · GMT+7`;
     text.appendChild(statusSpan);
     text.appendChild(sepNode);
     text.appendChild(counterSpan);
-    text.appendChild(agoNode);
     text.appendChild(tzSpan);
   } else {
     statusSpan.textContent = hasI18n() ? window.NEMI18n.t('topbar.paused') : 'Paused';

@@ -178,7 +178,7 @@
   <div id="toast-stack" class="toast-stack" role="status" aria-live="polite"></div>
 
   <!-- MOBILE BOTTOM TAB BAR (< 768px, Req 10) -->
-  <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="Mobile Navigation">
+  <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="{{ t('nav.mobile_aria') }}">
     <a href="/"
        hx-get="/views/overview"
        hx-target="#main-content"
@@ -187,7 +187,7 @@
        class="mob-tab-btn active"
        id="mob-nav-overview">
       <i class="fa-solid fa-border-all" aria-hidden="true"></i>
-      <span>Overview</span>
+      <span data-i18n="nav.overview">{{ t('nav.overview') }}</span>
     </a>
     <a href="/alerts"
        hx-get="/views/alerts"
@@ -200,7 +200,7 @@
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <span class="mob-tab-badge">4</span>
       </div>
-      <span>Alerts</span>
+      <span data-i18n="nav.alerts">{{ t('nav.alerts') }}</span>
     </a>
     <a href="/devices"
        hx-get="/views/devices"
@@ -210,7 +210,7 @@
        class="mob-tab-btn"
        id="mob-nav-devices">
       <i class="fa-solid fa-desktop" aria-hidden="true"></i>
-      <span>Devices</span>
+      <span data-i18n="nav.devices">{{ t('nav.devices') }}</span>
     </a>
     <a href="/scenarios"
        hx-get="/views/scenarios"
@@ -220,7 +220,7 @@
        class="mob-tab-btn"
        id="mob-nav-scenarios">
       <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-      <span>Scenarios</span>
+      <span data-i18n="nav.scenarios_short">{{ t('nav.scenarios_short') }}</span>
     </a>
   </nav>
 

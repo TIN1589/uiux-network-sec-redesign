@@ -2784,7 +2784,7 @@ async def live_status_pulse(request: Request):
     return HTMLResponse(
         '<span id="live-status-dot" class="status-dot dot-live" aria-hidden="true"></span>'
         f'<span id="live-status-text">{live_label} · {updated_label} '
-        f'<span id="live-sec-counter" class="font-mono">1s</span> {ago_label} · GMT+7</span>'
+        f'<span id="live-sec-counter" class="font-mono">1s</span> <span class="live-desktop-tz">{ago_label} · GMT+7</span></span>'
     )
 
 # Authentication routes and session management
