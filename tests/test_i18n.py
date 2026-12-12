@@ -245,3 +245,48 @@ def test_console_shell_renders_lang_toggle_and_scripts(client):
     btn_vi = _extract_button(r_vi.text, "v1-lang-toggle")
     assert ">EN</button>" in btn_vi
     assert 'aria-label="Switch to English"' in btn_vi
+
+
+def test_standalone_keys_exist_and_match_dynamic_shell():
+    """Verify Standalone index.html loads i18n assets, binds #btn-lang-toggle, and matches dynamic shell keys."""
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    theme_pos = html.find("./static/js/theme-init.js")
+    catalog_pos = html.find("./static/js/i18n-catalog.js")
+    runtime_pos = html.find("./static/js/i18n.js")
+    assert theme_pos != -1, "index.html must load ./static/js/theme-init.js"
+    assert catalog_pos != -1, "index.html must load ./static/js/i18n-catalog.js"
+    assert runtime_pos != -1, "index.html must load ./static/js/i18n.js"
+    assert theme_pos < catalog_pos < runtime_pos, "i18n scripts must load right after theme-init.js"
+
+    lang_btn = _extract_button(html, "btn-lang-toggle")
+    assert "onclick=" not in lang_btn
+
+    standalone_keys: set[str] = set()
+    standalone_keys.update(re.findall(r'data-i18n="([a-z0-9_.]+)"', html))
+    for attr_spec in re.findall(r'data-i18n-attr="([^"]+)"', html):
+        for pair in attr_spec.split(";"):
+            entry = pair.strip()
+            if ":" in entry:
+                _, key = entry.split(":", 1)
+                if key.strip():
+                    standalone_keys.add(key.strip())
+    standalone_keys.update(re.findall(r"NEMI18n\.t\(\s*['\"]([a-z0-9_.]+)['\"]", html))
+
+    assert len(standalone_keys) > 0, "index.html must declare data-i18n or NEMI18n.t keys"
+    assert missing_keys(standalone_keys) == set()
+    for key in standalone_keys:
+        entry = CATALOG[key]
+        assert isinstance(entry.get("en"), str) and entry["en"].strip()
+        assert isinstance(entry.get("vi"), str) and entry["vi"].strip()
+
+    sidebar_html = (ROOT / "templates/components/sidebar.html").read_text(encoding="utf-8")
+    sidebar_nav_keys = set(re.findall(r"\bt\(\s*['\"](nav\.[a-z0-9_.]+)['\"]", sidebar_html))
+    assert sidebar_nav_keys
+    assert sidebar_nav_keys <= standalone_keys, f"Missing nav.* keys in index.html: {sorted(sidebar_nav_keys - standalone_keys)}"
+
+    overview_html = (ROOT / "templates/partials/overview_content.html").read_text(encoding="utf-8")
+    overview_keys = set(re.findall(r"\bt\(\s*['\"](overview\.[a-z0-9_.]+)['\"]", overview_html))
+    overview_keys.discard("overview.queue.inspect_aria")
+    assert overview_keys
+    assert overview_keys <= standalone_keys, f"Missing overview.* keys in index.html: {sorted(overview_keys - standalone_keys)}"

@@ -263,6 +263,10 @@
     "en": "Caps Lock is on",
     "vi": "Đang bật Caps Lock"
   },
+  "auth.continue_preview": {
+    "en": "Continue to Preview demo",
+    "vi": "Tiếp tục xem bản demo"
+  },
   "auth.demo_accounts": {
     "en": "Demo accounts",
     "vi": "Tài khoản demo"
@@ -1831,6 +1835,10 @@
     "en": "Devices",
     "vi": "Thiết bị"
   },
+  "nav.mobile_aria": {
+    "en": "Mobile Navigation",
+    "vi": "Điều hướng di động"
+  },
   "nav.overview": {
     "en": "Overview",
     "vi": "Tổng quan"
@@ -1838,6 +1846,10 @@
   "nav.scenarios": {
     "en": "Attack scenarios",
     "vi": "Kịch bản tấn công"
+  },
+  "nav.scenarios_short": {
+    "en": "Scenarios",
+    "vi": "Kịch bản"
   },
   "overview.device_types.title": {
     "en": "By device type",
