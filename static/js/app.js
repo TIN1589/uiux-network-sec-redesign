@@ -717,7 +717,10 @@ export async function submitSignInForm(e) {
     if (!res.ok || !data.success) {
       const err = document.getElementById('signin-err-banner');
       if (err) {
-        err.textContent = data.error || (hasI18n() ? window.NEMI18n.t('auth.err_invalid_credentials') : 'Invalid username or password');
+        // Always use the localized generic credential error rather than raw server text to preserve i18n and anti-enumeration
+        err.textContent = hasI18n()
+          ? window.NEMI18n.t('auth.err_invalid_credentials')
+          : 'Invalid username or password';
         err.classList.remove('hidden');
       }
       return;

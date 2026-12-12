@@ -540,3 +540,70 @@ test('app.js updates bulk bar, live pill, auto-refresh, and role labels in vi wi
     globalThis.sessionStorage = prevSessionStorage;
   }
 });
+
+test('app.js submitSignInForm displays Vietnamese auth.err_invalid_credentials instead of English data.error', async () => {
+  const stub = createDomStub({ lang: 'vi' });
+  const { NEMI18n } = loadNEMI18n({ docLang: 'vi' });
+
+  const userInput = stub.makeNode('input', 'signin-user');
+  userInput.value = 'admin';
+  const pwdInput = stub.makeNode('input', 'signin-pwd');
+  pwdInput.value = 'wrongpass';
+  const csrfInput = stub.makeNode('input', 'signin-csrf');
+  csrfInput.value = 'csrf-token-1';
+  const errBanner = stub.makeNode('div', 'signin-err-banner');
+  errBanner.classList.add('hidden');
+
+  const prevWindow = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevSetInterval = globalThis.setInterval;
+  const prevSetTimeout = globalThis.setTimeout;
+  const prevNavigator = globalThis.navigator;
+  const prevSessionStorage = globalThis.sessionStorage;
+  const prevFetch = globalThis.fetch;
+  const prevFormData = globalThis.FormData;
+
+  globalThis.document = stub.document;
+  globalThis.setInterval = () => 0;
+  globalThis.setTimeout = () => 0;
+  Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
+  globalThis.sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  globalThis.FormData = class FakeFormData {
+    constructor() { this.fields = []; }
+    append(k, v) { this.fields.push([k, v]); }
+  };
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 401,
+    async json() {
+      return { success: false, error: 'Invalid username or password' };
+    },
+  });
+  globalThis.window = {
+    NEMI18n,
+    location: { protocol: 'http:', pathname: '/', search: '', hash: '' },
+    addEventListener() {},
+    dispatchEvent() {},
+    innerWidth: 1440,
+    innerHeight: 900,
+  };
+
+  try {
+    const appMod = await import(`../app.js?t=${Date.now()}`);
+    await appMod.submitSignInForm({ preventDefault() {} });
+    assert.equal(errBanner.classList.contains('hidden'), false);
+    assert.equal(errBanner._innerHtmlSetCount, 0);
+    assert.equal(errBanner.textContent, 'Tên đăng nhập hoặc mật khẩu không đúng');
+    assert.notEqual(errBanner.textContent, 'Invalid username or password');
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDoc;
+    globalThis.setInterval = prevSetInterval;
+    globalThis.setTimeout = prevSetTimeout;
+    if (prevNavigator === undefined) delete globalThis.navigator;
+    else Object.defineProperty(globalThis, 'navigator', { value: prevNavigator, configurable: true });
+    globalThis.sessionStorage = prevSessionStorage;
+    globalThis.fetch = prevFetch;
+    globalThis.FormData = prevFormData;
+  }
+});
