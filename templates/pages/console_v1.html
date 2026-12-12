@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Network Monitoring Dashboard – Network Event Management</title>
+  <title data-i18n="console.page_title">{{ t('console.page_title') }}</title>
   <meta name="theme-color" content="#F3F1EC" id="meta-theme-color" />
   <meta name="api-base-url" content="{{ api_base_url }}" />
   <script src="/static/js/theme-init.js"></script>
@@ -16,7 +16,7 @@
 </head>
 <body class="v1-body">
   <!-- Sign-in View (In-memory Bearer session) -->
-  <section id="v1-signin-view" class="v1-signin-wrap" aria-label="Sign in">
+  <section id="v1-signin-view" class="v1-signin-wrap" aria-label="{{ t('console.signin.aria') }}" data-i18n-attr="aria-label:console.signin.aria">
     <div class="v1-signin-card">
       <div class="v1-brand-row">
         <div class="v1-brand-mark">
@@ -24,7 +24,7 @@
         </div>
         <div>
           <h1 class="v1-brand-title">Network Event Management</h1>
-          <p class="v1-brand-sub">Network Monitoring Dashboard · /api/v1</p>
+          <p class="v1-brand-sub" data-i18n="console.signin.subtitle">{{ t('console.signin.subtitle') }}</p>
         </div>
       </div>
 
@@ -33,18 +33,16 @@
 
       <form id="v1-login-form" novalidate style="display: flex; flex-direction: column; gap: 12px;">
         <div class="v1-field">
-          <label for="v1-login-username">Username</label>
+          <label for="v1-login-username" data-i18n="console.signin.username">{{ t('console.signin.username') }}</label>
           <input id="v1-login-username" name="username" type="text" class="nem-input" autocomplete="username" required />
           <div id="v1-login-err-username" class="v1-field-error v1-hidden"></div>
         </div>
         <div class="v1-field">
-          <label for="v1-login-password">Password</label>
+          <label for="v1-login-password" data-i18n="console.signin.password">{{ t('console.signin.password') }}</label>
           <input id="v1-login-password" name="password" type="password" class="nem-input" autocomplete="current-password" required />
           <div id="v1-login-err-password" class="v1-field-error v1-hidden"></div>
         </div>
-        <button id="v1-login-submit" type="submit" class="nem-btn nem-btn-primary" style="width: 100%; margin-top: 4px;">
-          Sign in
-        </button>
+        <button id="v1-login-submit" type="submit" class="nem-btn nem-btn-primary" style="width: 100%; margin-top: 4px;" data-i18n="console.signin.submit">{{ t('console.signin.submit') }}</button>
       </form>
     </div>
   </section>
@@ -52,7 +50,7 @@
   <!-- Authenticated SPA Shell -->
   <div id="v1-app-shell" class="v1-shell v1-hidden">
     <div id="v1-sidebar-backdrop" class="v1-sidebar-backdrop"></div>
-    <aside id="v1-sidebar" class="v1-sidebar" aria-label="Primary Navigation">
+    <aside id="v1-sidebar" class="v1-sidebar" aria-label="{{ t('console.nav.aria') }}" data-i18n-attr="aria-label:console.nav.aria">
       <div>
         <div class="v1-brand-row" style="padding: 4px 6px;">
           <div class="v1-brand-mark">
@@ -63,42 +61,33 @@
             <div style="font-size: 12px; color: #C6F135; font-weight: 600;">Management</div>
           </div>
         </div>
-        <nav id="v1-nav-list" class="v1-nav-list" aria-label="Operational Modules"></nav>
+        <nav id="v1-nav-list" class="v1-nav-list" aria-label="{{ t('console.nav.modules_aria') }}" data-i18n-attr="aria-label:console.nav.modules_aria"></nav>
       </div>
-      <div style="padding: 8px 10px; font-size: 11px; color: #8E8D86; font-family: var(--font-mono, monospace);">
-        API v1 · Bearer In-Memory
-      </div>
+      <div style="padding: 8px 10px; font-size: 11px; color: #8E8D86; font-family: var(--font-mono, monospace);" data-i18n="console.nav.footer">{{ t('console.nav.footer') }}</div>
     </aside>
 
     <div class="v1-workspace">
       <header class="v1-topbar">
         <div class="v1-topbar-left">
-          <button type="button" id="v1-mobile-menu-btn" class="nem-btn nem-btn-outline nem-btn-sm v1-mobile-menu-btn" aria-label="Open menu">
-            Menu
-          </button>
-          <div id="v1-storage-health-pill" class="v1-pill" role="status" aria-live="polite">
-            Storage: checking…
-          </div>
+          <button type="button" id="v1-mobile-menu-btn" class="nem-btn nem-btn-outline nem-btn-sm v1-mobile-menu-btn" aria-label="{{ t('console.topbar.menu_aria') }}" data-i18n="console.topbar.menu" data-i18n-attr="aria-label:console.topbar.menu_aria">{{ t('console.topbar.menu') }}</button>
+          <div id="v1-storage-health-pill" class="v1-pill" role="status" aria-live="polite">{{ t('console.topbar.storage_checking') }}</div>
         </div>
         <div class="v1-topbar-right">
           <button type="button" id="v1-lang-toggle"
             aria-label="{{ t('lang.switch_to') }}"
             title="{{ t('lang.switch_to') }}"
+            data-i18n-attr="aria-label:lang.switch_to;title:lang.switch_to"
             class="nem-btn nem-btn-outline nem-btn-sm nem-btn-icon">{{ 'VI' if current_lang() == 'en' else 'EN' }}</button>
-          <button type="button" id="v1-theme-toggle" class="nem-btn nem-btn-outline nem-btn-sm">
-            Theme
-          </button>
+          <button type="button" id="v1-theme-toggle" class="nem-btn nem-btn-outline nem-btn-sm">{{ t('console.theme.dark') }}</button>
           <span id="v1-user-badge" class="v1-pill"></span>
-          <button type="button" id="v1-logout-btn" class="nem-btn nem-btn-secondary nem-btn-sm">
-            Sign out
-          </button>
+          <button type="button" id="v1-logout-btn" class="nem-btn nem-btn-secondary nem-btn-sm" data-i18n="console.topbar.sign_out">{{ t('console.topbar.sign_out') }}</button>
         </div>
       </header>
 
       <main class="v1-main">
         <div id="v1-global-banner" class="v1-banner v1-banner--warn v1-hidden" role="alert">
           <span id="v1-global-banner-text"></span>
-          <button type="button" id="v1-banner-retry" class="nem-btn nem-btn-outline nem-btn-sm">Retry</button>
+          <button type="button" id="v1-banner-retry" class="nem-btn nem-btn-outline nem-btn-sm" data-i18n="console.common.retry">{{ t('console.common.retry') }}</button>
         </div>
         <div id="v1-main-view"></div>
       </main>
@@ -109,8 +98,8 @@
   <div id="v1-drawer-backdrop" class="v1-drawer-backdrop v1-hidden" role="dialog" aria-modal="true" aria-labelledby="v1-drawer-title">
     <div class="v1-drawer">
       <div class="v1-drawer-header">
-        <h2 id="v1-drawer-title" style="margin: 0; font-size: 16px;">Details</h2>
-        <button type="button" id="v1-drawer-close" class="nem-btn nem-btn-outline nem-btn-sm">Close</button>
+        <h2 id="v1-drawer-title" style="margin: 0; font-size: 16px;">{{ t('console.common.details') }}</h2>
+        <button type="button" id="v1-drawer-close" class="nem-btn nem-btn-outline nem-btn-sm" data-i18n="console.common.close">{{ t('console.common.close') }}</button>
       </div>
       <div id="v1-drawer-body" class="v1-drawer-body"></div>
     </div>

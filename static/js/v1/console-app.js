@@ -3,8 +3,24 @@
  */
 
 import { createApiClient, createMemoryAuthStore } from './api-client.js';
-import { clearEl, el } from './formatters.js';
-import { canAccessView, getCapabilities, getVisibleNavItems, normalizeRole } from './rbac.js';
+import {
+  clearEl,
+  el,
+  formatApiErrorMessage,
+  formatErrorWithRequestId,
+  formatNumber,
+  getConsoleLang,
+  translateConsole,
+} from './formatters.js';
+import {
+  canAccessView,
+  getCapabilities,
+  getNavGroupLabel,
+  getNavItemLabel,
+  getRoleLabel,
+  getVisibleNavItems,
+  normalizeRole,
+} from './rbac.js';
 import {
   createAlertsController,
   createDashboardController,
@@ -22,12 +38,18 @@ import {
 const THEME_KEY = 'nem-theme';
 
 function initThemeToggle(btn) {
+  function syncThemeLabel() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    btn.textContent = cur === 'dark'
+      ? translateConsole('console.theme.light', null, 'Light Mode')
+      : translateConsole('console.theme.dark', null, 'Dark Mode');
+  }
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(THEME_KEY, theme);
     const meta = document.getElementById('meta-theme-color');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#0E0F0C' : '#F3F1EC');
-    btn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    syncThemeLabel();
   }
   const initial = document.documentElement.getAttribute('data-theme') || localStorage.getItem(THEME_KEY) || 'light';
   applyTheme(initial === 'dark' ? 'dark' : 'light');
@@ -35,6 +57,7 @@ function initThemeToggle(btn) {
     const cur = document.documentElement.getAttribute('data-theme');
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
+  return syncThemeLabel;
 }
 
 function bootstrap() {
@@ -66,6 +89,7 @@ function bootstrap() {
   const mobileMenuBtn = document.getElementById('v1-mobile-menu-btn');
   const logoutBtn = document.getElementById('v1-logout-btn');
   const themeBtn = document.getElementById('v1-theme-toggle');
+  const langBtn = document.getElementById('v1-lang-toggle');
 
   const drawerBackdrop = document.getElementById('v1-drawer-backdrop');
   const drawerTitle = document.getElementById('v1-drawer-title');
@@ -74,8 +98,70 @@ function bootstrap() {
 
   let activeView = 'dashboard';
   let countdownTimer = null;
+  let countdownRemaining = 0;
+  let lastHealthState = { kind: 'checking', health: null, status: null };
 
-  initThemeToggle(themeBtn);
+  const syncThemeLabel = initThemeToggle(themeBtn);
+
+  function syncLangToggle() {
+    if (!langBtn) return;
+    const lang = getConsoleLang();
+    langBtn.textContent = lang === 'vi' ? 'EN' : 'VI';
+    const label = translateConsole('lang.switch_to', null, lang === 'vi' ? 'Switch to English' : 'Switch to Tiếng Việt');
+    langBtn.setAttribute('aria-label', label);
+    langBtn.setAttribute('title', label);
+  }
+
+  function applyShellI18n() {
+    if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.apply === 'function') {
+      window.NEMI18n.apply(document);
+    }
+    document.title = translateConsole('console.page_title', null, 'Network Monitoring Dashboard – Network Event Management');
+    syncLangToggle();
+    syncThemeLabel();
+  }
+
+  function renderStorageHealthPill() {
+    if (lastHealthState.kind === 'ok' && lastHealthState.health) {
+      const h = lastHealthState.health;
+      const status = String(h.status || 'unknown').toLowerCase();
+      healthPill.textContent = translateConsole(
+        'console.topbar.storage_status',
+        { status, loki: h.loki || '?', postgres: h.postgres || '?' },
+        `Storage: ${status} (Loki: ${h.loki || '?'}, PG: ${h.postgres || '?'})`,
+      );
+      healthPill.className = `v1-pill ${status === 'ok' ? 'v1-pill--ok' : 'v1-pill--degraded'}`;
+    } else if (lastHealthState.kind === 'error') {
+      healthPill.textContent = translateConsole(
+        'console.topbar.storage_unavailable',
+        { status: lastHealthState.status || 503 },
+        `Storage: unavailable (${lastHealthState.status || 503})`,
+      );
+      healthPill.className = 'v1-pill v1-pill--down';
+    } else {
+      healthPill.textContent = translateConsole('console.topbar.storage_checking', null, 'Storage: checking…');
+    }
+  }
+
+  function renderUserBadge() {
+    const user = authStore.getUser();
+    if (!user) return;
+    const role = normalizeRole(user.role);
+    userBadge.textContent = `${user.username || 'user'} (${getRoleLabel(role)})`;
+  }
+
+  applyShellI18n();
+  renderStorageHealthPill();
+
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && window.NEMI18n && typeof window.NEMI18n.setLang === 'function') {
+        const next = getConsoleLang() === 'vi' ? 'en' : 'vi';
+        // Never reload on /console because the Bearer JWT lives strictly in closure RAM.
+        window.NEMI18n.setLang(next, { reload: false });
+      }
+    });
+  }
 
   function closeSidebar() {
     sidebar.classList.remove('open');
@@ -133,18 +219,27 @@ function bootstrap() {
 
   function startRateLimitCountdown(seconds) {
     if (countdownTimer) clearInterval(countdownTimer);
-    let remaining = Math.max(1, Number(seconds) || 30);
+    countdownRemaining = Math.max(1, Number(seconds) || 30);
     loginSubmit.disabled = true;
-    loginSubmit.textContent = `Retry in ${remaining}s`;
+    loginSubmit.textContent = translateConsole(
+      'console.signin.retry_in',
+      { seconds: countdownRemaining },
+      `Retry in ${countdownRemaining}s`,
+    );
     countdownTimer = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
+      countdownRemaining -= 1;
+      if (countdownRemaining <= 0) {
         clearInterval(countdownTimer);
         countdownTimer = null;
+        countdownRemaining = 0;
         loginSubmit.disabled = false;
-        loginSubmit.textContent = 'Sign in';
+        loginSubmit.textContent = translateConsole('console.signin.submit', null, 'Sign in');
       } else {
-        loginSubmit.textContent = `Retry in ${remaining}s`;
+        loginSubmit.textContent = translateConsole(
+          'console.signin.retry_in',
+          { seconds: countdownRemaining },
+          `Retry in ${countdownRemaining}s`,
+        );
       }
     }, 1000);
   }
@@ -166,16 +261,13 @@ function bootstrap() {
     baseUrl: apiBaseUrl,
     authStore,
     onUnauthorized(err) {
-      const reqPart = err.requestId ? ` (X-Request-ID: ${err.requestId})` : '';
-      switchToSignIn(`Session expired or revoked.${reqPart}`);
+      switchToSignIn(formatErrorWithRequestId(err));
     },
     onForbidden(err) {
-      const reqPart = err.requestId ? ` (X-Request-ID: ${err.requestId})` : '';
-      showBanner('error', `${err.message}${reqPart}`);
+      showBanner('error', formatErrorWithRequestId(err));
     },
     onDegraded(err) {
-      const reqPart = err.requestId ? ` (X-Request-ID: ${err.requestId})` : '';
-      showBanner('error', `${err.message}${reqPart}`);
+      showBanner('error', formatErrorWithRequestId(err));
     },
     onRateLimit(seconds) {
       startRateLimitCountdown(seconds);
@@ -185,13 +277,12 @@ function bootstrap() {
   async function refreshStorageHealth() {
     try {
       const health = await api.getStorageHealth();
-      const status = String(health.status || 'unknown').toLowerCase();
-      healthPill.textContent = `Storage: ${status} (Loki: ${health.loki || '?'}, PG: ${health.postgres || '?'})`;
-      healthPill.className = `v1-pill ${status === 'ok' ? 'v1-pill--ok' : 'v1-pill--degraded'}`;
+      lastHealthState = { kind: 'ok', health, status: 200 };
+      renderStorageHealthPill();
       return health;
     } catch (err) {
-      healthPill.textContent = `Storage: unavailable (${err.status || 503})`;
-      healthPill.className = 'v1-pill v1-pill--down';
+      lastHealthState = { kind: 'error', health: null, status: err && err.status ? err.status : 503 };
+      renderStorageHealthPill();
       return null;
     }
   }
@@ -204,6 +295,9 @@ function bootstrap() {
       user,
       role,
       caps: getCapabilities(role),
+      t: translateConsole,
+      getLang: getConsoleLang,
+      formatNumber,
       showBanner,
       hideBanner,
       openDrawer,
@@ -232,7 +326,7 @@ function bootstrap() {
 
   async function navigate(viewId) {
     const user = authStore.getUser();
-    if (!user) return switchToSignIn('Please sign in to continue.');
+    if (!user) return switchToSignIn(translateConsole('console.signin.prompt', null, 'Please sign in to continue.'));
     const target = canAccessView(user.role, viewId) ? viewId : 'dashboard';
     activeView = target;
     closeSidebar();
@@ -250,7 +344,7 @@ function bootstrap() {
     let lastGroup = null;
     for (const item of items) {
       if (item.group !== lastGroup) {
-        navList.appendChild(el('div', { className: 'v1-nav-group', text: item.group }));
+        navList.appendChild(el('div', { className: 'v1-nav-group', text: getNavGroupLabel(item) }));
         lastGroup = item.group;
       }
       navList.appendChild(
@@ -258,7 +352,7 @@ function bootstrap() {
           type: 'button',
           id: `v1-nav-${item.id}`,
           className: `v1-nav-btn ${activeView === item.id ? 'active' : ''}`,
-          text: item.label,
+          text: getNavItemLabel(item),
           onClick: () => navigate(item.id),
         }),
       );
@@ -266,9 +360,7 @@ function bootstrap() {
   }
 
   async function enterAuthenticatedShell() {
-    const user = authStore.getUser();
-    const role = normalizeRole(user && user.role);
-    userBadge.textContent = `${user ? user.username : 'user'} (${role})`;
+    renderUserBadge();
     signinView.classList.add('v1-hidden');
     appShell.classList.remove('v1-hidden');
     loginError.classList.add('v1-hidden');
@@ -278,12 +370,31 @@ function bootstrap() {
     await navigate(activeView);
   }
 
+  document.addEventListener('nem:langchange', () => {
+    applyShellI18n();
+    renderStorageHealthPill();
+    if (countdownTimer && countdownRemaining > 0) {
+      loginSubmit.textContent = translateConsole(
+        'console.signin.retry_in',
+        { seconds: countdownRemaining },
+        `Retry in ${countdownRemaining}s`,
+      );
+    }
+    if (authStore.isAuthenticated()) {
+      renderUserBadge();
+      renderNav();
+      if (controllers && controllers[activeView]) {
+        void controllers[activeView](mainView);
+      }
+    }
+  });
+
   bannerRetryBtn.addEventListener('click', () => navigate(activeView));
 
   logoutBtn.addEventListener('click', async () => {
     await api.logout();
     controllers = null;
-    switchToSignIn('Signed out.');
+    switchToSignIn(translateConsole('console.signin.signed_out', null, 'Signed out.'));
   });
 
   loginForm.addEventListener('submit', async (e) => {
@@ -301,7 +412,7 @@ function bootstrap() {
     } catch (err) {
       setLoginFieldErrors(err.fieldErrors || {});
       const reqPart = err.requestId ? ` [X-Request-ID: ${err.requestId}]` : '';
-      loginError.textContent = `${err.message}${reqPart}`;
+      loginError.textContent = `${formatApiErrorMessage(err)}${reqPart}`;
       loginError.classList.remove('v1-hidden');
     }
   });

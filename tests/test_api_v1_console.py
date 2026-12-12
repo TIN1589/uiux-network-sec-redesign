@@ -43,6 +43,7 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
     state.setdefault("health_status", "ok")
     state.setdefault("events_empty", False)
     state.setdefault("dashboard_503", False)
+    state.setdefault("force_error", {})
 
     def handle_route(route):
         req = route.request
@@ -58,6 +59,27 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
             "auth": headers.get("authorization"),
             "body": req.post_data,
         })
+
+        forced = state["force_error"].get(path)
+        if forced == "network" and req.method != "OPTIONS":
+            return route.abort("failed")
+        if isinstance(forced, int) and req.method != "OPTIONS":
+            detail_map = {
+                401: "Session revoked",
+                403: "Forbidden",
+            }
+            return route.fulfill(
+                status=forced,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Request-ID": f"req-{forced}",
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+                    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+                    "Access-Control-Expose-Headers": "X-Request-ID, Retry-After, Content-Disposition, X-Report-Truncated",
+                },
+                body=json.dumps({"detail": detail_map.get(forced, f"HTTP {forced}")}),
+            )
 
         def fulfill_json(status: int, payload, extra_headers: dict | None = None):
             h = {
@@ -638,4 +660,120 @@ def test_api_v1_console_p0_p1_p2_and_rbac_flows():
 
         assert m_errors == []
         m_ctx.close()
+        browser.close()
+
+
+def test_console_in_place_vi_en_switch_preserves_memory_session():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        state = _install_api_v1_mock(page, role="admin")
+
+        page.goto(f"{BASE_URL}/console", wait_until="networkidle")
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+        expect(page.locator("#kpi-registered-devices")).to_have_text("12")
+
+        load_events = []
+        page.on("load", lambda: load_events.append(page.url))
+        initial_url = page.url
+
+        page.click("#v1-lang-toggle")
+        assert load_events == []
+        assert page.url == initial_url
+        assert page.evaluate("() => document.documentElement.lang") == "vi"
+        expect(page.locator("#v1-lang-toggle")).to_have_text("EN")
+        expect(page.locator("#v1-lang-toggle")).to_have_attribute("aria-label", "Switch to English")
+        expect(page.locator("#v1-nav-dashboard")).to_have_text("Bảng điều khiển")
+        expect(page.locator("#v1-nav-alerts")).to_have_text("Cảnh báo")
+        expect(page.locator("#v1-logout-btn")).to_have_text("Đăng xuất")
+        expect(page.locator("#v1-user-badge")).to_contain_text("Quản trị viên")
+        expect(page.locator(".v1-page-title")).to_have_text("Bảng điều khiển Giám sát Mạng")
+
+        # Session preserved: navigating to Alerts still sends Bearer token without re-login
+        page.click("#v1-nav-alerts")
+        expect(page.locator(".v1-page-title")).to_have_text("Cảnh báo & Sự cố")
+        alert_reqs = [r for r in state["requests"] if r["path"] == "/api/v1/alerts"]
+        assert alert_reqs and alert_reqs[-1]["auth"] == "Bearer token-admin"
+        page.locator(".v1-alert-inspect-btn").first.click()
+        expect(page.locator("#v1-alert-status-select option[value='acknowledged']")).to_have_text("Đã tiếp nhận")
+        expect(page.locator("#v1-alert-status-select option[value='resolved']")).to_have_text("Đã xử lý")
+        page.click("#v1-drawer-close")
+
+        # Web Storage invariant: only theme/lang keys allowed, zero token/jwt/bearer
+        storage_check = page.evaluate("""() => {
+            const lsKeys = Object.keys(localStorage);
+            const ssKeys = Object.keys(sessionStorage);
+            const allText = JSON.stringify(localStorage) + JSON.stringify(sessionStorage);
+            return {
+                lsKeys,
+                ssKeys,
+                hasSecret: /token|jwt|bearer|access_token/i.test(allText),
+            };
+        }""")
+        assert storage_check["ssKeys"] == []
+        assert set(storage_check["lsKeys"]) <= {"nem-theme", "nem-lang"}
+        assert storage_check["hasSecret"] is False
+
+        # Toggle back to EN in-place
+        page.click("#v1-lang-toggle")
+        assert load_events == []
+        assert page.evaluate("() => document.documentElement.lang") == "en"
+        expect(page.locator("#v1-lang-toggle")).to_have_text("VI")
+        page.click("#v1-nav-events")
+        ev_reqs = [r for r in state["requests"] if r["path"] == "/api/v1/events/catalog"]
+        assert ev_reqs and ev_reqs[-1]["auth"] == "Bearer token-admin"
+        expect(page.locator(".v1-page-title")).to_have_text("Network Events")
+
+        assert errors == []
+        ctx.close()
+        browser.close()
+
+
+def test_console_api_errors_translate_to_vi():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        state = _install_api_v1_mock(page, role="admin")
+
+        page.goto(f"{BASE_URL}/console", wait_until="networkidle")
+        page.fill("#v1-login-username", "admin")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+
+        page.click("#v1-lang-toggle")
+        assert page.evaluate("() => document.documentElement.lang") == "vi"
+
+        # 403 Forbidden: keeps session, shows Vietnamese console.error.403
+        state["force_error"]["/api/v1/reports/summary"] = 403
+        page.click("#v1-nav-reports")
+        expect(page.locator("#v1-global-banner")).to_be_visible()
+        expect(page.locator("#v1-global-banner-text")).to_contain_text("không có quyền")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+
+        # Network error: shows Vietnamese console.error.network
+        state["force_error"]["/api/v1/devices"] = "network"
+        page.click("#v1-nav-devices")
+        expect(page.locator("#v1-global-banner")).to_be_visible()
+        expect(page.locator("#v1-global-banner-text")).to_contain_text("Kết nối mạng thất bại")
+
+        # 401 Unauthorized: clears session, returns to sign-in card with Vietnamese console.error.401
+        state["force_error"]["/api/v1/audit-logs"] = 401
+        page.click("#v1-nav-audit-logs")
+        expect(page.locator("#v1-signin-view")).to_be_visible()
+        expect(page.locator("#v1-login-notice")).to_be_visible()
+        expect(page.locator("#v1-login-notice")).to_contain_text("Phiên đăng nhập đã hết hạn hoặc bị thu hồi")
+        expect(page.locator("#v1-login-submit")).to_have_text("Đăng nhập")
+
+        assert errors == []
+        ctx.close()
         browser.close()

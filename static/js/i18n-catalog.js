@@ -487,6 +487,1142 @@
       "en": "Previous",
       "vi": "Trước"
     },
+    "console.alerts.ack_btn": {
+      "en": "Acknowledge",
+      "vi": "Tiếp nhận"
+    },
+    "console.alerts.acked_msg": {
+      "en": "Alert acknowledged.",
+      "vi": "Đã tiếp nhận cảnh báo."
+    },
+    "console.alerts.actions_heading": {
+      "en": "Incident Actions",
+      "vi": "Thao tác sự cố"
+    },
+    "console.alerts.col_id": {
+      "en": "Alert ID",
+      "vi": "Mã cảnh báo"
+    },
+    "console.alerts.col_last_seen": {
+      "en": "Last Seen",
+      "vi": "Lần cuối ghi nhận"
+    },
+    "console.alerts.col_rule": {
+      "en": "Rule",
+      "vi": "Quy tắc"
+    },
+    "console.alerts.col_status": {
+      "en": "Status",
+      "vi": "Trạng thái"
+    },
+    "console.alerts.drawer_loading": {
+      "en": "Loading alert & evidence…",
+      "vi": "Đang tải cảnh báo & bằng chứng…"
+    },
+    "console.alerts.drawer_title": {
+      "en": "Incident {id}…",
+      "vi": "Sự cố {id}…"
+    },
+    "console.alerts.empty": {
+      "en": "No alerts found (0 rows).",
+      "vi": "Không tìm thấy cảnh báo nào (0 dòng)."
+    },
+    "console.alerts.evidence_history": {
+      "en": "Lifecycle History ({count})",
+      "vi": "Lịch sử vòng đời ({count})"
+    },
+    "console.alerts.evidence_ospf": {
+      "en": "OSPF Evidence",
+      "vi": "Bằng chứng OSPF"
+    },
+    "console.alerts.evidence_refs": {
+      "en": "Evidence Event Refs ({count})",
+      "vi": "Sự kiện bằng chứng ({count})"
+    },
+    "console.alerts.filter_btn": {
+      "en": "Filter Alerts",
+      "vi": "Lọc cảnh báo"
+    },
+    "console.alerts.loading": {
+      "en": "Loading alerts…",
+      "vi": "Đang tải danh sách cảnh báo…"
+    },
+    "console.alerts.meta_device_if": {
+      "en": "Device: {device} · Interface: {iface}",
+      "vi": "Thiết bị: {device} · Giao diện: {iface}"
+    },
+    "console.alerts.meta_seen": {
+      "en": "First / Last Seen: {first} → {last}",
+      "vi": "Ghi nhận đầu / cuối: {first} → {last}"
+    },
+    "console.alerts.meta_status": {
+      "en": "Status: {status}",
+      "vi": "Trạng thái: {status}"
+    },
+    "console.alerts.note_placeholder": {
+      "en": "Operator note (optional)",
+      "vi": "Ghi chú vận hành viên (tùy chọn)"
+    },
+    "console.alerts.status_new_reopen": {
+      "en": "new (reopen)",
+      "vi": "Mới (mở lại)"
+    },
+    "console.alerts.status_updated_msg": {
+      "en": "Status updated to {status}.",
+      "vi": "Đã cập nhật trạng thái sang {status}."
+    },
+    "console.alerts.subtitle": {
+      "en": "Correlated incidents, OSPF evidence inspection, and status transitions.",
+      "vi": "Sự cố tương quan, kiểm tra bằng chứng OSPF và chuyển đổi trạng thái xử lý."
+    },
+    "console.alerts.title": {
+      "en": "Alerts & Incidents",
+      "vi": "Cảnh báo & Sự cố"
+    },
+    "console.alerts.update_status_btn": {
+      "en": "Update Status",
+      "vi": "Cập nhật trạng thái"
+    },
+    "console.audit.action_placeholder": {
+      "en": "action",
+      "vi": "hành động"
+    },
+    "console.audit.actor_placeholder": {
+      "en": "actor",
+      "vi": "tác nhân"
+    },
+    "console.audit.all_outcomes": {
+      "en": "All outcomes",
+      "vi": "Tất cả kết quả"
+    },
+    "console.audit.col_action": {
+      "en": "Action",
+      "vi": "Hành động"
+    },
+    "console.audit.col_actor": {
+      "en": "Actor",
+      "vi": "Tác nhân"
+    },
+    "console.audit.col_outcome": {
+      "en": "Outcome",
+      "vi": "Kết quả"
+    },
+    "console.audit.col_request_id": {
+      "en": "Request ID",
+      "vi": "Mã yêu cầu"
+    },
+    "console.audit.col_resource": {
+      "en": "Resource",
+      "vi": "Tài nguyên"
+    },
+    "console.audit.empty": {
+      "en": "No audit log entries found.",
+      "vi": "Không tìm thấy bản ghi nhật ký kiểm toán nào."
+    },
+    "console.audit.filter_btn": {
+      "en": "Filter Audit Logs",
+      "vi": "Lọc nhật ký"
+    },
+    "console.audit.subtitle": {
+      "en": "Immutable operator activity log filtered by time window, action, actor, and outcome.",
+      "vi": "Nhật ký hoạt động vận hành viên bất biến, lọc theo khung thời gian, hành động, tác nhân và kết quả."
+    },
+    "console.audit.title": {
+      "en": "Audit Logs",
+      "vi": "Nhật ký Kiểm toán"
+    },
+    "console.common.all": {
+      "en": "All",
+      "vi": "Tất cả"
+    },
+    "console.common.close": {
+      "en": "Close",
+      "vi": "Đóng"
+    },
+    "console.common.details": {
+      "en": "Details",
+      "vi": "Chi tiết"
+    },
+    "console.common.disabled": {
+      "en": "Disabled",
+      "vi": "Đã tắt"
+    },
+    "console.common.disabled_state": {
+      "en": "disabled",
+      "vi": "đã tắt"
+    },
+    "console.common.enabled": {
+      "en": "Enabled",
+      "vi": "Đã bật"
+    },
+    "console.common.enabled_state": {
+      "en": "enabled",
+      "vi": "đã bật"
+    },
+    "console.common.inspect": {
+      "en": "Inspect",
+      "vi": "Xem chi tiết"
+    },
+    "console.common.none": {
+      "en": "None",
+      "vi": "Không có"
+    },
+    "console.common.request_failed": {
+      "en": "Request failed.",
+      "vi": "Yêu cầu thất bại."
+    },
+    "console.common.retry": {
+      "en": "Retry",
+      "vi": "Thử lại"
+    },
+    "console.common.search_placeholder": {
+      "en": "Search…",
+      "vi": "Tìm kiếm…"
+    },
+    "console.dashboard.by_category_title": {
+      "en": "Events by Category",
+      "vi": "Sự kiện theo danh mục"
+    },
+    "console.dashboard.by_severity_title": {
+      "en": "Events by Severity",
+      "vi": "Sự kiện theo mức độ"
+    },
+    "console.dashboard.coverage_banner": {
+      "en": "PostgreSQL coverage_start: {coverage} · Window: {start} → {end}",
+      "vi": "PostgreSQL coverage_start: {coverage} · Khung thời gian: {start} → {end}"
+    },
+    "console.dashboard.degraded_banner": {
+      "en": "Storage Health DEGRADED — Loki: {loki}, PostgreSQL: {postgres}",
+      "vi": "Trạng thái lưu trữ SUY GIẢM — Loki: {loki}, PostgreSQL: {postgres}"
+    },
+    "console.dashboard.device_status_title": {
+      "en": "Device Status Breakdown",
+      "vi": "Phân bổ trạng thái thiết bị"
+    },
+    "console.dashboard.empty_sub": {
+      "en": "Query succeeded with empty dataset (not a backend error).",
+      "vi": "Truy vấn thành công với tập dữ liệu trống (không phải lỗi hệ thống)."
+    },
+    "console.dashboard.empty_title": {
+      "en": "0 events recorded in the selected window.",
+      "vi": "Không có sự kiện nào trong khoảng thời gian đã chọn."
+    },
+    "console.dashboard.grafana_no_url": {
+      "en": "Grafana link response did not contain a URL.",
+      "vi": "Phản hồi liên kết Grafana không chứa URL."
+    },
+    "console.dashboard.kpi_devices": {
+      "en": "Registered Devices",
+      "vi": "Thiết bị đã đăng ký"
+    },
+    "console.dashboard.kpi_incidents": {
+      "en": "Active / Resolved Incidents",
+      "vi": "Sự cố Đang mở / Đã xử lý"
+    },
+    "console.dashboard.kpi_link_availability": {
+      "en": "Link Availability",
+      "vi": "Độ sẵn sàng đường truyền"
+    },
+    "console.dashboard.kpi_mean_resolution": {
+      "en": "Mean Resolution Time",
+      "vi": "Thời gian xử lý trung bình"
+    },
+    "console.dashboard.kpi_total_events": {
+      "en": "Total Events",
+      "vi": "Tổng sự kiện"
+    },
+    "console.dashboard.no_data": {
+      "en": "No dashboard summary available yet.",
+      "vi": "Chưa có dữ liệu tổng hợp bảng điều khiển."
+    },
+    "console.dashboard.open_grafana": {
+      "en": "Open in Grafana",
+      "vi": "Mở trên Grafana"
+    },
+    "console.dashboard.significant_empty": {
+      "en": "No significant events in this window.",
+      "vi": "Không có sự kiện nổi bật trong khoảng thời gian này."
+    },
+    "console.dashboard.significant_title": {
+      "en": "Significant Events",
+      "vi": "Sự kiện nổi bật"
+    },
+    "console.dashboard.subtitle": {
+      "en": "Operational telemetry summary, device health, and Grafana drill-down.",
+      "vi": "Tổng hợp dữ liệu giám sát vận hành, trạng thái thiết bị và liên kết chi tiết Grafana."
+    },
+    "console.dashboard.title": {
+      "en": "Network Monitoring Dashboard",
+      "vi": "Bảng điều khiển Giám sát Mạng"
+    },
+    "console.devices.add_btn": {
+      "en": "Add Device",
+      "vi": "Thêm thiết bị"
+    },
+    "console.devices.col_sources": {
+      "en": "Source Addresses",
+      "vi": "Địa chỉ nguồn"
+    },
+    "console.devices.col_type": {
+      "en": "Type",
+      "vi": "Loại"
+    },
+    "console.devices.created": {
+      "en": "Device created.",
+      "vi": "Đã tạo thiết bị."
+    },
+    "console.devices.deactivated": {
+      "en": "Device deactivated (204).",
+      "vi": "Đã vô hiệu hóa thiết bị (204)."
+    },
+    "console.devices.delete_btn": {
+      "en": "Deactivate (DELETE)",
+      "vi": "Vô hiệu hóa (DELETE)"
+    },
+    "console.devices.drawer_loading": {
+      "en": "Loading device details…",
+      "vi": "Đang tải chi tiết thiết bị…"
+    },
+    "console.devices.drawer_title": {
+      "en": "Device {id}",
+      "vi": "Thiết bị {id}"
+    },
+    "console.devices.edit_heading": {
+      "en": "Edit Device (sends full source_addresses)",
+      "vi": "Chỉnh sửa thiết bị (gửi toàn bộ source_addresses)"
+    },
+    "console.devices.empty": {
+      "en": "No devices found.",
+      "vi": "Không tìm thấy thiết bị nào."
+    },
+    "console.devices.field_mgmt_ip": {
+      "en": "Management IP",
+      "vi": "IP quản trị"
+    },
+    "console.devices.field_name": {
+      "en": "Name",
+      "vi": "Tên"
+    },
+    "console.devices.field_sources_edit": {
+      "en": "Source Addresses (full array sent on PATCH)",
+      "vi": "Địa chỉ nguồn (gửi đầy đủ mảng khi PATCH)"
+    },
+    "console.devices.field_sources_placeholder": {
+      "en": "Comma-separated source IPs",
+      "vi": "Các IP nguồn cách nhau bởi dấu phẩy"
+    },
+    "console.devices.field_type": {
+      "en": "Device Type",
+      "vi": "Loại thiết bị"
+    },
+    "console.devices.field_vendor": {
+      "en": "Vendor",
+      "vi": "Nhà cung cấp"
+    },
+    "console.devices.filter_btn": {
+      "en": "Filter",
+      "vi": "Lọc"
+    },
+    "console.devices.meta_id": {
+      "en": "Device ID: {id}",
+      "vi": "Mã thiết bị: {id}"
+    },
+    "console.devices.meta_mgmt_ip": {
+      "en": "Management IP: {ip}",
+      "vi": "IP quản trị: {ip}"
+    },
+    "console.devices.meta_sources": {
+      "en": "Source Addresses: {sources}",
+      "vi": "Địa chỉ nguồn: {sources}"
+    },
+    "console.devices.meta_status": {
+      "en": "Status: {status} · Enabled: {enabled}",
+      "vi": "Trạng thái: {status} · Bật: {enabled}"
+    },
+    "console.devices.meta_type_vendor": {
+      "en": "Type / Vendor: {type} / {vendor}",
+      "vi": "Loại / Nhà cung cấp: {type} / {vendor}"
+    },
+    "console.devices.new_name": {
+      "en": "New Device Name",
+      "vi": "Tên thiết bị mới"
+    },
+    "console.devices.new_sources": {
+      "en": "Source Addresses",
+      "vi": "Địa chỉ nguồn"
+    },
+    "console.devices.recent_events": {
+      "en": "Recent Events ({count})",
+      "vi": "Sự kiện gần đây ({count})"
+    },
+    "console.devices.recent_incidents": {
+      "en": "Recent Incidents ({count})",
+      "vi": "Sự cố gần đây ({count})"
+    },
+    "console.devices.save_btn": {
+      "en": "Save Changes",
+      "vi": "Lưu thay đổi"
+    },
+    "console.devices.search_placeholder": {
+      "en": "Search hostname / IP…",
+      "vi": "Tìm theo hostname / IP…"
+    },
+    "console.devices.sub_admin": {
+      "en": "Full device inventory CRUD (Admin).",
+      "vi": "Quản lý đầy đủ danh mục thiết bị CRUD (Quản trị viên)."
+    },
+    "console.devices.sub_readonly": {
+      "en": "Read-only device inventory & activity (Analyst).",
+      "vi": "Danh mục và hoạt động thiết bị chỉ đọc (Phân tích viên)."
+    },
+    "console.devices.title": {
+      "en": "Registered Devices",
+      "vi": "Thiết bị đã đăng ký"
+    },
+    "console.devices.updated": {
+      "en": "Device updated.",
+      "vi": "Đã cập nhật thiết bị."
+    },
+    "console.error.400": {
+      "en": "Invalid cursor or request parameters; resetting to the first page.",
+      "vi": "Con trỏ hoặc tham số yêu cầu không hợp lệ; đang đặt lại về trang đầu."
+    },
+    "console.error.401": {
+      "en": "Session expired or revoked. Please sign in again.",
+      "vi": "Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại."
+    },
+    "console.error.403": {
+      "en": "Your account does not have permission for this operation.",
+      "vi": "Tài khoản của bạn không có quyền thực hiện thao tác này."
+    },
+    "console.error.404": {
+      "en": "Resource not found in the selected time window.",
+      "vi": "Không tìm thấy tài nguyên trong khoảng thời gian đã chọn."
+    },
+    "console.error.409": {
+      "en": "Resource conflicts with an existing or built-in record.",
+      "vi": "Tài nguyên xung đột với bản ghi hiện có hoặc mặc định hệ thống."
+    },
+    "console.error.413": {
+      "en": "Request body exceeds the 4 MiB maximum size.",
+      "vi": "Dữ liệu yêu cầu vượt quá giới hạn tối đa 4 MiB."
+    },
+    "console.error.422": {
+      "en": "Validation error. Check the highlighted fields.",
+      "vi": "Lỗi xác thực dữ liệu. Vui lòng kiểm tra các trường được đánh dấu."
+    },
+    "console.error.429": {
+      "en": "Too many requests. Please wait before trying again.",
+      "vi": "Quá nhiều yêu cầu. Vui lòng đợi trước khi thử lại."
+    },
+    "console.error.503": {
+      "en": "Dependent backend service (Loki, PostgreSQL, or Grafana) is temporarily unavailable.",
+      "vi": "Dịch vụ phụ thuộc (Loki, PostgreSQL hoặc Grafana) tạm thời không khả dụng."
+    },
+    "console.error.network": {
+      "en": "Network connection failed. Check API server availability.",
+      "vi": "Kết nối mạng thất bại. Vui lòng kiểm tra tính sẵn sàng của máy chủ API."
+    },
+    "console.events.cursor_empty": {
+      "en": "No legacy cursor events found.",
+      "vi": "Không có sự kiện lịch sử con trỏ nào."
+    },
+    "console.events.cursor_initial": {
+      "en": "initial page",
+      "vi": "trang đầu"
+    },
+    "console.events.cursor_next": {
+      "en": "Next Cursor Page",
+      "vi": "Trang con trỏ tiếp"
+    },
+    "console.events.cursor_query_btn": {
+      "en": "Query Legacy Cursor",
+      "vi": "Truy vấn con trỏ kế thừa"
+    },
+    "console.events.cursor_raw_access": {
+      "en": "Raw Access",
+      "vi": "Truy cập dữ liệu thô"
+    },
+    "console.events.cursor_reset": {
+      "en": "Cursor expired or invalid ({error}); reset to first page.",
+      "vi": "Con trỏ đã hết hạn hoặc không hợp lệ ({error}); đã đặt lại về trang đầu."
+    },
+    "console.events.cursor_restricted": {
+      "en": "[restricted] (policy restricted)",
+      "vi": "[restricted] (bị giới hạn bởi chính sách)"
+    },
+    "console.events.cursor_summary": {
+      "en": "OSPF included · Cursor active: {state}",
+      "vi": "Bao gồm OSPF · Trạng thái con trỏ: {state}"
+    },
+    "console.events.cursor_yes": {
+      "en": "yes",
+      "vi": "đang dùng"
+    },
+    "console.events.drawer_loading": {
+      "en": "Loading event detail…",
+      "vi": "Đang tải chi tiết sự kiện…"
+    },
+    "console.events.drawer_title": {
+      "en": "Event {id}…",
+      "vi": "Sự kiện {id}…"
+    },
+    "console.events.empty": {
+      "en": "No events matched the selected filters (0 rows).",
+      "vi": "Không có sự kiện nào khớp bộ lọc đã chọn (0 dòng)."
+    },
+    "console.events.load_raw": {
+      "en": "Load Raw (?include_raw=true)",
+      "vi": "Tải dữ liệu thô (?include_raw=true)"
+    },
+    "console.events.loading": {
+      "en": "Loading events catalog…",
+      "vi": "Đang tải danh mục sự kiện…"
+    },
+    "console.events.meta_device": {
+      "en": "Device: {name} ({id})",
+      "vi": "Thiết bị: {name} ({id})"
+    },
+    "console.events.meta_event_id": {
+      "en": "Event ID: {id}",
+      "vi": "Mã sự kiện: {id}"
+    },
+    "console.events.meta_parse_corr": {
+      "en": "Parsing / Correlation: {parse} / {corr}",
+      "vi": "Phân tích / Tương quan: {parse} / {corr}"
+    },
+    "console.events.meta_payload_status": {
+      "en": "Payload Status: {status}",
+      "vi": "Trạng thái dữ liệu thô: {status}"
+    },
+    "console.events.meta_sev_cat": {
+      "en": "Severity / Category: {sev} / {cat}",
+      "vi": "Mức độ / Danh mục: {sev} / {cat}"
+    },
+    "console.events.meta_timestamp": {
+      "en": "Timestamp: {ts}",
+      "vi": "Thời gian: {ts}"
+    },
+    "console.events.meta_type_vendor": {
+      "en": "Event Type / Vendor: {type} / {vendor}",
+      "vi": "Loại sự kiện / Nhà cung cấp: {type} / {vendor}"
+    },
+    "console.events.meta_unmapped": {
+      "en": "unmapped",
+      "vi": "chưa ánh xạ"
+    },
+    "console.events.next": {
+      "en": "Next",
+      "vi": "Tiếp"
+    },
+    "console.events.normalized_msg": {
+      "en": "Normalized Message",
+      "vi": "Thông điệp đã chuẩn hóa"
+    },
+    "console.events.pagination": {
+      "en": "Page {page} of {totalPages} · Total: {total}",
+      "vi": "Trang {page} / {totalPages} · Tổng: {total}"
+    },
+    "console.events.payload_unavailable": {
+      "en": "Loki raw payload is currently unavailable (payload_status=\"unavailable\"). PostgreSQL metadata remains accessible.",
+      "vi": "Dữ liệu thô Loki hiện không khả dụng (payload_status=\"unavailable\"). Siêu dữ liệu PostgreSQL vẫn truy cập bình thường."
+    },
+    "console.events.prev": {
+      "en": "Previous",
+      "vi": "Trước"
+    },
+    "console.events.query_btn": {
+      "en": "Query Catalog",
+      "vi": "Truy vấn danh mục"
+    },
+    "console.events.raw_click_hint": {
+      "en": "(click button to request redacted raw message)",
+      "vi": "(nhấn nút để yêu cầu thông điệp thô đã che)"
+    },
+    "console.events.raw_msg": {
+      "en": "Raw Message (Redacted)",
+      "vi": "Thông điệp thô (Đã che)"
+    },
+    "console.events.raw_not_returned": {
+      "en": "(not returned)",
+      "vi": "(không có dữ liệu trả về)"
+    },
+    "console.events.related_empty": {
+      "en": "No related incidents or events found.",
+      "vi": "Không tìm thấy sự cố hoặc sự kiện liên quan."
+    },
+    "console.events.related_heading": {
+      "en": "Related Incidents ({incCount}) & Events ({evCount})",
+      "vi": "Sự cố liên quan ({incCount}) & Sự kiện ({evCount})"
+    },
+    "console.events.reload_raw": {
+      "en": "Reload Raw",
+      "vi": "Tải lại dữ liệu thô"
+    },
+    "console.events.search_placeholder": {
+      "en": "Search message…",
+      "vi": "Tìm nội dung sự kiện…"
+    },
+    "console.events.subtitle": {
+      "en": "Numbered catalog query (/events/catalog) and independent legacy cursor history (/events).",
+      "vi": "Truy vấn danh mục phân trang (/events/catalog) và lịch sử con trỏ kế thừa (/events)."
+    },
+    "console.events.tab_catalog": {
+      "en": "Catalog (Paged)",
+      "vi": "Danh mục (Phân trang)"
+    },
+    "console.events.tab_cursor": {
+      "en": "Legacy Cursor History",
+      "vi": "Lịch sử con trỏ kế thừa"
+    },
+    "console.events.title": {
+      "en": "Network Events",
+      "vi": "Sự kiện Mạng"
+    },
+    "console.filter.all_categories": {
+      "en": "All categories",
+      "vi": "Tất cả danh mục"
+    },
+    "console.filter.all_event_types": {
+      "en": "All event types",
+      "vi": "Tất cả loại sự kiện"
+    },
+    "console.filter.all_severities": {
+      "en": "All severities",
+      "vi": "Tất cả mức độ"
+    },
+    "console.filter.all_vendors": {
+      "en": "All vendors",
+      "vi": "Tất cả nhà cung cấp"
+    },
+    "console.filter.apply": {
+      "en": "Apply",
+      "vi": "Áp dụng"
+    },
+    "console.filter.category": {
+      "en": "Category",
+      "vi": "Danh mục"
+    },
+    "console.filter.device": {
+      "en": "Device",
+      "vi": "Thiết bị"
+    },
+    "console.filter.device_id": {
+      "en": "Device ID",
+      "vi": "Mã thiết bị"
+    },
+    "console.filter.device_name": {
+      "en": "Device Name",
+      "vi": "Tên thiết bị"
+    },
+    "console.filter.device_name_placeholder": {
+      "en": "Device name",
+      "vi": "Tên thiết bị"
+    },
+    "console.filter.device_uuid_placeholder": {
+      "en": "Device UUID",
+      "vi": "UUID thiết bị"
+    },
+    "console.filter.end_utc": {
+      "en": "End (UTC)",
+      "vi": "Kết thúc (UTC)"
+    },
+    "console.filter.event_type": {
+      "en": "Event Type",
+      "vi": "Loại sự kiện"
+    },
+    "console.filter.page_size": {
+      "en": "Page Size",
+      "vi": "Kích thước trang"
+    },
+    "console.filter.period": {
+      "en": "Period",
+      "vi": "Chu kỳ"
+    },
+    "console.filter.period_custom": {
+      "en": "Custom UTC",
+      "vi": "Tùy chỉnh UTC"
+    },
+    "console.filter.period_custom_90d": {
+      "en": "Custom UTC (<=90d)",
+      "vi": "Tùy chỉnh UTC (<=90 ngày)"
+    },
+    "console.filter.period_daily": {
+      "en": "Daily",
+      "vi": "Theo ngày"
+    },
+    "console.filter.period_monthly": {
+      "en": "Monthly",
+      "vi": "Theo tháng"
+    },
+    "console.filter.period_weekly": {
+      "en": "Weekly",
+      "vi": "Theo tuần"
+    },
+    "console.filter.rule_id": {
+      "en": "Rule ID",
+      "vi": "Mã quy tắc"
+    },
+    "console.filter.search": {
+      "en": "Search",
+      "vi": "Tìm kiếm"
+    },
+    "console.filter.severity": {
+      "en": "Severity",
+      "vi": "Mức độ"
+    },
+    "console.filter.sort": {
+      "en": "Sort",
+      "vi": "Sắp xếp"
+    },
+    "console.filter.sort_asc": {
+      "en": "Oldest first (asc)",
+      "vi": "Cũ nhất trước (asc)"
+    },
+    "console.filter.sort_desc": {
+      "en": "Newest first (desc)",
+      "vi": "Mới nhất trước (desc)"
+    },
+    "console.filter.start_utc": {
+      "en": "Start (UTC)",
+      "vi": "Bắt đầu (UTC)"
+    },
+    "console.filter.status": {
+      "en": "Status",
+      "vi": "Trạng thái"
+    },
+    "console.filter.vendor": {
+      "en": "Vendor",
+      "vi": "Nhà cung cấp"
+    },
+    "console.nav.alerts": {
+      "en": "Alerts",
+      "vi": "Cảnh báo"
+    },
+    "console.nav.aria": {
+      "en": "Primary Navigation",
+      "vi": "Điều hướng chính"
+    },
+    "console.nav.audit_logs": {
+      "en": "Audit Logs",
+      "vi": "Nhật ký kiểm toán"
+    },
+    "console.nav.dashboard": {
+      "en": "Dashboard",
+      "vi": "Bảng điều khiển"
+    },
+    "console.nav.devices": {
+      "en": "Devices",
+      "vi": "Thiết bị"
+    },
+    "console.nav.events": {
+      "en": "Events",
+      "vi": "Sự kiện"
+    },
+    "console.nav.footer": {
+      "en": "API v1 · Bearer In-Memory",
+      "vi": "API v1 · Bearer trong RAM"
+    },
+    "console.nav.modules_aria": {
+      "en": "Operational Modules",
+      "vi": "Phân hệ vận hành"
+    },
+    "console.nav.reports": {
+      "en": "Reports",
+      "vi": "Báo cáo"
+    },
+    "console.nav.rules": {
+      "en": "Correlation Rules",
+      "vi": "Quy tắc tương quan"
+    },
+    "console.nav.topology": {
+      "en": "Topology",
+      "vi": "Sơ đồ mạng"
+    },
+    "console.nav.users": {
+      "en": "Users",
+      "vi": "Người dùng"
+    },
+    "console.nav_group.admin": {
+      "en": "Admin",
+      "vi": "Quản trị"
+    },
+    "console.nav_group.inventory": {
+      "en": "Inventory",
+      "vi": "Tài sản"
+    },
+    "console.nav_group.operations": {
+      "en": "Operations",
+      "vi": "Vận hành"
+    },
+    "console.nav_group.reporting": {
+      "en": "Reporting",
+      "vi": "Báo cáo"
+    },
+    "console.page_title": {
+      "en": "Network Monitoring Dashboard – Network Event Management",
+      "vi": "Bảng điều khiển Giám sát Mạng – Network Event Management"
+    },
+    "console.reports.all_devices": {
+      "en": "All devices",
+      "vi": "Tất cả thiết bị"
+    },
+    "console.reports.csv_limit": {
+      "en": "CSV Limit (<=1000)",
+      "vi": "Giới hạn CSV (<=1000)"
+    },
+    "console.reports.disabled_only": {
+      "en": "Disabled only",
+      "vi": "Chỉ thiết bị đang tắt"
+    },
+    "console.reports.downloaded": {
+      "en": "Downloaded {filename}.",
+      "vi": "Đã tải xuống {filename}."
+    },
+    "console.reports.downloaded_truncated": {
+      "en": "Downloaded {filename}. Warning: X-Report-Truncated=true (results capped at 1,000 rows).",
+      "vi": "Đã tải xuống {filename}. Cảnh báo: X-Report-Truncated=true (kết quả giới hạn ở 1.000 dòng)."
+    },
+    "console.reports.empty": {
+      "en": "No report rows for selected filters.",
+      "vi": "Không có dòng báo cáo nào cho bộ lọc đã chọn."
+    },
+    "console.reports.enabled_filter": {
+      "en": "Enabled Filter",
+      "vi": "Lọc trạng thái bật"
+    },
+    "console.reports.enabled_only": {
+      "en": "Enabled only",
+      "vi": "Chỉ thiết bị đang bật"
+    },
+    "console.reports.export_csv": {
+      "en": "Export CSV",
+      "vi": "Xuất CSV"
+    },
+    "console.reports.load_json": {
+      "en": "Load JSON",
+      "vi": "Tải JSON"
+    },
+    "console.reports.ospf_only": {
+      "en": "OSPF Only",
+      "vi": "Chỉ OSPF"
+    },
+    "console.reports.subtitle": {
+      "en": "Inspect report datasets and export CSV via Bearer-authenticated blob download.",
+      "vi": "Kiểm tra tập dữ liệu báo cáo và xuất CSV qua tải xuống xác thực Bearer."
+    },
+    "console.reports.tab_devices": {
+      "en": "DEVICES",
+      "vi": "THIẾT BỊ"
+    },
+    "console.reports.tab_events": {
+      "en": "EVENTS",
+      "vi": "SỰ KIỆN"
+    },
+    "console.reports.tab_incidents": {
+      "en": "INCIDENTS",
+      "vi": "SỰ CỐ"
+    },
+    "console.reports.tab_summary": {
+      "en": "SUMMARY",
+      "vi": "TỔNG HỢP"
+    },
+    "console.reports.title": {
+      "en": "Operational Reports & Export",
+      "vi": "Báo cáo Vận hành & Xuất dữ liệu"
+    },
+    "console.role.admin": {
+      "en": "Administrator",
+      "vi": "Quản trị viên"
+    },
+    "console.role.analyst": {
+      "en": "Analyst",
+      "vi": "Phân tích viên"
+    },
+    "console.role.viewer": {
+      "en": "Viewer",
+      "vi": "Người xem"
+    },
+    "console.rules.builtin_locked": {
+      "en": "Built-in (Locked)",
+      "vi": "Mặc định (Đã khóa)"
+    },
+    "console.rules.col_id": {
+      "en": "Rule ID",
+      "vi": "Mã quy tắc"
+    },
+    "console.rules.col_name": {
+      "en": "Name",
+      "vi": "Tên"
+    },
+    "console.rules.col_origin": {
+      "en": "Origin",
+      "vi": "Nguồn gốc"
+    },
+    "console.rules.col_sev_cat": {
+      "en": "Severity / Category",
+      "vi": "Mức độ / Danh mục"
+    },
+    "console.rules.create_btn": {
+      "en": "Create Rule",
+      "vi": "Tạo quy tắc"
+    },
+    "console.rules.created": {
+      "en": "Rule created.",
+      "vi": "Đã tạo quy tắc."
+    },
+    "console.rules.deactivated": {
+      "en": "Rule {id} deactivated.",
+      "vi": "Đã vô hiệu hóa quy tắc {id}."
+    },
+    "console.rules.delete_btn": {
+      "en": "Delete",
+      "vi": "Xóa"
+    },
+    "console.rules.empty": {
+      "en": "No correlation rules found.",
+      "vi": "Không tìm thấy quy tắc tương quan nào."
+    },
+    "console.rules.group_by": {
+      "en": "Group By",
+      "vi": "Nhóm theo"
+    },
+    "console.rules.rule_name": {
+      "en": "Rule Name",
+      "vi": "Tên quy tắc"
+    },
+    "console.rules.subtitle": {
+      "en": "Create, validate, and simulate correlation rules. Built-in rules cannot be deleted.",
+      "vi": "Tạo, xác thực và mô phỏng quy tắc tương quan. Quy tắc mặc định không thể xóa."
+    },
+    "console.rules.test_btn": {
+      "en": "Test",
+      "vi": "Kiểm thử"
+    },
+    "console.rules.title": {
+      "en": "Correlation Rules",
+      "vi": "Quy tắc Tương quan"
+    },
+    "console.rules.validate_btn": {
+      "en": "Validate",
+      "vi": "Xác thực"
+    },
+    "console.signin.aria": {
+      "en": "Sign in",
+      "vi": "Đăng nhập"
+    },
+    "console.signin.password": {
+      "en": "Password",
+      "vi": "Mật khẩu"
+    },
+    "console.signin.prompt": {
+      "en": "Please sign in to continue.",
+      "vi": "Vui lòng đăng nhập để tiếp tục."
+    },
+    "console.signin.retry_in": {
+      "en": "Retry in {seconds}s",
+      "vi": "Thử lại sau {seconds}s"
+    },
+    "console.signin.signed_out": {
+      "en": "Signed out.",
+      "vi": "Đã đăng xuất."
+    },
+    "console.signin.submit": {
+      "en": "Sign in",
+      "vi": "Đăng nhập"
+    },
+    "console.signin.subtitle": {
+      "en": "Network Monitoring Dashboard · /api/v1",
+      "vi": "Bảng điều khiển Giám sát Mạng · /api/v1"
+    },
+    "console.signin.username": {
+      "en": "Username",
+      "vi": "Tên đăng nhập"
+    },
+    "console.table.action": {
+      "en": "Action",
+      "vi": "Thao tác"
+    },
+    "console.table.actions": {
+      "en": "Actions",
+      "vi": "Thao tác"
+    },
+    "console.table.category": {
+      "en": "Category",
+      "vi": "Danh mục"
+    },
+    "console.table.device": {
+      "en": "Device",
+      "vi": "Thiết bị"
+    },
+    "console.table.message": {
+      "en": "Message",
+      "vi": "Nội dung"
+    },
+    "console.table.severity": {
+      "en": "Severity",
+      "vi": "Mức độ"
+    },
+    "console.table.time": {
+      "en": "Time",
+      "vi": "Thời điểm"
+    },
+    "console.table.timestamp": {
+      "en": "Timestamp",
+      "vi": "Thời gian"
+    },
+    "console.theme.dark": {
+      "en": "Dark Mode",
+      "vi": "Chế độ tối"
+    },
+    "console.theme.light": {
+      "en": "Light Mode",
+      "vi": "Chế độ sáng"
+    },
+    "console.time.end_after_start": {
+      "en": "End timestamp must be after start timestamp.",
+      "vi": "Thời điểm kết thúc phải sau thời điểm bắt đầu."
+    },
+    "console.time.max_90d": {
+      "en": "Time range cannot exceed 90 days.",
+      "vi": "Khoảng thời gian không được vượt quá 90 ngày."
+    },
+    "console.time.range_required": {
+      "en": "Custom time window requires valid start and end timestamps (RFC 3339 UTC).",
+      "vi": "Khoảng thời gian tùy chỉnh yêu cầu mốc bắt đầu và kết thúc hợp lệ (RFC 3339 UTC)."
+    },
+    "console.topbar.menu": {
+      "en": "Menu",
+      "vi": "Menu"
+    },
+    "console.topbar.menu_aria": {
+      "en": "Open menu",
+      "vi": "Mở menu"
+    },
+    "console.topbar.sign_out": {
+      "en": "Sign out",
+      "vi": "Đăng xuất"
+    },
+    "console.topbar.storage_checking": {
+      "en": "Storage: checking…",
+      "vi": "Lưu trữ: đang kiểm tra…"
+    },
+    "console.topbar.storage_status": {
+      "en": "Storage: {status} (Loki: {loki}, PG: {postgres})",
+      "vi": "Lưu trữ: {status} (Loki: {loki}, PG: {postgres})"
+    },
+    "console.topbar.storage_unavailable": {
+      "en": "Storage: unavailable ({status})",
+      "vi": "Lưu trữ: không khả dụng ({status})"
+    },
+    "console.topology.empty": {
+      "en": "No topology nodes available.",
+      "vi": "Không có nút sơ đồ mạng nào."
+    },
+    "console.topology.inspector_hint": {
+      "en": "Click any topology node to inspect /api/v1/topology/nodes/{device_id}.",
+      "vi": "Nhấn vào bất kỳ nút nào trên sơ đồ để kiểm tra /api/v1/topology/nodes/{device_id}."
+    },
+    "console.topology.loading_node": {
+      "en": "Loading node {id}…",
+      "vi": "Đang tải thông tin nút {id}…"
+    },
+    "console.topology.node_id": {
+      "en": "Node ID: {id}",
+      "vi": "Mã nút: {id}"
+    },
+    "console.topology.node_mgmt_ip": {
+      "en": "Management IP: {ip}",
+      "vi": "IP quản trị: {ip}"
+    },
+    "console.topology.node_status": {
+      "en": "Node Status: {status} · Active Incidents: {count}",
+      "vi": "Trạng thái nút: {status} · Sự cố đang mở: {count}"
+    },
+    "console.topology.node_vendor_type": {
+      "en": "Vendor / Device Type: {vendor} / {type}",
+      "vi": "Nhà cung cấp / Loại thiết bị: {vendor} / {type}"
+    },
+    "console.topology.subtitle": {
+      "en": "Live link graph across routers, synthetic nodes, and unmapped neighbors.",
+      "vi": "Đồ thị liên kết trực tiếp giữa các bộ định tuyến, nút tổng hợp và láng giềng chưa ánh xạ."
+    },
+    "console.topology.title": {
+      "en": "Network Topology & OSPF",
+      "vi": "Sơ đồ mạng & OSPF"
+    },
+    "console.topology.truncated": {
+      "en": "Topology response is truncated (truncated=true). Narrow scope or inspect individual nodes.",
+      "vi": "Phản hồi sơ đồ mạng bị cắt bớt (truncated=true). Hãy thu hẹp phạm vi hoặc kiểm tra từng nút."
+    },
+    "console.topology.unmapped_desc": {
+      "en": "Synthetic placeholder for links where target is null (kind=\"unmapped\").",
+      "vi": "Nút đại diện tổng hợp cho các liên kết có target là null (kind=\"unmapped\")."
+    },
+    "console.topology.unmapped_label": {
+      "en": "Unmapped / Unknown",
+      "vi": "Chưa ánh xạ / Không xác định"
+    },
+    "console.users.col_enabled": {
+      "en": "Enabled",
+      "vi": "Bật"
+    },
+    "console.users.col_new_pwd": {
+      "en": "New Password (12–1024)",
+      "vi": "Mật khẩu mới (12–1024)"
+    },
+    "console.users.col_role": {
+      "en": "Role",
+      "vi": "Vai trò"
+    },
+    "console.users.col_username": {
+      "en": "Username",
+      "vi": "Tên đăng nhập"
+    },
+    "console.users.create_btn": {
+      "en": "Create User",
+      "vi": "Tạo người dùng"
+    },
+    "console.users.created": {
+      "en": "User created.",
+      "vi": "Đã tạo người dùng."
+    },
+    "console.users.empty": {
+      "en": "No user accounts returned.",
+      "vi": "Không có tài khoản người dùng nào."
+    },
+    "console.users.pwd_label": {
+      "en": "Password (12–1024)",
+      "vi": "Mật khẩu (12–1024)"
+    },
+    "console.users.pwd_length_error": {
+      "en": "Password must be between 12 and 1024 characters.",
+      "vi": "Mật khẩu phải dài từ 12 đến 1024 ký tự."
+    },
+    "console.users.pwd_min_placeholder": {
+      "en": "Min 12 chars",
+      "vi": "Tối thiểu 12 ký tự"
+    },
+    "console.users.pwd_optional_placeholder": {
+      "en": "Optional (12–1024 chars)",
+      "vi": "Tùy chọn (12–1024 ký tự)"
+    },
+    "console.users.save_btn": {
+      "en": "Save",
+      "vi": "Lưu"
+    },
+    "console.users.subtitle": {
+      "en": "Admin-only account management. Passwords require 12–1024 characters; changing role, enabled, or password revokes all active sessions for that user.",
+      "vi": "Quản lý tài khoản chỉ dành cho quản trị viên. Mật khẩu yêu cầu 12–1024 ký tự; thay đổi vai trò, trạng thái bật hoặc mật khẩu sẽ thu hồi mọi phiên đang hoạt động của người dùng đó."
+    },
+    "console.users.title": {
+      "en": "User Accounts",
+      "vi": "Tài khoản Người dùng"
+    },
+    "console.users.updated": {
+      "en": "Updated {username}. All active sessions for {username} have been revoked.",
+      "vi": "Đã cập nhật {username}. Mọi phiên hoạt động của {username} đã bị thu hồi."
+    },
     "device_status.reporting": {
       "en": "Reporting",
       "vi": "Đang báo cáo"
