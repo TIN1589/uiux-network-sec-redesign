@@ -18,6 +18,7 @@ __all__ = [
     "filter_alerts",
     "get_incident_timeline",
     "scenarios_store",
+    "telegram_service",
 ]
 
 

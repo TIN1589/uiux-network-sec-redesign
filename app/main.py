@@ -3,17 +3,22 @@ Network Event Management
 Backend Architecture: FastAPI + Jinja2 + HTMX
 """
 
+import asyncio
 import csv
 import html
 import io
 import json
+import logging
 import os
 import re
 import secrets
 import time
 import urllib.parse
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import Cookie, FastAPI, Form, HTTPException, Request, Response
 from fastapi.responses import (
@@ -51,6 +56,9 @@ from webauthn.helpers.structs import (
 
 from app.auth_store import AuthStore
 from app.i18n import register_jinja_i18n, resolve_lang, translate
+from app.telegram_service import TelegramService, redact_secret
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 STATIC_DIR = BASE_DIR / "static"
@@ -266,11 +274,59 @@ _PUBLIC_ROUTE_PATHS = {
     "/api/auth/me",
     "/api/auth/webauthn/authenticate/options",
     "/api/auth/webauthn/authenticate/verify",
+    "/api/telegram/webhook",
     "/ui/log-feed",
 }
 _PUBLIC_ROUTE_PREFIXES = ("/static/",)
 
-app = FastAPI(title="Network Event Management")
+telegram_service = TelegramService(env=os.environ)
+
+
+def get_telegram_service() -> TelegramService:
+    """Return the process-wide TelegramService instance."""
+    return telegram_service
+
+
+async def _telegram_polling_loop() -> None:
+    """Background getUpdates loop active only when live polling is explicitly enabled."""
+    offset: int | None = None
+    while telegram_service.should_run_polling(ENV, _app_mode()):
+        try:
+            updates = await telegram_service.transport.get_updates(offset=offset, timeout=20)
+            callbacks = _telegram_state_callbacks()
+            for update in updates:
+                uid = update.get("update_id")
+                if isinstance(uid, int):
+                    offset = uid + 1
+                await telegram_service.handle_inbound_update(update, state_callbacks=callbacks)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning("Telegram polling error: %s", redact_secret(str(exc)))
+            await asyncio.sleep(3.0)
+
+
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    """Manage background Telegram polling without risking 409 Conflict in test/api_v1 modes."""
+    del app_instance
+    poll_task: asyncio.Task[None] | None = None
+    if telegram_service.should_run_polling(ENV, _app_mode()):
+        telegram_service.set_poll_active(True)
+        poll_task = asyncio.create_task(_telegram_polling_loop())
+    try:
+        yield
+    finally:
+        telegram_service.set_poll_active(False)
+        if poll_task is not None:
+            poll_task.cancel()
+            try:
+                await poll_task
+            except asyncio.CancelledError:
+                pass
+
+
+app = FastAPI(title="Network Event Management", lifespan=lifespan)
 
 # Content Security Policy Middleware: Cấp phát CSP Nonce ngẫu nhiên cho từng request
 def _is_public_route(path: str) -> bool:
@@ -2015,23 +2071,190 @@ async def get_overview_page(request: Request, window: str = "24h"):
         }
     )
 
-@app.get("/alerts", response_class=HTMLResponse)
-async def get_alerts_page(
-    request: Request,
+def _format_gmt7_display(iso_value: str | None) -> str:
+    """Convert an ISO-8601 UTC timestamp string to Asia/Ho_Chi_Minh (GMT+7) display format."""
+    if not iso_value:
+        return ""
+    try:
+        dt = datetime.fromisoformat(str(iso_value).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=UTC)
+    except ValueError:
+        return str(iso_value)
+    try:
+        tz_vn: Any = ZoneInfo("Asia/Ho_Chi_Minh")
+    except ZoneInfoNotFoundError:
+        tz_vn = timezone(timedelta(hours=7), name="Asia/Ho_Chi_Minh")
+    local_dt = dt.astimezone(tz_vn)
+    return f"{local_dt.strftime('%Y-%m-%d %H:%M:%S')} GMT+7"
+
+
+def _telegram_template_context(request: Request) -> dict[str, Any]:
+    """Build template context for /telegram and /partials/telegram* views."""
+    status = telegram_service.get_status()
+    mutes = [
+        {
+            **item,
+            "created_at_gmt7": _format_gmt7_display(item.get("created_at")),
+            "expires_at_gmt7": _format_gmt7_display(item.get("expires_at")),
+        }
+        for item in telegram_service.list_mutes()
+    ]
+    deliveries = [
+        {
+            **item,
+            "created_at_gmt7": _format_gmt7_display(item.get("created_at")),
+        }
+        for item in telegram_service.get_delivery_log(limit=50)
+    ]
+    auth_session = getattr(request.state, "auth_session", None) or {}
+    return {
+        "status": status,
+        "mutes": mutes,
+        "deliveries": deliveries,
+        "last_delivery_gmt7": _format_gmt7_display(status.get("last_delivery_at")) or None,
+        "alerts": alerts_store,
+        "user_role": auth_session.get("role", "tier1"),
+    }
+
+
+def _acknowledge_alert_internal(
+    event_id: str,
+    *,
+    actor: str,
+    role: str = "tier1",
+    source: str = "operator",
+) -> dict | None:
+    """Update an alert to Acknowledged in alerts_store and record an audit trail entry."""
+    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    if not alert:
+        return None
+    alert["state"] = "Acknowledged"
+    alert["ackedBy"] = actor
+    alert["ackedAt"] = datetime.now(UTC).isoformat()
+    log_audit(
+        action="ACKNOWLEDGE_ALERT",
+        username=actor,
+        role=role,
+        target_event_id=event_id,
+        details=f"Alert {event_id} acknowledged via {source} by {actor}.",
+    )
+    return alert
+
+
+async def _safe_sync_alert(
+    alert: dict,
+    *,
+    action: str,
+    actor: str,
+    source: str = "operator",
+) -> None:
+    """Sync Web UI state updates to tracked Telegram cards without failing caller responses."""
+    try:
+        await telegram_service.sync_alert_update(
+            alert,
+            action=action,
+            actor=actor,
+            source=source,
+        )
+    except Exception as exc:
+        logger.warning("Telegram sync failed for %s: %s", alert.get("eventId"), redact_secret(str(exc)))
+
+
+async def _safe_notify_alert(alert: dict) -> dict[str, Any] | None:
+    """Trigger automatic Telegram notification safely without failing scenario or ingest callers."""
+    try:
+        return await telegram_service.notify_alert(alert)
+    except Exception as exc:
+        logger.warning("Telegram auto-notify failed for %s: %s", alert.get("eventId"), redact_secret(str(exc)))
+        return None
+
+
+async def ingest_alert_event(new_event: dict, *, prepend: bool = True) -> dict:
+    """Insert a new alert into alerts_store and auto-notify Telegram if eligible."""
+    event_copy = dict(new_event)
+    existing = next((a for a in alerts_store if a.get("eventId") == event_copy.get("eventId")), None)
+    if existing is None:
+        if prepend:
+            alerts_store.insert(0, event_copy)
+        else:
+            alerts_store.append(event_copy)
+        target = event_copy
+    else:
+        target = existing
+    await _safe_notify_alert(target)
+    return target
+
+
+def _telegram_state_callbacks() -> dict[str, Any]:
+    """Provide state callbacks for inbound Telegram webhook/polling updates without Web->Telegram echo."""
+    def _get_event(event_id: str) -> dict | None:
+        return next((a for a in alerts_store if a["eventId"] == event_id), None)
+
+    def _ack_event(event_id: str, *, actor: str, source: str = "telegram") -> dict | None:
+        return _acknowledge_alert_internal(
+            event_id,
+            actor=actor,
+            role="telegram",
+            source=source,
+        )
+
+    def _status_summary() -> dict[str, Any]:
+        return {
+            "total_alerts": len(alerts_store),
+            "open_alerts": sum(1 for a in alerts_store if a.get("state") != "Resolved"),
+            "critical_open": sum(
+                1 for a in alerts_store if a.get("severity") == "Critical" and a.get("state") != "Resolved"
+            ),
+        }
+
+    def _recent_events(limit: int = 5) -> list[dict]:
+        bounded = max(1, min(int(limit), 20))
+        return [dict(a) for a in alerts_store[:bounded]]
+
+    return {
+        "get_event": _get_event,
+        "acknowledge_event": _ack_event,
+        "get_status_summary": _status_summary,
+        "list_recent_events": _recent_events,
+    }
+
+
+async def _parse_json_or_form(request: Request) -> tuple[dict[str, Any], bool, bool]:
+    """Parse request body as JSON or HTML form, returning (payload, is_json, is_htmx)."""
+    is_htmx = request.headers.get("HX-Request", "").lower() == "true"
+    content_type = (request.headers.get("content-type") or "").lower()
+    if "application/json" in content_type:
+        raw_body = await request.body()
+        if not raw_body.strip():
+            return {}, True, is_htmx
+        try:
+            parsed = json.loads(raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid JSON payload") from exc
+        if not isinstance(parsed, dict):
+            raise HTTPException(status_code=422, detail="JSON payload must be an object")
+        return parsed, True, is_htmx
+
+    raw_body = await request.body()
+    if not raw_body:
+        return {}, False, is_htmx
+    form = await request.form()
+    payload: dict[str, Any] = {}
+    for key in form.keys():
+        values = form.getlist(key)
+        payload[key] = values[-1] if values else ""
+    return payload, False, is_htmx
+
+
+def _build_alerts_context(
+    *,
     severity: str | None = "ALL",
     asset: str | None = "ALL",
-    technique: str | None = None
-):
-    """Hiển thị toàn bộ trang Hàng đợi cảnh báo (Alert Queue) kèm Layout Master.
-
-    Args:
-        request: FastAPI Request instance.
-        severity: Bộ lọc mức độ cảnh báo ban đầu (mặc định 'ALL').
-        asset: Bộ lọc thiết bị nguồn ban đầu (mặc định 'ALL').
-
-    Returns:
-        HTMLResponse: Giao diện hoàn chỉnh render từ template `pages/alerts.html`.
-    """
+    technique: str | None = None,
+    deep_link_event_id: str | None = None,
+) -> dict[str, Any]:
+    """Build shared template context for /alerts, /alerts/{event_id}, and /views/alerts."""
     valid_tech = technique if (technique and re.match(r"^T\d{4}(?:\.\d{3})?$", technique)) else None
     filtered = filter_alerts(severity=severity or "ALL", asset=asset or "ALL", technique=valid_tech)
     tech_name = None
@@ -2047,21 +2270,54 @@ async def get_alerts_page(
         "crit": sum(1 for a in filtered if a["severity"] == "Critical"),
         "high": sum(1 for a in filtered if a["severity"] == "High"),
         "investigating": sum(1 for a in alerts_store if a["state"] == "Investigating"),
-        "resolved": sum(1 for a in alerts_store if a["state"] == "Resolved")
+        "resolved": sum(1 for a in alerts_store if a["state"] == "Resolved"),
     }
+    return {
+        "alerts": filtered,
+        "alerts_stats": alerts_stats,
+        "total_count": len(alerts_store),
+        "current_severity": severity,
+        "current_asset": asset,
+        "current_state": "ALL",
+        "selected_technique": valid_tech,
+        "technique_name": tech_name,
+        "deep_link_event_id": deep_link_event_id,
+    }
+
+
+@app.get("/alerts", response_class=HTMLResponse)
+async def get_alerts_page(
+    request: Request,
+    severity: str | None = "ALL",
+    asset: str | None = "ALL",
+    technique: str | None = None,
+):
+    """Hiển thị toàn bộ trang Hàng đợi cảnh báo (Alert Queue) kèm Layout Master."""
     return templates.TemplateResponse(
         request=request,
         name="pages/alerts.html",
-        context={
-            "alerts": filtered,
-            "alerts_stats": alerts_stats,
-            "total_count": len(alerts_store),
-            "current_severity": severity,
-            "current_asset": asset,
-            "current_state": "ALL",
-            "selected_technique": valid_tech,
-            "technique_name": tech_name
-        }
+        context=_build_alerts_context(severity=severity, asset=asset, technique=technique),
+    )
+
+
+@app.get("/alerts/{event_id}", response_class=HTMLResponse)
+async def get_alert_deep_link_page(
+    request: Request,
+    event_id: str,
+    severity: str | None = "ALL",
+    asset: str | None = "ALL",
+    technique: str | None = None,
+):
+    """Render Alert Queue with deep_link_event_id for Telegram Open Dashboard deep-links."""
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/alerts.html",
+        context=_build_alerts_context(
+            severity=severity,
+            asset=asset,
+            technique=technique,
+            deep_link_event_id=event_id,
+        ),
     )
 
 @app.get("/devices", response_class=HTMLResponse)
@@ -2111,6 +2367,36 @@ async def get_scenarios_page(request: Request):
             "mitre_matrix": mitre_matrix
         }
     )
+
+@app.get("/telegram", response_class=HTMLResponse)
+async def get_telegram_page(request: Request):
+    """Render the Telegram ChatOps control-plane page."""
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/telegram.html",
+        context=_telegram_template_context(request),
+    )
+
+
+@app.get("/partials/telegram", response_class=HTMLResponse)
+async def get_telegram_partial(request: Request):
+    """Render the Telegram ChatOps content partial for HTMX navigation."""
+    return templates.TemplateResponse(
+        request=request,
+        name="partials/telegram_content.html",
+        context=_telegram_template_context(request),
+    )
+
+
+@app.get("/partials/telegram/panel", response_class=HTMLResponse)
+async def get_telegram_panel_partial(request: Request):
+    """Render the inner Telegram ChatOps status, mutes, and delivery log panel."""
+    return templates.TemplateResponse(
+        request=request,
+        name="partials/telegram_panel_body.html",
+        context=_telegram_template_context(request),
+    )
+
 
 # HTMX view partials for seamless tab switching
 
@@ -2359,19 +2645,18 @@ async def acknowledge_alert(
     """
     session = _require_role(session_id, "tier1")
     _require_csrf(request, session_id)
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    alert = _acknowledge_alert_internal(
+        event_id,
+        actor=session["username"],
+        role=session["role"],
+        source=source or "Web UI",
+    )
     if alert:
-        alert["state"] = "Acknowledged"
-        acker = session["username"]
-        role = session["role"]
-        alert["ackedBy"] = acker
-        alert["ackedAt"] = datetime.now(UTC).isoformat()
-        log_audit(
-            action="ACKNOWLEDGE_ALERT",
-            username=acker,
-            role=role,
-            target_event_id=event_id,
-            details=f"Alert {event_id} acknowledged via {source or 'Web UI'} by {acker}."
+        await _safe_sync_alert(
+            alert,
+            action="acknowledge",
+            actor=session["username"],
+            source="operator",
         )
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats("24h")
     toast_msg = translate("toast.alert_acknowledged", resolve_lang(request))
@@ -2426,6 +2711,7 @@ async def update_alert_state(
             target_event_id=event_id,
             details=f"State updated to '{state}' by {username} ({role})."
         )
+        await _safe_sync_alert(alert, action="state_change", actor=username, source="operator")
     lang = resolve_lang(request)
     state_label = translate(f"status.{state.lower()}", lang)
     toast_msg = translate("toast.alert_state_updated", lang, event_id=event_id, state=state_label)
@@ -2554,6 +2840,7 @@ async def resolve_alert_with_disposition(
         target_event_id=event_id,
         details=f"Disposition: {disposition}. Resolved by {username}. Notes: {notes}"
     )
+    await _safe_sync_alert(alert, action="resolve", actor=username, source="operator")
 
     return templates.TemplateResponse(
         request=request,
@@ -2605,6 +2892,7 @@ async def bulk_update_alerts(
                 target_event_id=a["eventId"],
                 details=f"State updated to '{state}' in bulk operation.",
             )
+            await _safe_sync_alert(a, action="bulk_state_change", actor=session["username"], source="operator")
     return {"success": True, "updated": updated_count}
 
 @app.post("/api/scenarios", response_class=HTMLResponse)
@@ -2691,6 +2979,34 @@ async def save_scenario(
             "highlighted": True
         })
         toast_msg = translate("toast.scenario_recorded", lang, code=code)
+        if detected:
+            if linked_alert is not None:
+                await _safe_notify_alert(linked_alert)
+            else:
+                scenario_alert = {
+                    "eventId": linkedEventId,
+                    "ruleId": rule,
+                    "title": f"{code} · {name}",
+                    "severity": "High",
+                    "state": "New",
+                    "srcIp": "198.51.100.77",
+                    "dstIp": "10.10.1.1",
+                    "asset": "vnpt-edge-fw-01",
+                    "assetType": "Firewall",
+                    "interface": "Gi0/1",
+                    "observedRel": "just now",
+                    "ageMinutes": 0,
+                    "observedDate": now_gmt7.strftime("%d %b %Y"),
+                    "observedTime": now_gmt7.strftime("%H:%M:%S GMT+7"),
+                    "mitre": f"{code} · {name}",
+                    "disposition": None,
+                    "resolvedBy": None,
+                    "resolvedAt": None,
+                    "hits": 1,
+                    "testDeltaSec": delta,
+                    "rawSyslog": notes,
+                }
+                await ingest_alert_event(scenario_alert)
 
     return templates.TemplateResponse(
         request=request,
@@ -2786,6 +3102,308 @@ async def live_status_pulse(request: Request):
         f'<span id="live-status-text">{live_label} · {updated_label} '
         f'<span id="live-sec-counter" class="font-mono">1s</span> <span class="live-desktop-tz">{ago_label} · GMT+7</span></span>'
     )
+
+
+@app.get("/api/telegram/status", response_class=JSONResponse)
+async def get_telegram_status(session_id: str | None = Cookie(None)):
+    """Return non-secret Telegram ChatOps status and 24h delivery counters."""
+    _require_role(session_id, "tier1")
+    return telegram_service.get_status()
+
+
+async def _handle_telegram_settings_update(
+    request: Request,
+    session_id: str | None,
+) -> Response:
+    """Validate and apply non-secret Telegram runtime settings for JSON or HTMX forms."""
+    session = _require_role(session_id, "tier2")
+    _require_csrf(request, session_id)
+    payload, is_json, is_htmx = await _parse_json_or_form(request)
+
+    updates: dict[str, Any] = dict(payload)
+    if not is_json:
+        if "enabled" in updates:
+            raw_enabled = str(updates["enabled"]).strip().lower()
+            if raw_enabled in {"1", "true", "yes", "on"}:
+                updates["enabled"] = True
+            elif raw_enabled in {"0", "false", "no", "off"}:
+                updates["enabled"] = False
+            else:
+                raise HTTPException(status_code=422, detail="'enabled' must be a boolean.")
+        for int_field in ("rate_limit", "rate_window_seconds"):
+            if int_field in updates:
+                try:
+                    updates[int_field] = int(str(updates[int_field]).strip())
+                except ValueError as exc:
+                    raise HTTPException(status_code=422, detail=f"'{int_field}' must be an integer.") from exc
+
+    try:
+        status_data = telegram_service.update_settings(updates)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    log_audit(
+        action="TELEGRAM_SETTINGS_UPDATED",
+        username=session["username"],
+        role=session["role"],
+        details=f"Updated Telegram settings: min_severity={status_data['min_severity']}, enabled={status_data['enabled']}.",
+    )
+    if is_htmx:
+        return templates.TemplateResponse(
+            request=request,
+            name="partials/telegram_panel_body.html",
+            context=_telegram_template_context(request),
+            headers=_hx_toast("light", "Telegram settings updated."),
+        )
+    return JSONResponse(status_data)
+
+
+@app.patch("/api/telegram/settings", response_class=JSONResponse)
+async def patch_telegram_settings(
+    request: Request,
+    session_id: str | None = Cookie(None),
+):
+    """Update non-secret Telegram settings via PATCH."""
+    return await _handle_telegram_settings_update(request, session_id)
+
+
+@app.post("/api/telegram/settings", response_class=JSONResponse)
+async def post_telegram_settings(
+    request: Request,
+    session_id: str | None = Cookie(None),
+):
+    """Update non-secret Telegram settings via POST (HTML/HTMX form compatibility)."""
+    return await _handle_telegram_settings_update(request, session_id)
+
+
+@app.post("/api/telegram/test", response_class=JSONResponse)
+async def send_telegram_test(
+    request: Request,
+    session_id: str | None = Cookie(None),
+):
+    """Send a test Telegram message to an allowed chat target."""
+    session = _require_role(session_id, "tier2")
+    _require_csrf(request, session_id)
+    payload, _is_json, is_htmx = await _parse_json_or_form(request)
+
+    chat_id = payload.get("chat_id")
+    message = payload.get("message")
+    try:
+        record = await telegram_service.send_test(
+            chat_id=str(chat_id) if chat_id is not None else None,
+            message=str(message) if message is not None else None,
+            actor=session["username"],
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    log_audit(
+        action="TELEGRAM_TEST_SENT",
+        username=session["username"],
+        role=session["role"],
+        details=f"Telegram test delivery status={record.get('status')} to {record.get('chat_id_masked')}.",
+    )
+    if is_htmx:
+        style = "light" if record.get("status") == "sent" else "error"
+        msg = "Telegram test message sent." if style == "light" else f"Telegram test failed: {record.get('error') or 'error'}"
+        return templates.TemplateResponse(
+            request=request,
+            name="partials/telegram_panel_body.html",
+            context=_telegram_template_context(request),
+            headers=_hx_toast(style, msg),
+        )
+    return JSONResponse(record)
+
+
+@app.post("/api/telegram/alerts/{event_id}/notify", response_class=JSONResponse)
+async def notify_alert_to_telegram(
+    request: Request,
+    event_id: str,
+    session_id: str | None = Cookie(None),
+):
+    """Manually push a specific alert card to Telegram."""
+    session = _require_role(session_id, "tier2")
+    _require_csrf(request, session_id)
+    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+
+    result = await telegram_service.notify_alert(alert, manual=True, actor=session["username"])
+    log_audit(
+        action="TELEGRAM_MANUAL_NOTIFY",
+        username=session["username"],
+        role=session["role"],
+        target_event_id=event_id,
+        details=f"Manual Telegram notification sent={result.get('sent')} for {event_id}.",
+    )
+    if request.headers.get("HX-Request", "").lower() == "true":
+        style = "light" if result.get("sent") else "error"
+        toast_msg = (
+            f"Sent alert {event_id} to Telegram."
+            if result.get("sent")
+            else f"Failed sending {event_id} to Telegram."
+        )
+        if request.headers.get("HX-Target") == "telegram-panel-body":
+            return templates.TemplateResponse(
+                request=request,
+                name="partials/telegram_panel_body.html",
+                context=_telegram_template_context(request),
+                headers=_hx_toast(style, toast_msg),
+            )
+        return Response(status_code=204, headers=_hx_toast(style, toast_msg))
+    return JSONResponse(
+        {
+            "alert_id": event_id,
+            "sent": result.get("sent", False),
+            "deliveries": result.get("deliveries", []),
+        }
+    )
+
+
+@app.get("/api/telegram/mutes", response_class=JSONResponse)
+async def list_telegram_mutes(session_id: str | None = Cookie(None)):
+    """List active Telegram rule mute entries."""
+    _require_role(session_id, "tier1")
+    return {"items": telegram_service.list_mutes()}
+
+
+@app.post("/api/telegram/mutes", response_class=JSONResponse)
+async def create_telegram_mute(
+    request: Request,
+    session_id: str | None = Cookie(None),
+):
+    """Create a bounded Telegram mute rule (1..10080 minutes)."""
+    session = _require_role(session_id, "tier2")
+    _require_csrf(request, session_id)
+    payload, is_json, is_htmx = await _parse_json_or_form(request)
+
+    rule_key = str(payload.get("rule_key") or "").strip()
+    raw_duration = payload.get("duration_minutes")
+    if not is_json and raw_duration is not None:
+        try:
+            duration_minutes: Any = int(str(raw_duration).strip())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="duration_minutes must be an integer.") from exc
+    else:
+        duration_minutes = raw_duration
+
+    if duration_minutes is None:
+        raise HTTPException(status_code=422, detail="duration_minutes is required.")
+
+    raw_target = payload.get("target")
+    target = str(raw_target).strip() if raw_target is not None and str(raw_target).strip() else None
+    reason = str(payload.get("reason") or "").strip()
+
+    try:
+        mute = telegram_service.create_mute(
+            rule_key,
+            duration_minutes,
+            reason=reason,
+            target=target,
+            muted_by=session["username"],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    log_audit(
+        action="TELEGRAM_MUTE_CREATED",
+        username=session["username"],
+        role=session["role"],
+        details=f"Muted Telegram rule {mute['rule_key']} for {mute['duration_minutes']}m ({mute['id']}).",
+    )
+    if is_htmx:
+        return templates.TemplateResponse(
+            request=request,
+            name="partials/telegram_panel_body.html",
+            context=_telegram_template_context(request),
+            headers=_hx_toast("light", f"Muted rule {mute['rule_key']} for {mute['duration_minutes']}m."),
+        )
+    return JSONResponse(mute, status_code=201)
+
+
+@app.delete("/api/telegram/mutes/{mute_id}", response_class=JSONResponse)
+async def delete_telegram_mute(
+    request: Request,
+    mute_id: str,
+    session_id: str | None = Cookie(None),
+):
+    """Remove a Telegram mute rule by ID."""
+    session = _require_role(session_id, "tier2")
+    _require_csrf(request, session_id)
+    if not telegram_service.delete_mute(mute_id):
+        raise HTTPException(status_code=404, detail="Mute rule not found")
+
+    log_audit(
+        action="TELEGRAM_MUTE_DELETED",
+        username=session["username"],
+        role=session["role"],
+        details=f"Deleted Telegram mute rule {mute_id}.",
+    )
+    if request.headers.get("HX-Request", "").lower() == "true":
+        return templates.TemplateResponse(
+            request=request,
+            name="partials/telegram_panel_body.html",
+            context=_telegram_template_context(request),
+            headers=_hx_toast("light", f"Removed mute {mute_id}."),
+        )
+    return JSONResponse({"deleted": True, "id": mute_id})
+
+
+@app.get("/api/telegram/deliveries", response_class=JSONResponse)
+async def list_telegram_deliveries(
+    limit: int = 50,
+    status: str | None = None,
+    alert_id: str | None = None,
+    session_id: str | None = Cookie(None),
+):
+    """List recent Telegram delivery records with optional status and alert_id filters."""
+    _require_role(session_id, "tier1")
+    bounded_limit = max(1, min(int(limit), 200))
+    entries = telegram_service.get_delivery_log(limit=200)
+    status_filter = str(status or "").strip().lower()
+    alert_filter = str(alert_id or "").strip()
+
+    filtered = []
+    for item in entries:
+        if status_filter and str(item.get("status") or "").lower() != status_filter:
+            continue
+        if alert_filter and str(item.get("event_id") or "") != alert_filter:
+            continue
+        filtered.append(item)
+    return {"items": filtered[:bounded_limit], "total": len(filtered)}
+
+
+@app.post("/api/telegram/webhook", response_class=JSONResponse)
+async def telegram_webhook(request: Request):
+    """Receive inbound Telegram Bot API webhook updates with fail-closed secret verification."""
+    if not telegram_service.get_status().get("webhook_secret_configured"):
+        return JSONResponse(
+            {"detail": "Telegram webhook secret is not configured."},
+            status_code=503,
+        )
+
+    secret_header = request.headers.get("X-Telegram-Bot-Api-Secret-Token")
+    if not telegram_service.verify_webhook_secret(secret_header):
+        return JSONResponse(
+            {"detail": "Invalid webhook secret."},
+            status_code=403,
+        )
+
+    try:
+        payload = await request.json()
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail="Invalid JSON webhook payload") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=422, detail="Webhook payload must be a JSON object")
+
+    result = await telegram_service.handle_inbound_update(
+        payload,
+        state_callbacks=_telegram_state_callbacks(),
+    )
+    status_code = 403 if result.get("reason") == "unauthorized_chat" else 200
+    return JSONResponse(result, status_code=status_code)
 
 # Authentication routes and session management
 

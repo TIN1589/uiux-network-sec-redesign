@@ -1,5 +1,5 @@
 {# PAGE 2: ALERTS (ALERT QUEUE) #}
-<section id="tab-alerts" class="stack-blocks" aria-label="{{ t('alerts.section_aria') }}">
+<section id="tab-alerts" class="stack-blocks" aria-label="{{ t('alerts.section_aria') }}"{% if deep_link_event_id %} data-deep-link-event-id="{{ deep_link_event_id }}"{% endif %}>
 
   <!-- Title & Export CSV Button (Rule Section 4: Export CSV căn đáy với dòng phụ đề) -->
   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">

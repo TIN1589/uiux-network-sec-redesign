@@ -1,0 +1,120 @@
+<div class="stack-blocks">
+  <div class="kpi-strip kpi-strip-4">
+    <div class="kpi-cell">
+      <div class="kpi-header">Mode</div>
+      <div id="tg-kpi-mode" class="kpi-number font-mono" style="font-size: 24px;">{{ status.mode }}</div>
+      <div class="kpi-footer">Configured: {{ 'Yes' if status.configured else 'No' }}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-header">Status</div>
+      <div id="tg-kpi-enabled" class="kpi-number" style="font-size: 24px;">{{ 'Enabled' if status.enabled else 'Paused' }}</div>
+      <div class="kpi-footer">Min severity: {{ status.min_severity }}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-header">Sent (24h)</div>
+      <div id="tg-kpi-sent" class="kpi-number">{{ status.stats.sent_24h }}</div>
+      <div class="kpi-footer">Failed (24h): {{ status.stats.failed_24h }}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-header">Active Mutes</div>
+      <div id="tg-kpi-mutes" class="kpi-number">{{ status.stats.active_mutes }}</div>
+      <div class="kpi-footer">Rate: {{ status.rate_limit }} / {{ status.rate_window_seconds }}s</div>
+    </div>
+  </div>
+
+  <div class="nem-card nem-card-pad">
+    <h2 class="nem-card-title" style="margin-bottom: 12px;">Configuration Summary</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 13px;">
+      <div>
+        <div style="color: var(--color-text-muted);">Bot Username</div>
+        <div class="font-mono">{{ status.bot_username or 'N/A' }}</div>
+      </div>
+      <div>
+        <div style="color: var(--color-text-muted);">Allowed Chats ({{ status.allowed_chat_count }})</div>
+        <div class="font-mono">{{ (status.allowed_chat_ids_masked | join(', ')) if status.allowed_chat_ids_masked else 'simulated-soc' }}</div>
+      </div>
+      <div>
+        <div style="color: var(--color-text-muted);">Timezone</div>
+        <div class="font-mono">{{ status.timezone }}</div>
+      </div>
+      <div>
+        <div style="color: var(--color-text-muted);">Last Delivery (GMT+7)</div>
+        <div class="font-mono">{{ last_delivery_gmt7 or 'Never' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nem-card nem-card-pad">
+    <h2 class="nem-card-title" style="margin-bottom: 12px;">Active Rule Mutes</h2>
+    <div class="nem-table-wrap">
+      <table class="nem-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Rule</th>
+            <th>Target</th>
+            <th>Duration</th>
+            <th>Expires (GMT+7)</th>
+            <th>Muted By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if mutes %}
+            {% for mute in mutes %}
+            <tr>
+              <td class="font-mono">{{ mute.id }}</td>
+              <td class="font-mono">{{ mute.rule_key }}</td>
+              <td class="font-mono">{{ mute.target or 'All' }}</td>
+              <td>{{ mute.duration_minutes }}m</td>
+              <td class="font-mono">{{ mute.expires_at_gmt7 }}</td>
+              <td>{{ mute.muted_by }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" style="color: var(--color-text-muted);">No active mutes.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="nem-card nem-card-pad">
+    <h2 class="nem-card-title" style="margin-bottom: 12px;">Delivery Log</h2>
+    <div class="nem-table-wrap">
+      <table class="nem-table">
+        <thead>
+          <tr>
+            <th>Time (GMT+7)</th>
+            <th>Direction</th>
+            <th>Action</th>
+            <th>Status</th>
+            <th>Event ID</th>
+            <th>Chat</th>
+            <th>Actor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if deliveries %}
+            {% for item in deliveries %}
+            <tr>
+              <td class="font-mono">{{ item.created_at_gmt7 }}</td>
+              <td>{{ item.direction }}</td>
+              <td class="font-mono">{{ item.action }}</td>
+              <td>{{ item.status }}</td>
+              <td class="font-mono">{{ item.event_id or '-' }}</td>
+              <td class="font-mono">{{ item.chat_id_masked or '-' }}</td>
+              <td>{{ item.actor or '-' }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" style="color: var(--color-text-muted);">No delivery records yet.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
