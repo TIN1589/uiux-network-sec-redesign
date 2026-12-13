@@ -26,11 +26,11 @@ Trong quy trình tác chiến SOC theo [`../specs/siem-dashboard-standards.md`](
    | Nhóm chức năng | Hợp đồng `/api/v1/telegram/*` (`NetworkSec` / `/console`) | Tuyến Legacy (`APP_MODE=legacy`) | Quyền thao tác |
    |---|---|---|---|
    | Trạng thái kết nối & cấu hình an toàn | `GET /api/v1/telegram/status` | `GET /api/telegram/status` | Authenticated (`viewer` trở lên / `tier1`+) |
-   | Cập nhật cấu hình phi bí mật | `PUT /api/v1/telegram/settings` | `POST /api/telegram/settings` | `analyst` / `admin` (`tier2` / `admin`) |
+   | Cập nhật cấu hình phi bí mật | `PATCH /api/v1/telegram/settings` | `PATCH/POST /api/telegram/settings` | `analyst` / `admin` (`tier2` / `admin`) |
    | Gửi tin nhắn kiểm tra | `POST /api/v1/telegram/test` | `POST /api/telegram/test` | `analyst` / `admin` (`tier2` / `admin`) |
-   | Gửi thông báo cảnh báo thủ công | `POST /api/v1/telegram/send` | `POST /api/telegram/send` | `analyst` / `admin` (`tier2` / `admin`) |
-   | Quản lý quy tắc Mute (IP/Rule/Severity) | `GET/POST /api/v1/telegram/mutes`, `DELETE /api/v1/telegram/mutes/{rule_id}` | `GET/POST /api/telegram/mutes`, `DELETE /api/telegram/mutes/{rule_id}` | Đọc: mọi vai trò; Ghi/Xóa: `analyst` / `admin` (`tier2` / `admin`) |
-   | Nhật ký gửi & đồng bộ | `GET /api/v1/telegram/delivery-log` | `GET /api/telegram/delivery-log` | Authenticated (`viewer` trở lên / `tier1`+) |
+   | Gửi thông báo cảnh báo thủ công | `POST /api/v1/telegram/alerts/{alert_id}/notify` | `POST /api/telegram/alerts/{event_id}/notify` | `analyst` / `admin` (`tier2` / `admin`) |
+   | Quản lý quy tắc Mute (Rule/Target) | `GET/POST /api/v1/telegram/mutes`, `DELETE /api/v1/telegram/mutes/{mute_id}` | `GET/POST /api/telegram/mutes`, `DELETE /api/telegram/mutes/{mute_id}` | Đọc: mọi vai trò; Ghi/Xóa: `analyst` / `admin` (`tier2` / `admin`) |
+   | Nhật ký gửi & đồng bộ | `GET /api/v1/telegram/deliveries` | `GET /api/telegram/deliveries` | Authenticated (`viewer` trở lên / `tier1`+) |
    | Webhook nhận callback từ Telegram | Quản lý tại runtime bot phía `NetworkSec` | `POST /api/telegram/webhook` | Secret header `X-Telegram-Bot-Api-Secret-Token` |
    | Trang quản trị Telegram | View `Telegram` trong `/console` | `/telegram` (và HTMX partials) | Authenticated (`viewer` chỉ đọc trên `/console`) |
 
