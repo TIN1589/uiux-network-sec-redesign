@@ -57,5 +57,6 @@ node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-
 - [ADR-004: Giao diện Song ngữ Việt/Anh (`VI/EN`)](./docs/adr/004-bilingual-ui-vi-en.md)
 - [ADR-005: Tích hợp Telegram ChatOps Hai Chiều](./docs/adr/005-telegram-chatops-integration.md)
 - [Hướng dẫn Phát triển, Vận hành & Kiểm thử](./docs/guides/development-and-testing.md)
+- [Tờ Kiến trúc & Chỉ số Vận hành Thực tế (1-Page Datasheet)](./docs/guides/client-datasheet-1page.md)
 - [Kịch bản Thẩm định & Tình huống Giả lập](./docs/guides/demo-scenarios.md)
 - [Sổ tay Kịch bản Thuyết trình & Đấu nối Hệ thống](./docs/guides/demo-and-presentation.md)

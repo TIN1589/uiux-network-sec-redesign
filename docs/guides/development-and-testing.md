@@ -42,7 +42,7 @@ $env:API_BASE_URL="http://localhost:8000/api/v1"
 ### Tích hợp Telegram ChatOps (`TELEGRAM_MODE`) & Phạm vi Kiểm chứng Live
 - Mặc định `TELEGRAM_MODE=simulated` và `TELEGRAM_POLLING_ENABLED=false` (khai báo trong `.env.example`): mọi thao tác trên `/telegram` và nút gửi từ Alert Drawer chạy cục bộ qua `SimulatedTelegramTransport`, không gọi ra `api.telegram.org`.
 - Chỉ bật `TELEGRAM_MODE=live` khi đã nạp `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_CHAT_IDS` và `TELEGRAM_APP_URL` qua biến môi trường (tuyệt đối không lưu trong DB hay commit vào Git). Giữ `TELEGRAM_POLLING_ENABLED=false` khi dùng webhook (`POST /api/telegram/webhook` kèm `TELEGRAM_WEBHOOK_SECRET`), khi `ENV=test`, hoặc khi `APP_MODE=api_v1` (tránh `409 Conflict` với bot `NetworkSec`).
-- **Lưu ý trạng thái kiểm chứng hiện tại:** Toàn bộ kiểm thử tự động trong repo dùng transport giả lập. Các hạng mục cần nghiệm thu live trên môi trường đích (Ubuntu/PostgreSQL) trước khi bật vận hành thật gồm: gọi `api.telegram.org` thật, áp dụng migration `006_telegram_control_plane.sql` trên PostgreSQL thật, và chạy đủ bộ test `psycopg`/`aiogram`/`mypy` phía `NetworkSec` (chi tiết tại [`../adr/005-telegram-chatops-integration.md`](../adr/005-telegram-chatops-integration.md)).
+- **Lưu ý trạng thái kiểm chứng hiện tại:** Toàn bộ kiểm thử tự động trong repo dùng transport giả lập. Các hạng mục cần nghiệm thu live trên môi trường đích (Ubuntu/PostgreSQL) trước khi bật vận hành thật gồm: gọi `api.telegram.org` thật, áp dụng migration `010_telegram_control_plane.sql` trên PostgreSQL thật, và chạy đủ bộ test `psycopg`/`aiogram`/`mypy` phía `NetworkSec` (chi tiết tại [`../adr/005-telegram-chatops-integration.md`](../adr/005-telegram-chatops-integration.md)).
 
 ## 3. Tài khoản Thật & Cấu hình Production
 

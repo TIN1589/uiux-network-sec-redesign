@@ -97,5 +97,5 @@ Trong quy trình tác chiến SOC theo [`../specs/siem-dashboard-standards.md`](
   - `NetworkSec`: các unit test lưu trữ, đồng bộ hai chiều và `/api/v1/telegram/*` chạy trên giả lập (in-memory/fake storage và mock Telegram gateway).
 - **Chưa kiểm chứng live (rủi ro còn mở, cần chạy trên môi trường đích Ubuntu/PostgreSQL):**
   - Chưa gọi `api.telegram.org` thật ở `TELEGRAM_MODE=live` (bao gồm kiểm tra gửi tin, sửa thẻ và callback thực tế trên bot thật).
-  - Chưa chạy migration `006_telegram_control_plane.sql` trên cơ sở dữ liệu PostgreSQL thật.
+  - Chưa chạy migration `010_telegram_control_plane.sql` trên cơ sở dữ liệu PostgreSQL thật.
   - Chưa chạy đầy đủ nhánh kiểm thử cần `psycopg`, `aiogram` và kiểm tra kiểu `mypy` trong `NetworkSec` do `.venv` Windows hiện tại chưa cài các gói này (xem `docs/testing.md` và `docs/deployment.md` bên `NetworkSec`).
