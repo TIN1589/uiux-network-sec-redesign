@@ -15,7 +15,7 @@ python -m venv .venv
 ## 2. Ba Chế độ Khởi chạy Ứng dụng
 
 ### Chế độ 1: Standalone Preview (Zero Setup)
-Mở trực tiếp [`../../index.html`](../../index.html) bằng trình duyệt (Chrome, Edge, Firefox) qua `file://`. Phù hợp để duyệt nhanh bố cục 4 trang, Chart.js, slide-over drawer và responsive mà không cần chạy backend Python.
+Mở trực tiếp [`../../index.html`](../../index.html) bằng trình duyệt (Chrome, Edge, Firefox) qua `file://`. Phù hợp để duyệt nhanh bố cục 5 trang (gồm Telegram ChatOps mô phỏng ở mức `Visual parity`), Chart.js, slide-over drawer và responsive mà không cần chạy backend Python.
 
 ### Chế độ 2: Full Dynamic App (FastAPI + HTMX + SQLite Auth)
 Dùng khi cần kiểm thử đầy đủ HTMX partial swapping, lọc tìm kiếm, Scenarios Lab, export CSV, SQLite Auth và Passkey:
@@ -39,6 +39,11 @@ $env:API_BASE_URL="http://localhost:8000/api/v1"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8080
 ```
 
+### Tích hợp Telegram ChatOps (`TELEGRAM_MODE`) & Phạm vi Kiểm chứng Live
+- Mặc định `TELEGRAM_MODE=simulated` và `TELEGRAM_POLLING_ENABLED=false` (khai báo trong `.env.example`): mọi thao tác trên `/telegram` và nút gửi từ Alert Drawer chạy cục bộ qua `SimulatedTelegramTransport`, không gọi ra `api.telegram.org`.
+- Chỉ bật `TELEGRAM_MODE=live` khi đã nạp `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_CHAT_IDS` và `TELEGRAM_APP_URL` qua biến môi trường (tuyệt đối không lưu trong DB hay commit vào Git). Giữ `TELEGRAM_POLLING_ENABLED=false` khi dùng webhook (`POST /api/telegram/webhook` kèm `TELEGRAM_WEBHOOK_SECRET`), khi `ENV=test`, hoặc khi `APP_MODE=api_v1` (tránh `409 Conflict` với bot `NetworkSec`).
+- **Lưu ý trạng thái kiểm chứng hiện tại:** Toàn bộ kiểm thử tự động trong repo dùng transport giả lập. Các hạng mục cần nghiệm thu live trên môi trường đích (Ubuntu/PostgreSQL) trước khi bật vận hành thật gồm: gọi `api.telegram.org` thật, áp dụng migration `006_telegram_control_plane.sql` trên PostgreSQL thật, và chạy đủ bộ test `psycopg`/`aiogram`/`mypy` phía `NetworkSec` (chi tiết tại [`../adr/005-telegram-chatops-integration.md`](../adr/005-telegram-chatops-integration.md)).
+
 ## 3. Tài khoản Thật & Cấu hình Production
 
 1. Cấu hình `.env` từ `.env.example`: đặt `ENV=production`, `DEMO_MODE=false`, `AUTH_SECRET_KEY` (tối thiểu 32 ký tự ngẫu nhiên), `AUTH_DB_PATH`, `WEBAUTHN_RP_ID` và `WEBAUTHN_ORIGINS` (HTTPS).
@@ -61,10 +66,10 @@ $env:API_BASE_URL="http://localhost:8000/api/v1"
 .\.venv\Scripts\ruff.exe check app tests scripts run.py
 
 # 2. Unit & integration tests Python
-.\.venv\Scripts\python.exe -m pytest -q --basetemp=.pytest_basetemp --ignore=tests/test_browser_behavior.py --ignore=tests/test_passkey_e2e.py --ignore=tests/test_api_v1_console.py
+.\.venv\Scripts\python.exe -m pytest -q --basetemp=.pytest_basetemp --ignore=tests/test_browser_behavior.py --ignore=tests/test_passkey_e2e.py --ignore=tests/test_api_v1_console.py --ignore=tests/test_signin_demo_accessibility.py --cov=app --cov-report=term-missing --cov-fail-under=80
 
 # 3. Unit tests JavaScript
-node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-scheduler.test.mjs
+node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-scheduler.test.mjs static/js/__tests__/i18n.test.mjs
 ```
 
 > Lưu ý trên Windows: Nếu thư mục `%LOCALAPPDATA%\Temp\pytest-of-<USER>` gặp `PermissionError`, luôn truyền `--basetemp=.pytest_basetemp` (đã cấu hình ignore trong `.gitignore`).

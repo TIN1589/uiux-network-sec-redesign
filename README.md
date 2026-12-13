@@ -9,6 +9,7 @@ Giao diện và máy chủ điều hành an toàn thông tin hạ tầng mạng 
 - **Triage & Điều tra Sâu:** Thanh KPI 5 cột, hàng đợi Alert Queue điều hướng bàn phím (`/` tìm, `j/k` duyệt, `Enter` mở Drawer, `Esc` đóng), Slide-over Drawer xem Syslog thô, Playbook, hành động `[Simulated] Containment`, và MITRE ATT&CK Scenarios Lab đo Delta SLA (`<= 5.0s`).
 - **Xác thực Bền vững SQLite & Passkey (WebAuthn):** Lưu user/session/WebAuthn trong SQLite (`app/auth_store.py`), `DEMO_MODE` fail-closed trên production, quản trị vòng đời tài khoản qua `scripts/manage_auth.py`, đăng nhập discoverable Passkey và CSRF/RBAC 3 cấp (`admin`, `tier2`, `tier1`).
 - **Console `/console` (`/api/v1` OpenAPI 3.1.0):** Client SPA (`static/js/v1/`) lưu Bearer JWT thuần trong closure RAM (`credentials: 'omit'`), tự động mở rộng CSP `connect-src` từ `API_BASE_URL` và phân quyền RBAC (`admin`, `analyst`, `viewer`).
+- **Telegram ChatOps & Song ngữ VI/EN:** Tích hợp quản trị Telegram hai chiều trên Dual-Mode (`TELEGRAM_MODE=simulated` mặc định không gọi mạng ngoài, `live` qua env, chống lặp ping-pong và anti-409 polling guard) tại `/telegram`, `/console` (`/api/v1/telegram/*`) và `Visual parity` trên `index.html`, cùng chuyển đổi ngôn ngữ Việt/Anh (`ADR-004`, `ADR-005`).
 - **PWA, Dual-Theme & Chống Rò rỉ RAM:** Light/Dark theme trước first paint (`theme-init.js`), 5 cơ chế triệt tiêu rò rỉ (`chart.destroy()`, bounded log DOM, single-timer `feed-scheduler.js`, CSS GPU topology motion, `devicePixelRatio` sync).
 
 ## Cấu trúc Dự án & Ranh giới Codebase
@@ -41,8 +42,8 @@ $env:APP_MODE="api_v1"; $env:API_BASE_URL="http://localhost:8000/api/v1"
 
 # 4. Kiểm tra chất lượng mã nguồn & test
 .\.venv\Scripts\ruff.exe check app tests scripts run.py
-.\.venv\Scripts\python.exe -m pytest -q --basetemp=.pytest_basetemp --ignore=tests/test_browser_behavior.py --ignore=tests/test_passkey_e2e.py --ignore=tests/test_api_v1_console.py
-node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-scheduler.test.mjs
+.\.venv\Scripts\python.exe -m pytest -q --basetemp=.pytest_basetemp --ignore=tests/test_browser_behavior.py --ignore=tests/test_passkey_e2e.py --ignore=tests/test_api_v1_console.py --ignore=tests/test_signin_demo_accessibility.py --cov=app --cov-report=term-missing --cov-fail-under=80
+node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-scheduler.test.mjs static/js/__tests__/i18n.test.mjs
 ```
 
 ## Tài liệu Liên quan
@@ -53,6 +54,8 @@ node --test static/js/__tests__/api-v1-client.test.mjs static/js/__tests__/feed-
 - [ADR-001: Kiến trúc Hypermedia-Driven & Dual-Mode Parity](./docs/adr/001-hypermedia-dual-mode-architecture.md)
 - [ADR-002: Xác thực Bền vững SQLite & Passkey (WebAuthn)](./docs/adr/002-persistent-auth-and-webauthn-passkeys.md)
 - [ADR-003: Tích hợp Console `/console` & Backend `/api/v1`](./docs/adr/003-api-v1-console-integration.md)
+- [ADR-004: Giao diện Song ngữ Việt/Anh (`VI/EN`)](./docs/adr/004-bilingual-ui-vi-en.md)
+- [ADR-005: Tích hợp Telegram ChatOps Hai Chiều](./docs/adr/005-telegram-chatops-integration.md)
 - [Hướng dẫn Phát triển, Vận hành & Kiểm thử](./docs/guides/development-and-testing.md)
 - [Kịch bản Thẩm định & Tình huống Giả lập](./docs/guides/demo-scenarios.md)
 - [Sổ tay Kịch bản Thuyết trình & Đấu nối Hệ thống](./docs/guides/demo-and-presentation.md)

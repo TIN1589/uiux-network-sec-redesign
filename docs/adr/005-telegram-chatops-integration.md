@@ -89,3 +89,13 @@ Trong quy trình tác chiến SOC theo [`../specs/siem-dashboard-standards.md`](
 | `NEM-SEC-BOT-02` | Fail-closed auth, `X-CSRF-Token` (`hmac.compare_digest`), RBAC (`tier2`/`admin` ở legacy, `analyst`/`admin` ở `/console`), webhook `503`/`403` và `TELEGRAM_ALLOWED_CHAT_IDS`. |
 | `NEM-SEC-BOT-03` | Anti-`409 Conflict` polling guard (không polling khi `ENV=test`, `APP_MODE=api_v1`, hoặc `TELEGRAM_MODE=simulated`) và cấm gọi `api.telegram.org` trong test. |
 | `NEM-PARITY-BOT-01` | `Visual parity` cho trải nghiệm Telegram ChatOps mô phỏng trên Standalone `index.html`. |
+
+## Trạng thái Kiểm chứng & Hạng mục Chờ Nghiệm thu Live
+
+- **Đã kiểm chứng (tự động trên môi trường mô phỏng/cô lập):**
+  - `redesign`: đạt Ruff lint, `pytest` unit/guardrails (`app/` coverage `86%`), `node --test` (`api-v1-client`, `feed-scheduler`, `i18n`), Playwright E2E và UI/UX QA audit song ngữ VI/EN (kể cả `/telegram`, nút gửi Telegram trên Alert Drawer, `/console` và `Visual parity` trên `index.html`) với `SimulatedTelegramTransport`.
+  - `NetworkSec`: các unit test lưu trữ, đồng bộ hai chiều và `/api/v1/telegram/*` chạy trên giả lập (in-memory/fake storage và mock Telegram gateway).
+- **Chưa kiểm chứng live (rủi ro còn mở, cần chạy trên môi trường đích Ubuntu/PostgreSQL):**
+  - Chưa gọi `api.telegram.org` thật ở `TELEGRAM_MODE=live` (bao gồm kiểm tra gửi tin, sửa thẻ và callback thực tế trên bot thật).
+  - Chưa chạy migration `006_telegram_control_plane.sql` trên cơ sở dữ liệu PostgreSQL thật.
+  - Chưa chạy đầy đủ nhánh kiểm thử cần `psycopg`, `aiogram` và kiểm tra kiểu `mypy` trong `NetworkSec` do `.venv` Windows hiện tại chưa cài các gói này (xem `docs/testing.md` và `docs/deployment.md` bên `NetworkSec`).
