@@ -254,7 +254,13 @@
 
       <a href="/telegram"
 
-         onclick="event.preventDefault(); if(window.showToast) { window.showToast('light', window.NEMI18n ? window.NEMI18n.t('telegram.standalone_notice') : 'Telegram ChatOps requires the live FastAPI server.'); }"
+         hx-get="/partials/telegram"
+
+         hx-target="#main-content"
+
+         hx-push-url="/telegram"
+
+         onclick="if(window.switchTab && document.getElementById('tab-telegram')) { event.preventDefault(); window.switchTab('telegram'); }"
 
          id="nav-telegram"
 
@@ -4210,6 +4216,580 @@
 
 </section>
 
+        <!-- TELEGRAM CHATOPS (SIMULATED STANDALONE VIEW) -->
+
+<section id="tab-telegram" class="hidden stack-blocks" style="display: none;" aria-label="Telegram ChatOps Control Plane" data-i18n-attr="aria-label:telegram.section_aria">
+
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+
+    <div>
+
+      <h1 class="fluid-h1" data-i18n="telegram.heading">Telegram ChatOps</h1>
+
+      <p style="font-size: 15px; color: var(--color-text-secondary); margin-top: 2px;" data-i18n="telegram.subtitle">
+
+        Bidirectional SOC alert notifications, rule mutes, and delivery audit trail (GMT+7).
+
+      </p>
+
+    </div>
+
+    <span class="nem-badge font-mono badge-silent" id="tg-mode-badge" data-i18n="telegram.mode.simulated">
+
+      Simulated
+
+    </span>
+
+  </div>
+
+  <div id="telegram-panel-body" class="stack-blocks">
+
+    <div id="tg-readonly-notice" class="tg-notice-banner hidden" role="status">
+
+      <i class="fa-solid fa-circle-exclamation" aria-hidden="true" style="margin-top: 2px; flex-shrink: 0;"></i>
+
+      <span data-i18n="telegram.readonly_notice">Read-only access (Tier-1): Tier-2 or Admin role is required to change Telegram settings, send test messages, or manage rule mutes.</span>
+
+    </div>
+
+    <div class="kpi-strip kpi-strip-4">
+
+      <div class="kpi-cell">
+
+        <div class="kpi-header">
+
+          <span class="status-dot dot-live" aria-hidden="true"></span>
+
+          <span data-i18n="telegram.kpi.connection">CONNECTION &amp; MODE</span>
+
+        </div>
+
+        <div id="tg-kpi-mode" class="kpi-number tg-kpi-val-compact" data-i18n="telegram.mode.simulated">
+
+          Simulated
+
+        </div>
+
+        <div id="tg-kpi-connection-footer" class="kpi-footer">
+
+          Configured · Polling: OFF · Active
+
+        </div>
+
+      </div>
+
+      <div class="kpi-cell">
+
+        <div class="kpi-header" data-i18n="telegram.kpi.deliveries_24h">DELIVERIES (24H)</div>
+
+        <div id="tg-kpi-sent" class="kpi-number">3</div>
+
+        <div id="tg-kpi-deliveries-footer" class="kpi-footer">
+
+          Failed (24h): 0 · Min severity: HIGH
+
+        </div>
+
+      </div>
+
+      <div class="kpi-cell">
+
+        <div class="kpi-header" data-i18n="telegram.kpi.active_mutes">ACTIVE RULE MUTES</div>
+
+        <div id="tg-kpi-mutes" class="kpi-number">1</div>
+
+        <div id="tg-kpi-mutes-footer" class="kpi-footer">
+
+          Rate limit: 20 / 60s
+
+        </div>
+
+      </div>
+
+      <div class="kpi-cell">
+
+        <div class="kpi-header" data-i18n="telegram.kpi.allowed_chats">ALLOWED CHATS</div>
+
+        <div id="tg-kpi-chats" class="kpi-number">1</div>
+
+        <div class="kpi-footer">
+
+          <span class="font-mono" id="tg-kpi-chats-masked">***1234</span> · <span id="tg-kpi-last-delivery">2026-10-26 01:14:00 GMT+7</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="tg-split-grid">
+
+      <div class="nem-card nem-card-pad">
+
+        <div class="nem-card-header" style="align-items: flex-start;">
+
+          <div>
+
+            <h2 class="nem-card-title" data-i18n="telegram.settings.title">Notification Settings</h2>
+
+            <p class="nem-card-subtitle" style="margin-top: 4px;" data-i18n="telegram.settings.subtitle">
+
+              Configure alert threshold, rate limiting, and display timezone. Bot tokens remain server-side only.
+
+            </p>
+
+          </div>
+
+          <span id="tg-bot-badge" class="nem-badge badge-acknowledged font-mono">
+
+            Bot: @nem_soc_sim_bot
+
+          </span>
+
+        </div>
+
+        <form id="tg-settings-form">
+
+          <div style="margin-bottom: 16px;">
+
+            <label for="tg-enabled" class="tg-checkbox-row">
+
+              <input type="checkbox"
+
+                     id="tg-enabled"
+
+                     name="enabled"
+
+                     value="true"
+
+                     class="nem-checkbox"
+
+                     checked />
+
+              <span style="font-size: 13px; font-weight: 600; color: var(--color-text-primary);" data-i18n="telegram.settings.enabled_label">
+
+                Enable outbound Telegram notifications
+
+              </span>
+
+            </label>
+
+          </div>
+
+          <div class="tg-settings-grid">
+
+            <div class="nem-form-group">
+
+              <label for="tg-min-severity" class="nem-label" data-i18n="telegram.settings.min_severity_label">Minimum severity</label>
+
+              <div class="nem-input-wrap">
+
+                <select id="tg-min-severity" name="min_severity" class="nem-select">
+
+                  <option value="low">Low</option>
+
+                  <option value="medium">Medium</option>
+
+                  <option value="high" selected>High</option>
+
+                  <option value="critical">Critical</option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+            <div class="nem-form-group">
+
+              <label for="tg-timezone" class="nem-label" data-i18n="telegram.settings.timezone_label">Display timezone</label>
+
+              <div class="nem-input-wrap">
+
+                <select id="tg-timezone" name="timezone" class="nem-select font-mono">
+
+                  <option value="Asia/Ho_Chi_Minh" selected>Asia/Ho_Chi_Minh</option>
+
+                  <option value="UTC">UTC</option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+            <div class="nem-form-group">
+
+              <label for="tg-rate-limit" class="nem-label" data-i18n="telegram.settings.rate_limit_label">Rate limit (messages)</label>
+
+              <div class="nem-input-wrap">
+
+                <input type="number"
+
+                       id="tg-rate-limit"
+
+                       name="rate_limit"
+
+                       min="1"
+
+                       max="1000"
+
+                       required
+
+                       value="20"
+
+                       class="nem-input font-mono" />
+
+              </div>
+
+            </div>
+
+            <div class="nem-form-group">
+
+              <label for="tg-rate-window" class="nem-label" data-i18n="telegram.settings.rate_window_label">Rate window (seconds)</label>
+
+              <div class="nem-input-wrap">
+
+                <input type="number"
+
+                       id="tg-rate-window"
+
+                       name="rate_window_seconds"
+
+                       min="1"
+
+                       max="3600"
+
+                       required
+
+                       value="60"
+
+                       class="nem-input font-mono" />
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="tg-form-actions">
+
+            <button type="submit"
+
+                    id="tg-save-settings-btn"
+
+                    data-min-role="tier2"
+
+                    class="nem-btn nem-btn-primary">
+
+              <i class="fa-solid fa-check" aria-hidden="true"></i>
+
+              <span data-i18n="telegram.settings.save_btn">Save settings</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+      <div class="nem-card nem-card-pad">
+
+        <div class="nem-card-header" style="align-items: flex-start;">
+
+          <div>
+
+            <h2 class="nem-card-title" data-i18n="telegram.test.title">Connectivity Test</h2>
+
+            <p class="nem-card-subtitle" style="margin-top: 4px;" data-i18n="telegram.test.subtitle">
+
+              Dispatch a diagnostic message to configured allowed chats.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <form id="tg-test-form">
+
+          <div class="nem-form-group">
+
+            <label for="tg-test-message" class="nem-label" data-i18n="telegram.test.message_label">Test message (optional)</label>
+
+            <div class="nem-input-wrap">
+
+              <input type="text"
+
+                     id="tg-test-message"
+
+                     name="message"
+
+                     placeholder="SOC connectivity check from Network Event Management"
+
+                     data-i18n-attr="placeholder:telegram.test.message_placeholder"
+
+                     class="nem-input" />
+
+            </div>
+
+          </div>
+
+          <div class="tg-form-actions">
+
+            <button type="submit"
+
+                    id="tg-send-test-btn"
+
+                    data-min-role="tier2"
+
+                    class="nem-btn nem-btn-outline">
+
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+
+              <span data-i18n="telegram.test.send_btn">Send test message</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+    <div class="nem-card nem-card-pad">
+
+      <div class="nem-card-header" style="align-items: flex-start;">
+
+        <div>
+
+          <h2 class="nem-card-title" data-i18n="telegram.mutes.title">Active Rule Mutes</h2>
+
+          <p class="nem-card-subtitle" style="margin-top: 4px;" data-i18n="telegram.mutes.subtitle">
+
+            Suppress outbound Telegram alerts for noisy rules or planned maintenance (1–10080 min).
+
+          </p>
+
+        </div>
+
+      </div>
+
+      <form id="tg-mute-form"
+
+            data-min-role="tier2"
+
+            class="tg-mutes-form-grid"
+
+            style="margin-bottom: 18px;">
+
+        <div class="nem-form-group">
+
+          <label for="tg-mute-rule" class="nem-label" data-i18n="telegram.mutes.rule_label">Rule key</label>
+
+          <div class="nem-input-wrap">
+
+            <input type="text"
+
+                   id="tg-mute-rule"
+
+                   name="rule_key"
+
+                   required
+
+                   placeholder="e.g. 100305"
+
+                   data-i18n-attr="placeholder:telegram.mutes.rule_placeholder"
+
+                   class="nem-input font-mono" />
+
+          </div>
+
+        </div>
+
+        <div class="nem-form-group">
+
+          <label for="tg-mute-duration" class="nem-label" data-i18n="telegram.mutes.duration_label">Duration (minutes)</label>
+
+          <div class="nem-input-wrap">
+
+            <input type="number"
+
+                   id="tg-mute-duration"
+
+                   name="duration_minutes"
+
+                   min="1"
+
+                   max="10080"
+
+                   required
+
+                   value="30"
+
+                   class="nem-input font-mono" />
+
+          </div>
+
+        </div>
+
+        <div class="nem-form-group">
+
+          <label for="tg-mute-target" class="nem-label" data-i18n="telegram.mutes.target_label">Target (optional)</label>
+
+          <div class="nem-input-wrap">
+
+            <input type="text"
+
+                   id="tg-mute-target"
+
+                   name="target"
+
+                   placeholder="e.g. vnpt-edge-fw-01"
+
+                   data-i18n-attr="placeholder:telegram.mutes.target_placeholder"
+
+                   class="nem-input font-mono" />
+
+          </div>
+
+        </div>
+
+        <div class="nem-form-group">
+
+          <label for="tg-mute-reason" class="nem-label" data-i18n="telegram.mutes.reason_label">Reason (optional)</label>
+
+          <div class="nem-input-wrap">
+
+            <input type="text"
+
+                   id="tg-mute-reason"
+
+                   name="reason"
+
+                   placeholder="e.g. Planned maintenance"
+
+                   data-i18n-attr="placeholder:telegram.mutes.reason_placeholder"
+
+                   class="nem-input" />
+
+          </div>
+
+        </div>
+
+        <div>
+
+          <button type="submit"
+
+                  id="tg-add-mute-btn"
+
+                  class="nem-btn nem-btn-primary"
+
+                  data-i18n="telegram.mutes.add_btn">
+
+            Mute rule
+
+          </button>
+
+        </div>
+
+      </form>
+
+      <div class="nem-table-wrap">
+
+        <table class="nem-table tg-table">
+
+          <thead>
+
+            <tr>
+
+              <th data-i18n="telegram.mutes.col_rule">RULE KEY</th>
+
+              <th data-i18n="telegram.mutes.col_target">TARGET</th>
+
+              <th data-i18n="telegram.mutes.col_reason">REASON</th>
+
+              <th data-i18n="telegram.mutes.col_muted_by">MUTED BY</th>
+
+              <th data-i18n="telegram.mutes.col_muted_until">MUTED UNTIL (GMT+7)</th>
+
+              <th data-i18n="telegram.mutes.col_actions">ACTIONS</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="tg-mutes-tbody">
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <div class="nem-card nem-card-pad">
+
+      <div class="nem-card-header" style="align-items: flex-start;">
+
+        <div>
+
+          <h2 class="nem-card-title" data-i18n="telegram.deliveries.title">Delivery &amp; Two-Way Sync History</h2>
+
+          <p class="nem-card-subtitle" style="margin-top: 4px;" data-i18n="telegram.deliveries.subtitle">
+
+            Recent outbound alerts, card sync edits, and inbound Telegram callbacks.
+
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="nem-table-wrap">
+
+        <table class="nem-table tg-table">
+
+          <thead>
+
+            <tr>
+
+              <th data-i18n="telegram.deliveries.col_time">TIME (GMT+7)</th>
+
+              <th data-i18n="telegram.deliveries.col_direction">DIRECTION</th>
+
+              <th data-i18n="telegram.deliveries.col_action">ACTION</th>
+
+              <th data-i18n="telegram.deliveries.col_alert">ALERT ID</th>
+
+              <th data-i18n="telegram.deliveries.col_chat">CHAT</th>
+
+              <th data-i18n="telegram.deliveries.col_status">STATUS</th>
+
+              <th data-i18n="telegram.deliveries.col_detail">DETAIL / MSG ID</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="tg-deliveries-tbody">
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
       </main>
 
 
@@ -4385,6 +4965,22 @@
 
     </p>
 
+  </div>
+
+  <!-- Telegram ChatOps Dispatch -->
+  <div id="dw-telegram-dispatch" data-min-role="tier2" style="padding-top: 14px; border-top: 1px solid var(--color-border-divider); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);" data-i18n="drawer.telegram.heading">
+      TELEGRAM CHATOPS
+    </span>
+    <button type="button"
+            id="btn-drawer-notify-telegram"
+            data-min-role="tier2"
+            hx-post="/api/telegram/alerts/EVT-2610-099/notify"
+            hx-swap="none"
+            class="nem-btn nem-btn-outline nem-btn-sm">
+      <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+      <span data-i18n="drawer.notify_telegram">Send to Telegram</span>
+    </button>
   </div>
 
   <!-- Incident Activity Trail (Audit & Response Timeline) -->
@@ -4937,7 +5533,13 @@
 
     <a href="/telegram"
 
-       onclick="event.preventDefault(); if(window.showToast) { window.showToast('light', window.NEMI18n ? window.NEMI18n.t('telegram.standalone_notice') : 'Telegram ChatOps requires the live FastAPI server.'); }"
+       hx-get="/partials/telegram"
+
+       hx-target="#main-content"
+
+       hx-push-url="/telegram"
+
+       onclick="if(window.switchTab && document.getElementById('tab-telegram')) { event.preventDefault(); window.switchTab('telegram'); }"
 
        class="mob-tab-btn"
 
@@ -5080,9 +5682,14 @@
 
           const dwMeta = document.getElementById('dw-rule-meta');
           if (dwMeta) {
+            const activeAlert = (typeof simAlertsMeta !== 'undefined' && simAlertsMeta[simActiveDrawerEventId]) || { ruleId: '100999', eventId: 'EVT-2610-099' };
             dwMeta.textContent = hasI18n()
-              ? window.NEMI18n.t('drawer.rule_meta', { rule_id: '100999', event_id: 'EVT-2610-099' })
-              : 'Rule 100999 · EVT-2610-099';
+              ? window.NEMI18n.t('drawer.rule_meta', { rule_id: activeAlert.ruleId, event_id: activeAlert.eventId })
+              : 'Rule ' + activeAlert.ruleId + ' · ' + activeAlert.eventId;
+          }
+
+          if (typeof renderStandaloneTelegram === 'function') {
+            renderStandaloneTelegram();
           }
 
           const dwTimelineCount = document.getElementById('dw-timeline-count');
@@ -5203,13 +5810,13 @@
 
          * Chuyển đổi tab hiển thị ở chế độ xem trước tĩnh (Static Standalone Mode).
 
-         * @param {string} tabId - Tên tab cần kích hoạt ('overview' | 'alerts' | 'devices' | 'scenarios').
+         * @param {string} tabId - Tên tab cần kích hoạt ('overview' | 'alerts' | 'devices' | 'scenarios' | 'telegram').
 
          */
 
         window.switchTab = function(tabId) {
 
-          const tabs = ['overview', 'alerts', 'devices', 'scenarios'];
+          const tabs = ['overview', 'alerts', 'devices', 'scenarios', 'telegram'];
 
           tabs.forEach(id => {
 
@@ -5327,7 +5934,11 @@
 
               if (window.location.protocol === 'file:' || window.location.port !== '8000') {
 
+                if (ackBtn.dataset.acked === '1') return;
+
                 e.stopPropagation();
+
+                ackBtn.dataset.acked = '1';
 
                 const badge = row.querySelector('.q-status .nem-badge');
 
@@ -5341,11 +5952,19 @@
 
                 }
 
+                const hxUrl = ackBtn.getAttribute('hx-post') || '';
+                const idMatch = hxUrl.match(/\/api\/alerts\/([^/]+)\//);
+                const queueEventId = idMatch ? idMatch[1] : 'EVT-2610-099';
+
                 ackBtn.setAttribute('data-i18n', 'overview.queue.open');
 
                 ackBtn.textContent = hasI18n() ? window.NEMI18n.t('overview.queue.open') : 'Open';
 
-                ackBtn.onclick = () => { window.openAlertDrawer ? window.openAlertDrawer('EVT-2610-099') : null; };
+                ackBtn.onclick = () => { window.openAlertDrawer ? window.openAlertDrawer(queueEventId) : null; };
+
+                if (typeof applyStandaloneAlertState === 'function') {
+                  applyStandaloneAlertState(queueEventId, 'Acknowledged', { silentToast: true });
+                }
 
                 if (window.showToast) window.showToast('dark', hasI18n() ? window.NEMI18n.t('toast.alert_acknowledged') : 'Updated 1 alert to Acknowledged');
 
@@ -5834,6 +6453,21 @@
 
             });
 
+            try {
+              sessionStorage.setItem('nem_auth_role', role);
+            } catch (_err) {
+              // ignore storage errors in restricted contexts
+            }
+
+            if (typeof applyStandaloneRolePermissions === 'function') {
+              applyStandaloneRolePermissions(role);
+            } else if (typeof simTelegramState !== 'undefined') {
+              simTelegramState.role = role;
+              if (typeof renderStandaloneTelegram === 'function') {
+                renderStandaloneTelegram();
+              }
+            }
+
             if (window.showToast) {
               const label = roleLabels[role] || role;
               window.showToast('light', hasI18n() ? window.NEMI18n.t('toast.active_role', { role: label }) : `Active Role: ${label}`);
@@ -5932,8 +6566,669 @@
 
 
 
+        // Simulated Standalone Telegram ChatOps & Alert Triage Sync
+        const simAlertsMeta = {
+          'EVT-2610-099': {
+            eventId: 'EVT-2610-099',
+            ruleId: '100999',
+            severity: 'Critical',
+            severityClass: 'badge-critical',
+            title: 'Unauthorized Spanning-Tree Root Bridge BPDU inject',
+            asset: 'vnpt-agg-switch-05',
+            srcDst: '10.254.0.99 → 10.0.20.5',
+            state: 'New'
+          },
+          'EVT-2610-095': {
+            eventId: 'EVT-2610-095',
+            ruleId: '100201',
+            severity: 'Critical',
+            severityClass: 'badge-critical',
+            title: 'BGP Neighbor Flapping detected on Core Uplink',
+            asset: 'vnpt-core-router-01',
+            srcDst: '203.0.113.195 → 10.0.0.1',
+            state: 'Investigating'
+          },
+          'EVT-2610-092': {
+            eventId: 'EVT-2610-092',
+            ruleId: '100210',
+            severity: 'High',
+            severityClass: 'badge-high',
+            title: 'SSH Brute-force attempt against edge gateway',
+            asset: 'vnpt-edge-fw-01',
+            srcDst: '198.51.100.44 → 10.0.10.1',
+            state: 'New'
+          },
+          'EVT-2610-089': {
+            eventId: 'EVT-2610-089',
+            ruleId: '100200',
+            severity: 'High',
+            severityClass: 'badge-high',
+            title: 'Port scan detected',
+            asset: 'vnpt-edge-fw-01',
+            srcDst: '203.0.113.45 → 10.0.10.20',
+            state: 'New'
+          },
+          'EVT-2610-084': {
+            eventId: 'EVT-2610-084',
+            ruleId: '100280',
+            severity: 'High',
+            severityClass: 'badge-high',
+            title: 'VPN login from unusual source',
+            asset: 'vnpt-edge-fw-01',
+            srcDst: '192.0.2.88 → 10.0.10.1',
+            state: 'Resolved'
+          },
+          'EVT-2610-079': {
+            eventId: 'EVT-2610-079',
+            ruleId: '100305',
+            severity: 'Medium',
+            severityClass: 'badge-medium',
+            title: 'SYN flood threshold exceeded',
+            asset: 'vnpt-edge-fw-01',
+            srcDst: '203.0.113.99 → 10.0.10.15',
+            state: 'New'
+          }
+        };
+        let simActiveDrawerEventId = 'EVT-2610-099';
+
+        const simTelegramState = {
+          role: 'admin',
+          enabled: true,
+          minSeverity: 'high',
+          timezone: 'Asia/Ho_Chi_Minh',
+          rateLimit: 20,
+          rateWindowSeconds: 60,
+          botUsername: 'nem_soc_sim_bot',
+          allowedChatMasked: '***1234',
+          nextMsgId: 4018,
+          nextMuteSeq: 2,
+          notifiedEvents: new Set(['EVT-2610-099', 'EVT-2610-095']),
+          notifiedMsgIds: {
+            'EVT-2610-099': 4015,
+            'EVT-2610-095': 4016
+          },
+          mutes: [
+            {
+              id: 'mute-sim-1',
+              ruleKey: '100305',
+              target: 'vnpt-edge-fw-01',
+              reason: 'Planned maintenance',
+              mutedBy: 'admin',
+              expiresAtIso: '2026-10-26T18:30:00Z'
+            }
+          ],
+          deliveries: [
+            {
+              id: 'dlv-sim-3',
+              createdAtIso: '2026-10-25T18:14:00Z',
+              direction: 'inbound',
+              action: 'ack',
+              eventId: 'EVT-2610-095',
+              chatMasked: '***1234',
+              status: 'processed',
+              messageId: 4017,
+              detail: null
+            },
+            {
+              id: 'dlv-sim-2',
+              createdAtIso: '2026-10-25T18:13:05Z',
+              direction: 'outbound',
+              action: 'notify',
+              eventId: 'EVT-2610-095',
+              chatMasked: '***1234',
+              status: 'sent',
+              messageId: 4016,
+              detail: null
+            },
+            {
+              id: 'dlv-sim-1',
+              createdAtIso: '2026-10-25T18:12:04Z',
+              direction: 'outbound',
+              action: 'notify',
+              eventId: 'EVT-2610-099',
+              chatMasked: '***1234',
+              status: 'sent',
+              messageId: 4015,
+              detail: null
+            }
+          ]
+        };
+
+        const TG_ACTION_KEYS = {
+          notify: 'telegram.action.notify',
+          manual_notify: 'telegram.action.manual_notify',
+          sync_edit: 'telegram.action.sync_edit',
+          test: 'telegram.action.test',
+          ack: 'telegram.action.ack'
+        };
+        const TG_STATUS_KEYS = {
+          sent: 'telegram.status.sent',
+          edited: 'telegram.status.edited',
+          failed: 'telegram.status.failed',
+          processed: 'telegram.status.processed',
+          rejected: 'telegram.status.rejected'
+        };
+
+        function tTg(key, params, fallback) {
+          if (hasI18n()) {
+            const val = window.NEMI18n.t(key, params || undefined);
+            if (val && val !== key) return val;
+          }
+          return fallback;
+        }
+
+        function formatTelegramTimestamp(isoValue) {
+          if (!isoValue) return '';
+          const dt = new Date(isoValue);
+          if (Number.isNaN(dt.getTime())) return String(isoValue);
+          const tz = simTelegramState.timezone === 'UTC' ? 'UTC' : 'Asia/Ho_Chi_Minh';
+          const tzSuffix = tz === 'UTC' ? 'UTC' : 'GMT+7';
+          try {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+              timeZone: tz,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: false
+            }).formatToParts(dt);
+            const map = {};
+            parts.forEach((p) => { map[p.type] = p.value; });
+            return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second} ${tzSuffix}`;
+          } catch (err) {
+            const shifted = new Date(dt.getTime() + (tz === 'UTC' ? 0 : 7 * 3600 * 1000));
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())} ` +
+              `${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())} ${tzSuffix}`;
+          }
+        }
+
+        function stateToBadgeInfo(stateName) {
+          if (stateName === 'Acknowledged') {
+            return { cls: 'badge-acknowledged', key: 'status.acknowledged', fallback: 'Acknowledged' };
+          }
+          if (stateName === 'Investigating') {
+            return { cls: 'badge-investigating', key: 'status.investigating', fallback: 'Investigating' };
+          }
+          if (stateName === 'Resolved') {
+            return { cls: 'badge-resolved', key: 'status.resolved', fallback: 'Resolved' };
+          }
+          return { cls: 'badge-new', key: 'status.new', fallback: 'New' };
+        }
+
+        function updateDrawerBadgeUI(stateName) {
+          const badge = document.getElementById('dw-state');
+          if (!badge) return;
+          const info = stateToBadgeInfo(stateName);
+          badge.className = 'nem-badge ' + info.cls;
+          badge.setAttribute('data-i18n', info.key);
+          badge.textContent = tTg(info.key, null, info.fallback);
+        }
+
+        function applyStandaloneRolePermissions(role) {
+          const levelMap = { tier1: 1, tier2: 2, admin: 3 };
+          const userLevel = levelMap[role] || 1;
+          document.querySelectorAll('[data-min-role]').forEach((el) => {
+            const minRole = el.getAttribute('data-min-role') || 'tier1';
+            const minLevel = levelMap[minRole] || 1;
+            const blocked = userLevel < minLevel;
+            el.classList.toggle('role-hidden', blocked);
+            if ('disabled' in el) {
+              el.disabled = blocked;
+            }
+          });
+          if (typeof simTelegramState !== 'undefined') {
+            simTelegramState.role = role;
+            renderStandaloneTelegram();
+          }
+        }
+
+        function renderStandaloneTelegram() {
+          const panel = document.getElementById('telegram-panel-body');
+          if (!panel) return;
+          const isReadOnly = simTelegramState.role === 'tier1';
+
+          const roBanner = document.getElementById('tg-readonly-notice');
+          if (roBanner) roBanner.classList.toggle('hidden', !isReadOnly);
+
+          ['tg-enabled', 'tg-min-severity', 'tg-timezone', 'tg-rate-limit', 'tg-rate-window',
+           'tg-save-settings-btn', 'tg-test-message', 'tg-send-test-btn', 'tg-mute-rule',
+           'tg-mute-duration', 'tg-mute-target', 'tg-mute-reason', 'tg-add-mute-btn',
+           'btn-drawer-notify-telegram'].forEach((id) => {
+            const ctrl = document.getElementById(id);
+            if (ctrl) ctrl.disabled = isReadOnly;
+          });
+
+          const botBadge = document.getElementById('tg-bot-badge');
+          if (botBadge) {
+            botBadge.textContent = tTg('telegram.settings.bot_username', { username: simTelegramState.botUsername }, 'Bot: @' + simTelegramState.botUsername);
+          }
+
+          const connFooter = document.getElementById('tg-kpi-connection-footer');
+          if (connFooter) {
+            const cfgText = tTg('telegram.kpi.configured_yes', null, 'Configured');
+            const pollText = tTg('telegram.kpi.poll_off', null, 'Polling: OFF');
+            const statusText = simTelegramState.enabled
+              ? tTg('telegram.kpi.status_enabled', null, 'Active')
+              : tTg('telegram.kpi.status_paused', null, 'Paused');
+            connFooter.textContent = cfgText + ' · ' + pollText + ' · ' + statusText;
+          }
+
+          const sentKpi = document.getElementById('tg-kpi-sent');
+          const sentCount = simTelegramState.deliveries.filter((d) => d.direction === 'outbound' && (d.status === 'sent' || d.status === 'edited')).length;
+          if (sentKpi) sentKpi.textContent = fmtNum(sentCount);
+
+          const failedCount = simTelegramState.deliveries.filter((d) => d.status === 'failed').length;
+          const dlvFooter = document.getElementById('tg-kpi-deliveries-footer');
+          if (dlvFooter) {
+            const failTxt = tTg('telegram.kpi.failed_24h', { count: fmtNum(failedCount) }, 'Failed (24h): ' + failedCount);
+            const sevTxt = tTg('telegram.kpi.min_severity', { sev: simTelegramState.minSeverity.toUpperCase() }, 'Min severity: ' + simTelegramState.minSeverity.toUpperCase());
+            dlvFooter.textContent = failTxt + ' · ' + sevTxt;
+          }
+
+          const mutesKpi = document.getElementById('tg-kpi-mutes');
+          if (mutesKpi) mutesKpi.textContent = fmtNum(simTelegramState.mutes.length);
+
+          const mutesFooter = document.getElementById('tg-kpi-mutes-footer');
+          if (mutesFooter) {
+            mutesFooter.textContent = tTg(
+              'telegram.kpi.rate_limit',
+              { limit: fmtNum(simTelegramState.rateLimit), window: fmtNum(simTelegramState.rateWindowSeconds) },
+              'Rate limit: ' + simTelegramState.rateLimit + ' / ' + simTelegramState.rateWindowSeconds + 's'
+            );
+          }
+
+          const lastDlv = document.getElementById('tg-kpi-last-delivery');
+          if (lastDlv) {
+            const latestOutbound = simTelegramState.deliveries.find((d) => d.direction === 'outbound');
+            lastDlv.textContent = latestOutbound
+              ? formatTelegramTimestamp(latestOutbound.createdAtIso)
+              : tTg('telegram.kpi.never_delivered', null, 'No delivery yet');
+          }
+
+          const mutesBody = document.getElementById('tg-mutes-tbody');
+          if (mutesBody) {
+            while (mutesBody.firstChild) mutesBody.removeChild(mutesBody.firstChild);
+            if (simTelegramState.mutes.length === 0) {
+              const tr = document.createElement('tr');
+              const td = document.createElement('td');
+              td.colSpan = 6;
+              td.style.color = 'var(--color-text-muted)';
+              td.textContent = tTg('telegram.mutes.empty', null, 'No active rule mutes.');
+              tr.appendChild(td);
+              mutesBody.appendChild(tr);
+            } else {
+              simTelegramState.mutes.forEach((mute) => {
+                const tr = document.createElement('tr');
+
+                const tdRule = document.createElement('td');
+                tdRule.className = 'font-mono';
+                tdRule.textContent = mute.ruleKey;
+
+                const tdTarget = document.createElement('td');
+                tdTarget.className = 'font-mono';
+                tdTarget.textContent = mute.target || tTg('telegram.mutes.all_targets', null, 'All targets');
+
+                const tdReason = document.createElement('td');
+                tdReason.textContent = mute.reason || '-';
+
+                const tdBy = document.createElement('td');
+                tdBy.textContent = mute.mutedBy;
+
+                const tdUntil = document.createElement('td');
+                tdUntil.className = 'font-mono';
+                tdUntil.textContent = formatTelegramTimestamp(mute.expiresAtIso);
+
+                const tdAct = document.createElement('td');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nem-btn nem-btn-outline nem-btn-sm';
+                btn.setAttribute('data-min-role', 'tier2');
+                btn.disabled = isReadOnly;
+
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-trash';
+                icon.setAttribute('aria-hidden', 'true');
+                const lbl = document.createElement('span');
+                lbl.textContent = tTg('telegram.mutes.unmute_btn', null, 'Unmute');
+                btn.appendChild(icon);
+                btn.appendChild(lbl);
+
+                btn.addEventListener('click', () => {
+                  simTelegramState.mutes = simTelegramState.mutes.filter((m) => m.id !== mute.id);
+                  renderStandaloneTelegram();
+                  if (window.showToast) {
+                    window.showToast('light', tTg('toast.telegram_mute_deleted', { mute_id: mute.id }, 'Removed mute ' + mute.id));
+                  }
+                });
+                tdAct.appendChild(btn);
+
+                tr.appendChild(tdRule);
+                tr.appendChild(tdTarget);
+                tr.appendChild(tdReason);
+                tr.appendChild(tdBy);
+                tr.appendChild(tdUntil);
+                tr.appendChild(tdAct);
+                mutesBody.appendChild(tr);
+              });
+            }
+          }
+
+          const dlvBody = document.getElementById('tg-deliveries-tbody');
+          if (dlvBody) {
+            while (dlvBody.firstChild) dlvBody.removeChild(dlvBody.firstChild);
+            if (simTelegramState.deliveries.length === 0) {
+              const tr = document.createElement('tr');
+              const td = document.createElement('td');
+              td.colSpan = 7;
+              td.style.color = 'var(--color-text-muted)';
+              td.textContent = tTg('telegram.deliveries.empty', null, 'No delivery or two-way sync records yet.');
+              tr.appendChild(td);
+              dlvBody.appendChild(tr);
+            } else {
+              simTelegramState.deliveries.forEach((d) => {
+                const tr = document.createElement('tr');
+
+                const tdTime = document.createElement('td');
+                tdTime.className = 'font-mono';
+                tdTime.textContent = formatTelegramTimestamp(d.createdAtIso);
+
+                const tdDir = document.createElement('td');
+                tdDir.textContent = d.direction === 'inbound'
+                  ? tTg('telegram.direction.inbound', null, 'Inbound')
+                  : tTg('telegram.direction.outbound', null, 'Outbound');
+
+                const tdAction = document.createElement('td');
+                tdAction.className = 'font-mono';
+                const actionKey = TG_ACTION_KEYS[d.action];
+                tdAction.textContent = actionKey ? tTg(actionKey, null, d.action) : d.action;
+
+                const tdAlert = document.createElement('td');
+                tdAlert.className = 'font-mono';
+                if (d.eventId) {
+                  const openBtn = document.createElement('button');
+                  openBtn.type = 'button';
+                  openBtn.className = 'nem-btn-link font-mono';
+                  openBtn.title = tTg('telegram.deliveries.open_alert_title', { event_id: d.eventId }, 'Open alert ' + d.eventId + ' in Alert Queue');
+                  openBtn.textContent = d.eventId;
+                  openBtn.addEventListener('click', () => {
+                    if (window.openAlertDrawer) window.openAlertDrawer(d.eventId);
+                  });
+                  tdAlert.appendChild(openBtn);
+                } else {
+                  tdAlert.textContent = '-';
+                }
+
+                const tdChat = document.createElement('td');
+                tdChat.className = 'font-mono';
+                tdChat.textContent = d.chatMasked || '-';
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                const badgeCls = (d.status === 'sent' || d.status === 'edited' || d.status === 'processed')
+                  ? 'badge-reporting'
+                  : (d.status === 'failed' || d.status === 'rejected' ? 'badge-critical' : 'badge-acknowledged');
+                badge.className = 'nem-badge ' + badgeCls;
+                const statusKey = TG_STATUS_KEYS[d.status];
+                badge.textContent = statusKey ? tTg(statusKey, null, d.status) : d.status;
+                tdStatus.appendChild(badge);
+
+                const tdDetail = document.createElement('td');
+                tdDetail.className = 'font-mono';
+                tdDetail.textContent = d.detail ? d.detail : (d.messageId ? ('#' + d.messageId) : '-');
+
+                tr.appendChild(tdTime);
+                tr.appendChild(tdDir);
+                tr.appendChild(tdAction);
+                tr.appendChild(tdAlert);
+                tr.appendChild(tdChat);
+                tr.appendChild(tdStatus);
+                tr.appendChild(tdDetail);
+                dlvBody.appendChild(tr);
+              });
+            }
+          }
+
+          if (typeof window.refreshLocalIcons === 'function') {
+            window.refreshLocalIcons();
+          }
+        }
+
+        function appendSimulatedDelivery(entry) {
+          simTelegramState.deliveries.unshift(entry);
+          if (simTelegramState.deliveries.length > 30) {
+            simTelegramState.deliveries.length = 30;
+          }
+          renderStandaloneTelegram();
+        }
+
+        function syncSimulatedTelegramCard(eventId) {
+          if (!eventId || !simTelegramState.notifiedEvents.has(eventId)) return;
+          const msgId = simTelegramState.notifiedMsgIds[eventId] || simTelegramState.nextMsgId++;
+          simTelegramState.notifiedMsgIds[eventId] = msgId;
+          appendSimulatedDelivery({
+            id: 'dlv-sim-' + Date.now() + '-' + msgId,
+            createdAtIso: new Date().toISOString(),
+            direction: 'outbound',
+            action: 'sync_edit',
+            eventId: eventId,
+            chatMasked: simTelegramState.allowedChatMasked,
+            status: 'edited',
+            messageId: msgId,
+            detail: null
+          });
+        }
+
+        function applyStandaloneAlertState(eventId, newState, opts) {
+          const meta = simAlertsMeta[eventId];
+          if (meta) {
+            meta.state = newState;
+          }
+          if (simActiveDrawerEventId === eventId) {
+            updateDrawerBadgeUI(newState);
+          }
+
+          const badgeInfo = stateToBadgeInfo(newState);
+          document.querySelectorAll('#al-table-body tr.clickable').forEach((row) => {
+            const onclickVal = row.getAttribute('onclick') || '';
+            if (onclickVal.includes(eventId)) {
+              const stBadge = row.querySelector('td:nth-child(7) .nem-badge');
+              if (stBadge) {
+                stBadge.className = 'nem-badge ' + badgeInfo.cls;
+                stBadge.setAttribute('data-i18n', badgeInfo.key);
+                stBadge.textContent = tTg(badgeInfo.key, null, badgeInfo.fallback);
+              }
+            }
+          });
+
+          document.querySelectorAll('#ov-queue-container .queue-row').forEach((row) => {
+            const onclickVal = row.getAttribute('onclick') || '';
+            if (onclickVal.includes(eventId)) {
+              const stBadge = row.querySelector('.q-status .nem-badge');
+              if (stBadge) {
+                stBadge.className = 'nem-badge ' + badgeInfo.cls;
+                stBadge.setAttribute('data-i18n', badgeInfo.key);
+                stBadge.textContent = tTg(badgeInfo.key, null, badgeInfo.fallback);
+              }
+            }
+          });
+
+          syncSimulatedTelegramCard(eventId);
+
+          if (!opts || !opts.silentToast) {
+            if (window.showToast) {
+              if (newState === 'Resolved') {
+                const disp = document.getElementById('dw-disposition-select')?.value || 'True Positive - Malicious';
+                window.showToast('dark', tTg('toast.alert_resolved', { event_id: eventId, disposition: disp }, 'Resolved ' + eventId + ' (' + disp + ')'));
+              } else {
+                const translatedState = tTg(badgeInfo.key, null, badgeInfo.fallback);
+                window.showToast('dark', tTg('toast.alert_state_updated', { event_id: eventId, state: translatedState }, 'Updated ' + eventId + ' to ' + newState));
+              }
+            }
+          }
+        }
+
+        // Prevent HTMX from firing broken file:// XHR calls in standalone preview mode
+        document.addEventListener('htmx:beforeRequest', (e) => {
+          if (window.location.protocol === 'file:' || (window.location.port !== '8000' && window.location.port !== '')) {
+            e.preventDefault();
+          }
+        });
+
+        const tgSettingsForm = document.getElementById('tg-settings-form');
+        if (tgSettingsForm) {
+          tgSettingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (simTelegramState.role === 'tier1') return;
+            simTelegramState.enabled = Boolean(document.getElementById('tg-enabled')?.checked);
+            simTelegramState.minSeverity = document.getElementById('tg-min-severity')?.value || 'high';
+            simTelegramState.timezone = document.getElementById('tg-timezone')?.value || 'Asia/Ho_Chi_Minh';
+            const rl = Number.parseInt(document.getElementById('tg-rate-limit')?.value || '20', 10);
+            const rw = Number.parseInt(document.getElementById('tg-rate-window')?.value || '60', 10);
+            simTelegramState.rateLimit = Number.isFinite(rl) && rl > 0 ? rl : 20;
+            simTelegramState.rateWindowSeconds = Number.isFinite(rw) && rw > 0 ? rw : 60;
+            renderStandaloneTelegram();
+            if (window.showToast) {
+              window.showToast('dark', tTg('toast.telegram_settings_updated', null, 'Telegram settings updated'));
+            }
+          });
+        }
+
+        const tgTestForm = document.getElementById('tg-test-form');
+        if (tgTestForm) {
+          tgTestForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (simTelegramState.role === 'tier1') return;
+            const msgInput = document.getElementById('tg-test-message');
+            const customMsg = (msgInput?.value || '').trim();
+            const msgId = simTelegramState.nextMsgId++;
+            appendSimulatedDelivery({
+              id: 'dlv-sim-test-' + msgId,
+              createdAtIso: new Date().toISOString(),
+              direction: 'outbound',
+              action: 'test',
+              eventId: null,
+              chatMasked: simTelegramState.allowedChatMasked,
+              status: 'sent',
+              messageId: msgId,
+              detail: customMsg ? ('#' + msgId + ' · ' + customMsg.slice(0, 32)) : null
+            });
+            if (msgInput) msgInput.value = '';
+            if (window.showToast) {
+              window.showToast('dark', tTg('toast.telegram_test_sent', null, 'Telegram test message sent'));
+            }
+          });
+        }
+
+        const tgMuteForm = document.getElementById('tg-mute-form');
+        if (tgMuteForm) {
+          tgMuteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (simTelegramState.role === 'tier1') return;
+            const ruleEl = document.getElementById('tg-mute-rule');
+            const durEl = document.getElementById('tg-mute-duration');
+            const targetEl = document.getElementById('tg-mute-target');
+            const reasonEl = document.getElementById('tg-mute-reason');
+            const ruleKey = (ruleEl?.value || '').trim();
+            if (!ruleKey) return;
+            const minutes = Math.min(10080, Math.max(1, Number.parseInt(durEl?.value || '30', 10) || 30));
+            const target = (targetEl?.value || '').trim();
+            const reason = (reasonEl?.value || '').trim();
+            const expiresIso = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+            simTelegramState.mutes.unshift({
+              id: 'mute-sim-' + (simTelegramState.nextMuteSeq++),
+              ruleKey: ruleKey,
+              target: target,
+              reason: reason,
+              mutedBy: sessionStorage.getItem('nem_auth_user') || simTelegramState.role,
+              expiresAtIso: expiresIso
+            });
+            if (ruleEl) ruleEl.value = '';
+            if (targetEl) targetEl.value = '';
+            if (reasonEl) reasonEl.value = '';
+            renderStandaloneTelegram();
+            if (window.showToast) {
+              window.showToast('dark', tTg('toast.telegram_mute_created', { rule_key: ruleKey, minutes: fmtNum(minutes) }, 'Muted rule ' + ruleKey + ' for ' + minutes + 'm'));
+            }
+          });
+        }
+
+        const drawerNotifyBtn = document.getElementById('btn-drawer-notify-telegram');
+        if (drawerNotifyBtn) {
+          drawerNotifyBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (simTelegramState.role === 'tier1') return;
+            const eventId = simActiveDrawerEventId || 'EVT-2610-099';
+            const msgId = simTelegramState.nextMsgId++;
+            simTelegramState.notifiedEvents.add(eventId);
+            simTelegramState.notifiedMsgIds[eventId] = msgId;
+            appendSimulatedDelivery({
+              id: 'dlv-sim-manual-' + msgId,
+              createdAtIso: new Date().toISOString(),
+              direction: 'outbound',
+              action: 'manual_notify',
+              eventId: eventId,
+              chatMasked: simTelegramState.allowedChatMasked,
+              status: 'sent',
+              messageId: msgId,
+              detail: null
+            });
+            if (window.showToast) {
+              window.showToast('dark', tTg('toast.telegram_notify_sent', { event_id: eventId }, 'Sent alert ' + eventId + ' to Telegram'));
+            }
+          });
+        }
+
+        document.querySelectorAll('.drawer-btn-ack').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            applyStandaloneAlertState(simActiveDrawerEventId || 'EVT-2610-099', 'Acknowledged');
+          });
+        });
+
+        document.querySelectorAll('.drawer-btn-investigate').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            applyStandaloneAlertState(simActiveDrawerEventId || 'EVT-2610-099', 'Investigating');
+          });
+        });
+
+        document.querySelectorAll('.drawer-btn-resolve').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            applyStandaloneAlertState(simActiveDrawerEventId || 'EVT-2610-099', 'Resolved');
+          });
+        });
+
         // Static Drawer & Dropup Fallback (Dual-Mode & file:/// testing)
         window.openAlertDrawer = function(eventId) {
+          const targetId = eventId || 'EVT-2610-099';
+          simActiveDrawerEventId = targetId;
+          const meta = simAlertsMeta[targetId];
+          if (meta) {
+            const sevEl = document.getElementById('dw-severity');
+            if (sevEl) {
+              sevEl.className = 'nem-badge ' + meta.severityClass;
+              sevEl.textContent = meta.severity;
+            }
+            updateDrawerBadgeUI(meta.state);
+            const titleEl = document.getElementById('dw-title');
+            if (titleEl) titleEl.textContent = meta.title;
+            const ruleMetaEl = document.getElementById('dw-rule-meta');
+            if (ruleMetaEl) {
+              ruleMetaEl.textContent = tTg('drawer.rule_meta', { rule_id: meta.ruleId, event_id: meta.eventId }, 'Rule ' + meta.ruleId + ' · ' + meta.eventId);
+            }
+            const assetEl = document.getElementById('dw-asset');
+            if (assetEl) assetEl.textContent = meta.asset;
+            const srcDstEl = document.getElementById('dw-src-dst');
+            if (srcDstEl) srcDstEl.textContent = meta.srcDst;
+          }
           const backdrop = document.getElementById('alert-drawer-backdrop');
           if (backdrop) backdrop.classList.add('active');
         };
@@ -6018,6 +7313,20 @@
 
           const savedUser = sessionStorage.getItem('nem_auth_user');
 
+          const savedRole = sessionStorage.getItem('nem_auth_role');
+
+          if (savedRole && ['admin', 'tier2', 'tier1'].includes(savedRole)) {
+            ['admin', 'tier2', 'tier1'].forEach((r) => {
+              const check = document.getElementById(`role-check-${r}`);
+              const btn = document.querySelector(`[data-role="${r}"]`);
+              if (check) check.classList.toggle('hidden', r !== savedRole);
+              if (btn) btn.classList.toggle('role-btn-active', r === savedRole);
+            });
+            applyStandaloneRolePermissions(savedRole);
+          } else {
+            applyStandaloneRolePermissions(simTelegramState.role || 'admin');
+          }
+
           const isPreviewMode = sessionStorage.getItem('nem_preview_mode') === 'true';
 
           if (savedUser) {
@@ -6057,7 +7366,10 @@
             applyStandaloneLanguage();
           } else {
             syncLangToggleButton();
+            renderStandaloneTelegram();
           }
+        } else {
+          renderStandaloneTelegram();
         }
 
       }

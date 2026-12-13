@@ -290,3 +290,88 @@ def test_standalone_keys_exist_and_match_dynamic_shell():
     overview_keys.discard("overview.queue.inspect_aria")
     assert overview_keys
     assert overview_keys <= standalone_keys, f"Missing overview.* keys in index.html: {sorted(overview_keys - standalone_keys)}"
+
+
+def test_standalone_telegram_parity_and_i18n_keys():
+    """Verify Standalone index.html provides simulated Telegram ChatOps parity without external URLs."""
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    for required_id in (
+        'id="tab-telegram"',
+        'id="nav-telegram"',
+        'id="mob-nav-telegram"',
+        'id="btn-drawer-notify-telegram"',
+        'id="tg-settings-form"',
+        'id="tg-test-form"',
+        'id="tg-mute-form"',
+        'id="tg-mutes-tbody"',
+        'id="tg-deliveries-tbody"',
+    ):
+        assert required_id in html, f"index.html missing {required_id}"
+
+    assert "window.switchTab('telegram')" in html
+    assert "telegram.standalone_notice" not in html
+    assert not re.search(r"https?://", html), "index.html must contain zero external http/https URLs"
+
+    tg_script_start = html.index("// Simulated Standalone Telegram ChatOps")
+    tg_script_block = html[tg_script_start:]
+    assert "innerHTML" not in tg_script_block, "Standalone Telegram renderer must use DOM nodes + textContent only"
+    assert "document.createElement" in tg_script_block
+
+    standalone_keys: set[str] = set(re.findall(r'data-i18n="([a-z0-9_.]+)"', html))
+    for attr_spec in re.findall(r'data-i18n-attr="([^"]+)"', html):
+        for pair in attr_spec.split(";"):
+            entry = pair.strip()
+            if ":" in entry:
+                _, key = entry.split(":", 1)
+                if key.strip():
+                    standalone_keys.add(key.strip())
+    standalone_keys.update(re.findall(r"NEMI18n\.t\(\s*['\"]([a-z0-9_.]+)['\"]", html))
+    standalone_keys.update(re.findall(r"tTg\(\s*['\"]([a-z0-9_.]+)['\"]", html))
+    standalone_keys.update(re.findall(r"['\"]((?:telegram|toast\.telegram_[a-z_]+|drawer)\.[a-z0-9_.]+)['\"]", html))
+
+    expected_shared_keys = {
+        "nav.telegram",
+        "nav.telegram_short",
+        "drawer.telegram.heading",
+        "drawer.notify_telegram",
+        "telegram.section_aria",
+        "telegram.heading",
+        "telegram.subtitle",
+        "telegram.mode.simulated",
+        "telegram.readonly_notice",
+        "telegram.kpi.connection",
+        "telegram.kpi.deliveries_24h",
+        "telegram.kpi.active_mutes",
+        "telegram.kpi.allowed_chats",
+        "telegram.settings.title",
+        "telegram.settings.save_btn",
+        "telegram.test.title",
+        "telegram.test.send_btn",
+        "telegram.mutes.title",
+        "telegram.mutes.add_btn",
+        "telegram.mutes.unmute_btn",
+        "telegram.deliveries.title",
+        "telegram.direction.outbound",
+        "telegram.direction.inbound",
+        "telegram.action.notify",
+        "telegram.action.manual_notify",
+        "telegram.action.sync_edit",
+        "telegram.action.test",
+        "telegram.action.ack",
+        "telegram.status.sent",
+        "telegram.status.edited",
+        "telegram.status.processed",
+        "toast.telegram_settings_updated",
+        "toast.telegram_test_sent",
+        "toast.telegram_mute_created",
+        "toast.telegram_mute_deleted",
+        "toast.telegram_notify_sent",
+    }
+    assert expected_shared_keys <= standalone_keys, (
+        f"Missing shared Telegram keys in index.html: {sorted(expected_shared_keys - standalone_keys)}"
+    )
+    assert missing_keys(standalone_keys) == set()
+    for key in expected_shared_keys:
+        assert translate(key, "en") != key
+        assert translate(key, "vi") != key

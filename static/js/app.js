@@ -177,7 +177,7 @@ export function syncActiveNav(path = window.location.pathname) {
  */
 export function switchTab(tabId) {
   state.currentTab = tabId;
-  const tabs = ['overview', 'alerts', 'devices', 'scenarios'];
+  const tabs = ['overview', 'alerts', 'devices', 'scenarios', 'telegram'];
   let foundStaticTab = false;
   tabs.forEach(id => {
     const el = document.getElementById(`tab-${id}`);
