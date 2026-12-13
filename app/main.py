@@ -57,6 +57,7 @@ from webauthn.helpers.structs import (
 from app.auth_store import AuthStore
 from app.i18n import register_jinja_i18n, resolve_lang, translate
 from app.telegram_service import TelegramService, redact_secret
+from app.upstream_adapter import upstream_adapter
 
 logger = logging.getLogger(__name__)
 
@@ -675,6 +676,49 @@ def alert_observed_to_utc_iso(alert: dict) -> str:
     except (ValueError, KeyError, TypeError):
         return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+def _get_active_data() -> tuple[list[dict], list[dict], bool]:
+    """Return (alerts, devices, is_upstream_live) with automatic local fallback."""
+    return upstream_adapter.fetch_snapshot(alerts_store, DEVICES)
+
+
+def _find_alert_by_id(event_id: str, active_alerts: list[dict] | None = None) -> dict | None:
+    pool = active_alerts if active_alerts is not None else _get_active_data()[0]
+    return next((a for a in pool if a.get("eventId") == event_id), None)
+
+
+def _build_overview_topology_nodes(
+    active_alerts: list[dict],
+    active_devices: list[dict],
+    is_upstream_live: bool,
+) -> list[dict[str, Any]] | None:
+    """Return dynamic topology cards only when UPSTREAM_API_URL is live; None preserves baseline."""
+    if not is_upstream_live:
+        return None
+    open_by_asset: dict[str, int] = {}
+    iface_by_asset: dict[str, str] = {}
+    for a in active_alerts:
+        asset = str(a.get("asset") or "")
+        if a.get("state") != "Resolved":
+            open_by_asset[asset] = open_by_asset.get(asset, 0) + 1
+        if asset and asset not in iface_by_asset and a.get("interface"):
+            iface_by_asset[asset] = str(a["interface"])
+    nodes: list[dict[str, Any]] = []
+    for d in active_devices[:5]:
+        name = str(d.get("name") or "")
+        open_cnt = open_by_asset.get(name, 0)
+        iface = iface_by_asset.get(name, "mgmt")
+        nodes.append(
+            {
+                "name": name,
+                "role": str(d.get("role") or "Device"),
+                "status": str(d.get("status") or "Silent"),
+                "open_alerts": open_cnt,
+                "subtitle": f"{iface} · {d.get('role', 'Lab Node')}",
+            }
+        )
+    return nodes
+
+
 def get_incident_timeline(event_id: str) -> list[dict]:
     """Truy xuất dòng thời gian xử lý sự cố (Incident Activity Trail) theo thứ tự thời gian.
 
@@ -684,7 +728,7 @@ def get_incident_timeline(event_id: str) -> list[dict]:
     Returns:
         list[dict]: Danh sách sự kiện hoạt động với timestamp định dạng GMT+7.
     """
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    alert = _find_alert_by_id(event_id)
     activities = [dict(log) for log in AUDIT_LOGS if log.get("targetEventId") == event_id]
 
     has_trigger = any(a.get("activityType") == "ALERT_TRIGGERED" for a in activities)
@@ -1811,7 +1855,8 @@ def compute_overview_stats(time_window: str = "24h") -> tuple:
         tuple: (stats_dict, queue_alerts_list, top_rules_list, top_ips_list, dev_types_list).
     """
     max_mins = get_window_max_minutes(time_window)
-    active_alerts = [a for a in alerts_store if a.get("ageMinutes", 0) <= max_mins]
+    active_source, _, _ = _get_active_data()
+    active_alerts = [a for a in active_source if a.get("ageMinutes", 0) <= max_mins]
 
     total_events = sum(a.get("hits", 1) for a in active_alerts)
     crit = sum(a.get("hits", 1) for a in active_alerts if a["severity"] == "Critical")
@@ -1872,7 +1917,8 @@ def compute_mitre_matrix_stats(time_window: str = "24h") -> list[dict]:
         list[dict]: Danh sách 6 chiến thuật kèm kỹ thuật và số lượt phát hiện (hit count).
     """
     max_mins = get_window_max_minutes(time_window)
-    active = [a for a in alerts_store if a.get("ageMinutes", 0) <= max_mins]
+    active_source, _, _ = _get_active_data()
+    active = [a for a in active_source if a.get("ageMinutes", 0) <= max_mins]
 
     tech_counts: dict[str, int] = {}
     for a in active:
@@ -1989,7 +2035,8 @@ def filter_alerts(
     ip_lower = ip.strip().lower()
 
     filtered = []
-    for a in alerts_store:
+    active_source, _, _ = _get_active_data()
+    for a in active_source:
         if a.get("ageMinutes", 0) > max_mins:
             continue
         if q_lower and not (
@@ -2058,6 +2105,8 @@ async def get_overview_page(request: Request, window: str = "24h"):
             },
         )
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
+    active_alerts, active_devices, is_upstream_live = _get_active_data()
+    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     return templates.TemplateResponse(
         request=request,
         name="pages/index.html",
@@ -2067,6 +2116,7 @@ async def get_overview_page(request: Request, window: str = "24h"):
             "top_rules": top_rules,
             "top_ips": top_ips,
             "dev_types": dev_types,
+            "topology_nodes": topology_nodes,
             "current_window": window
         }
     )
@@ -2113,7 +2163,7 @@ def _telegram_template_context(request: Request) -> dict[str, Any]:
         "mutes": mutes,
         "deliveries": deliveries,
         "last_delivery_gmt7": _format_gmt7_display(status.get("last_delivery_at")) or None,
-        "alerts": alerts_store,
+        "alerts": _get_active_data()[0],
         "user_role": auth_session.get("role", "tier1"),
         "active_tab": "telegram",
     }
@@ -2126,8 +2176,11 @@ def _acknowledge_alert_internal(
     role: str = "tier1",
     source: str = "operator",
 ) -> dict | None:
-    """Update an alert to Acknowledged in alerts_store and record an audit trail entry."""
+    """Update an alert to Acknowledged in alerts_store or upstream and record an audit trail entry."""
+    upstream_ok = upstream_adapter.push_acknowledge(event_id, actor=actor)
     alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    if not alert and upstream_ok:
+        alert = _find_alert_by_id(event_id)
     if not alert:
         return None
     alert["state"] = "Acknowledged"
@@ -2190,7 +2243,7 @@ async def ingest_alert_event(new_event: dict, *, prepend: bool = True) -> dict:
 def _telegram_state_callbacks() -> dict[str, Any]:
     """Provide state callbacks for inbound Telegram webhook/polling updates without Web->Telegram echo."""
     def _get_event(event_id: str) -> dict | None:
-        return next((a for a in alerts_store if a["eventId"] == event_id), None)
+        return _find_alert_by_id(event_id)
 
     def _ack_event(event_id: str, *, actor: str, source: str = "telegram") -> dict | None:
         return _acknowledge_alert_internal(
@@ -2201,17 +2254,18 @@ def _telegram_state_callbacks() -> dict[str, Any]:
         )
 
     def _status_summary() -> dict[str, Any]:
+        active_alerts = _get_active_data()[0]
         return {
-            "total_alerts": len(alerts_store),
-            "open_alerts": sum(1 for a in alerts_store if a.get("state") != "Resolved"),
+            "total_alerts": len(active_alerts),
+            "open_alerts": sum(1 for a in active_alerts if a.get("state") != "Resolved"),
             "critical_open": sum(
-                1 for a in alerts_store if a.get("severity") == "Critical" and a.get("state") != "Resolved"
+                1 for a in active_alerts if a.get("severity") == "Critical" and a.get("state") != "Resolved"
             ),
         }
 
     def _recent_events(limit: int = 5) -> list[dict]:
         bounded = max(1, min(int(limit), 20))
-        return [dict(a) for a in alerts_store[:bounded]]
+        return [dict(a) for a in _get_active_data()[0][:bounded]]
 
     return {
         "get_event": _get_event,
@@ -2265,23 +2319,25 @@ def _build_alerts_context(
                 if t["id"] == valid_tech:
                     tech_name = t["name"]
                     break
+    active_alerts, active_devices, is_upstream_live = _get_active_data()
     alerts_stats = {
         "total": len(filtered),
         "new": sum(1 for a in filtered if a["state"] == "New"),
         "crit": sum(1 for a in filtered if a["severity"] == "Critical"),
         "high": sum(1 for a in filtered if a["severity"] == "High"),
-        "investigating": sum(1 for a in alerts_store if a["state"] == "Investigating"),
-        "resolved": sum(1 for a in alerts_store if a["state"] == "Resolved"),
+        "investigating": sum(1 for a in active_alerts if a["state"] == "Investigating"),
+        "resolved": sum(1 for a in active_alerts if a["state"] == "Resolved"),
     }
     return {
         "alerts": filtered,
         "alerts_stats": alerts_stats,
-        "total_count": len(alerts_store),
+        "total_count": len(active_alerts),
         "current_severity": severity,
         "current_asset": asset,
         "current_state": "ALL",
         "selected_technique": valid_tech,
         "technique_name": tech_name,
+        "asset_options": [d["name"] for d in active_devices] if is_upstream_live else None,
         "deep_link_event_id": deep_link_event_id,
     }
 
@@ -2331,10 +2387,11 @@ async def get_devices_page(request: Request):
     Returns:
         HTMLResponse: Giao diện hoàn chỉnh render từ template `pages/devices.html`.
     """
-    rep_count = sum(1 for d in DEVICES if d["status"] == "Reporting")
-    sil_count = sum(1 for d in DEVICES if d["status"] == "Silent")
+    _, active_devices, _ = _get_active_data()
+    rep_count = sum(1 for d in active_devices if d["status"] == "Reporting")
+    sil_count = sum(1 for d in active_devices if d["status"] == "Silent")
     devices_stats = {
-        "total": len(DEVICES),
+        "total": len(active_devices),
         "reporting": rep_count,
         "silent": sil_count
     }
@@ -2342,7 +2399,7 @@ async def get_devices_page(request: Request):
         request=request,
         name="pages/devices.html",
         context={
-            "devices": DEVICES,
+            "devices": active_devices,
             "devices_stats": devices_stats
         }
     )
@@ -2413,6 +2470,8 @@ async def get_overview_view(request: Request, window: str = "24h"):
         HTMLResponse: Đoạn mã HTML render từ `partials/overview_content.html`.
     """
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
+    active_alerts, active_devices, is_upstream_live = _get_active_data()
+    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     return templates.TemplateResponse(
         request=request,
         name="partials/overview_content.html",
@@ -2422,6 +2481,7 @@ async def get_overview_view(request: Request, window: str = "24h"):
             "top_rules": top_rules,
             "top_ips": top_ips,
             "dev_types": dev_types,
+            "topology_nodes": topology_nodes,
             "current_window": window
         }
     )
@@ -2443,36 +2503,10 @@ async def get_alerts_view(
     Returns:
         HTMLResponse: Đoạn mã HTML render từ `partials/alerts_content.html`.
     """
-    valid_tech = technique if (technique and re.match(r"^T\d{4}(?:\.\d{3})?$", technique)) else None
-    filtered = filter_alerts(severity=severity or "ALL", asset=asset or "ALL", technique=valid_tech)
-    tech_name = None
-    if valid_tech:
-        for tac in NETWORK_MITRE_TECHNIQUES:
-            for t in tac["techniques"]:
-                if t["id"] == valid_tech:
-                    tech_name = t["name"]
-                    break
-    alerts_stats = {
-        "total": len(filtered),
-        "new": sum(1 for a in filtered if a["state"] == "New"),
-        "crit": sum(1 for a in filtered if a["severity"] == "Critical"),
-        "high": sum(1 for a in filtered if a["severity"] == "High"),
-        "investigating": sum(1 for a in alerts_store if a["state"] == "Investigating"),
-        "resolved": sum(1 for a in alerts_store if a["state"] == "Resolved")
-    }
     return templates.TemplateResponse(
         request=request,
         name="partials/alerts_content.html",
-        context={
-            "alerts": filtered,
-            "alerts_stats": alerts_stats,
-            "total_count": len(alerts_store),
-            "current_severity": severity,
-            "current_asset": asset,
-            "current_state": "ALL",
-            "selected_technique": valid_tech,
-            "technique_name": tech_name
-        }
+        context=_build_alerts_context(severity=severity, asset=asset, technique=technique),
     )
 
 @app.get("/views/devices", response_class=HTMLResponse)
@@ -2485,10 +2519,11 @@ async def get_devices_view(request: Request):
     Returns:
         HTMLResponse: Đoạn mã HTML render từ `partials/devices_content.html`.
     """
-    rep_count = sum(1 for d in DEVICES if d["status"] == "Reporting")
-    sil_count = sum(1 for d in DEVICES if d["status"] == "Silent")
+    _, active_devices, _ = _get_active_data()
+    rep_count = sum(1 for d in active_devices if d["status"] == "Reporting")
+    sil_count = sum(1 for d in active_devices if d["status"] == "Silent")
     devices_stats = {
-        "total": len(DEVICES),
+        "total": len(active_devices),
         "reporting": rep_count,
         "silent": sil_count
     }
@@ -2496,7 +2531,7 @@ async def get_devices_view(request: Request):
         request=request,
         name="partials/devices_content.html",
         context={
-            "devices": DEVICES,
+            "devices": active_devices,
             "devices_stats": devices_stats
         }
     )
@@ -2537,6 +2572,8 @@ async def get_overview_stats(request: Request, window: str = "24h"):
         HTMLResponse: Đoạn mã HTML render từ template `partials/overview_content.html`.
     """
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
+    active_alerts, active_devices, is_upstream_live = _get_active_data()
+    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     return templates.TemplateResponse(
         request=request,
         name="partials/overview_content.html",
@@ -2546,6 +2583,7 @@ async def get_overview_stats(request: Request, window: str = "24h"):
             "top_rules": top_rules,
             "top_ips": top_ips,
             "dev_types": dev_types,
+            "topology_nodes": topology_nodes,
             "current_window": window
         }
     )
@@ -2620,16 +2658,18 @@ async def get_alert_drawer(request: Request, event_id: str):
     Returns:
         HTMLResponse: Giao diện chi tiết render từ template `partials/drawer_content.html` hoặc 404.
     """
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    alert = _find_alert_by_id(event_id)
     if not alert:
         not_found_msg = html.escape(translate("alerts.drawer.not_found", resolve_lang(request)))
         return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
+    timeline = get_incident_timeline(event_id)
+    alert, timeline = upstream_adapter.enrich_drawer_alert(event_id, alert, timeline)
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
         context={
             "alert": alert,
-            "timeline": get_incident_timeline(event_id)
+            "timeline": timeline
         }
     )
 
@@ -2660,6 +2700,8 @@ async def acknowledge_alert(
             source="operator",
         )
     stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats("24h")
+    active_alerts, active_devices, is_upstream_live = _get_active_data()
+    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     toast_msg = translate("toast.alert_acknowledged", resolve_lang(request))
     return templates.TemplateResponse(
         request=request,
@@ -2670,6 +2712,7 @@ async def acknowledge_alert(
             "top_rules": top_rules,
             "top_ips": top_ips,
             "dev_types": dev_types,
+            "topology_nodes": topology_nodes,
             "current_window": "24h"
         },
         headers=_hx_toast("light", toast_msg)
@@ -2699,9 +2742,10 @@ async def update_alert_state(
     minimum_role = "tier1" if state == "Acknowledged" else "tier2"
     session = _require_role(session_id, minimum_role)
     _require_csrf(request, session_id)
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
     username = session["username"]
     role = session["role"]
+    upstream_adapter.push_state_change(event_id, state=state, actor=username)
+    alert = _find_alert_by_id(event_id)
 
     if alert:
         alert["state"] = state
@@ -2747,7 +2791,7 @@ async def execute_containment_action(
     session = _require_role(session_id, "tier2")
     _require_csrf(request, session_id)
     lang = resolve_lang(request)
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    alert = _find_alert_by_id(event_id)
     if not alert:
         not_found_msg = html.escape(translate("alerts.drawer.not_found", lang))
         return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
@@ -2815,13 +2859,15 @@ async def resolve_alert_with_disposition(
     session = _require_role(session_id, "tier2")
     _require_csrf(request, session_id)
     lang = resolve_lang(request)
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    username = session["username"]
+    role = session["role"]
+    upstream_adapter.push_state_change(
+        event_id, state="Resolved", actor=username, disposition=disposition, note=notes
+    )
+    alert = _find_alert_by_id(event_id)
     if not alert:
         not_found_msg = html.escape(translate("alerts.drawer.not_found", lang))
         return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
-
-    username = session["username"]
-    role = session["role"]
 
     alert["state"] = "Resolved"
     alert["disposition"] = disposition
@@ -2882,8 +2928,10 @@ async def bulk_update_alerts(
     if state not in {"New", "Investigating", "Acknowledged", "Resolved"}:
         raise HTTPException(status_code=422, detail="Unsupported alert state")
     updated_count = 0
-    for a in alerts_store:
+    active_alerts = _get_active_data()[0]
+    for a in active_alerts:
         if a["eventId"] in event_ids:
+            upstream_adapter.push_state_change(a["eventId"], state=state, actor=session["username"])
             a["state"] = state
             updated_count += 1
             log_audit(
@@ -2925,7 +2973,7 @@ async def save_scenario(
     """
     _require_role(session_id, "admin")
     _require_csrf(request, session_id)
-    linked_alert = next((a for a in alerts_store if a["eventId"] == linkedEventId), None)
+    linked_alert = _find_alert_by_id(linkedEventId)
     delta = linked_alert["testDeltaSec"] if linked_alert else 1.8
 
     technique_names = {
@@ -3080,7 +3128,8 @@ async def calculate_delta(linked_id: str):
     Returns:
         JSONResponse: Đối tượng JSON chứa testStartTs, testObsTs và testDeltaSec.
     """
-    item = next((a for a in alerts_store if a["eventId"] == linked_id), alerts_store[3])
+    active_alerts = _get_active_data()[0]
+    item = next((a for a in active_alerts if a["eventId"] == linked_id), active_alerts[3] if len(active_alerts) > 3 else (active_alerts[0] if active_alerts else {}))
     return {
         "testStartTs": item.get("testStartTs", "01:10:46.0"),
         "testObsTs": item.get("testObsTs", "01:10:47.8"),
@@ -3978,7 +4027,7 @@ async def export_alerts_csv(session_id: str | None = Cookie(None)):
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["EventID", "RuleID", "Severity", "Title", "SourceIP", "DestinationIP", "Asset", "Observed", "State"])
-    for a in alerts_store:
+    for a in _get_active_data()[0]:
         writer.writerow(csv_safe_row([
             a["eventId"],
             a["ruleId"],

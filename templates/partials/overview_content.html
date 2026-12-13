@@ -295,6 +295,33 @@
 
     <!-- 5 Key Nodes Grid -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+      {% if topology_nodes %}
+      {% for node in topology_nodes %}
+      {% set is_alert = node.open_alerts > 0 %}
+      {% set is_reporting = (not is_alert) and (node.status == 'Reporting') %}
+      <a href="{% if is_alert or is_reporting %}/alerts?asset={{ node.name }}{% else %}/devices{% endif %}"
+         hx-get="{% if is_alert or is_reporting %}/views/alerts?asset={{ node.name }}{% else %}/views/devices{% endif %}"
+         hx-target="#main-content"
+         hx-push-url="{% if is_alert or is_reporting %}/alerts?asset={{ node.name }}{% else %}/devices{% endif %}"
+         class="nem-card" style="padding: 14px; text-decoration: none; color: inherit; background: var(--color-surface-card-subtle); border-left: 3px solid {% if is_alert %}var(--color-sev-critical){% elif is_reporting %}var(--color-status-live){% else %}var(--color-status-paused){% endif %}; transition: transform 0.15s, border-color 0.15s;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="status-dot {% if is_alert %}dot-critical{% elif is_reporting %}dot-live{% else %}dot-paused{% endif %}" aria-hidden="true"></span>
+            <span style="font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">{{ node.role }}</span>
+          </div>
+          {% if is_alert %}
+          <span class="nem-badge badge-critical font-mono" style="font-size: 10px; padding: 1px 6px;">{{ node.open_alerts }} alert</span>
+          {% elif is_reporting %}
+          <span class="nem-badge badge-reporting font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('device_status.reporting') }}</span>
+          {% else %}
+          <span class="nem-badge badge-silent font-mono" style="font-size: 10px; padding: 1px 6px;">{{ t('device_status.silent') }}</span>
+          {% endif %}
+        </div>
+        <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ node.name }}</div>
+        <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">{{ node.subtitle }}</div>
+      </a>
+      {% endfor %}
+      {% else %}
       <!-- Node 1: Core Router -->
       <a href="/alerts?asset=vnpt-core-router-01"
          hx-get="/views/alerts?asset=vnpt-core-router-01"
@@ -379,6 +406,7 @@
         <div class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">vnpt-dist-switch-02</div>
         <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">Access Distribution</div>
       </a>
+      {% endif %}
     </div>
   </div>
 

@@ -217,10 +217,16 @@
             <div class="nem-input-wrap">
               <select id="al-asset" name="asset" class="nem-select">
                 <option value="ALL">{{ t('alerts.filter.all_assets') }}</option>
+                {% if asset_options %}
+                {% for opt in asset_options %}
+                <option value="{{ opt }}" {% if current_asset == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+                {% else %}
                 <option value="vnpt-edge-fw-01">vnpt-edge-fw-01</option>
                 <option value="vnpt-core-router-01">vnpt-core-router-01</option>
                 <option value="vnpt-agg-switch-05">vnpt-agg-switch-05</option>
                 <option value="vnpt-access-sw-02">vnpt-access-sw-02</option>
+                {% endif %}
               </select>
             </div>
           </div>
