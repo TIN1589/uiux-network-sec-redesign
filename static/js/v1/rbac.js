@@ -10,6 +10,7 @@ export const NAV_ITEMS = [
   { id: 'topology', label: 'Topology', labelKey: 'console.nav.topology', group: 'Operations', groupKey: 'console.nav_group.operations' },
   { id: 'events', label: 'Events', labelKey: 'console.nav.events', group: 'Operations', groupKey: 'console.nav_group.operations' },
   { id: 'alerts', label: 'Alerts', labelKey: 'console.nav.alerts', group: 'Operations', groupKey: 'console.nav_group.operations' },
+  { id: 'telegram', label: 'Telegram ChatOps', labelKey: 'nav.telegram', group: 'Operations', groupKey: 'console.nav_group.operations' },
   { id: 'devices', label: 'Devices', labelKey: 'console.nav.devices', group: 'Inventory', groupKey: 'console.nav_group.inventory' },
   { id: 'reports', label: 'Reports', labelKey: 'console.nav.reports', group: 'Reporting', groupKey: 'console.nav_group.reporting' },
   { id: 'users', label: 'Users', labelKey: 'console.nav.users', group: 'Admin', groupKey: 'console.nav_group.admin' },
@@ -22,11 +23,15 @@ const ROLE_CAPABILITIES = {
     role: 'admin',
     label: 'Administrator',
     labelKey: 'console.role.admin',
-    views: ['dashboard', 'topology', 'events', 'alerts', 'devices', 'reports', 'users', 'rules', 'audit-logs'],
+    views: ['dashboard', 'topology', 'events', 'alerts', 'telegram', 'devices', 'reports', 'users', 'rules', 'audit-logs'],
     includeRaw: true,
     reopenAlertNew: true,
     alertMutate: true,
     deviceWrite: true,
+    telegramRead: true,
+    telegramWrite: true,
+    'telegram.read': true,
+    'telegram.write': true,
     allReports: true,
     allowedReports: ['summary', 'events', 'incidents', 'devices'],
     grafanaLink: true,
@@ -40,11 +45,15 @@ const ROLE_CAPABILITIES = {
     role: 'analyst',
     label: 'Analyst',
     labelKey: 'console.role.analyst',
-    views: ['dashboard', 'topology', 'events', 'alerts', 'devices', 'reports'],
+    views: ['dashboard', 'topology', 'events', 'alerts', 'telegram', 'devices', 'reports'],
     includeRaw: false,
     reopenAlertNew: false,
     alertMutate: true,
     deviceWrite: false,
+    telegramRead: true,
+    telegramWrite: true,
+    'telegram.read': true,
+    'telegram.write': true,
     allReports: true,
     allowedReports: ['summary', 'events', 'incidents', 'devices'],
     grafanaLink: true,
@@ -58,11 +67,15 @@ const ROLE_CAPABILITIES = {
     role: 'viewer',
     label: 'Viewer',
     labelKey: 'console.role.viewer',
-    views: ['dashboard', 'topology', 'reports'],
+    views: ['dashboard', 'topology', 'telegram', 'reports'],
     includeRaw: false,
     reopenAlertNew: false,
     alertMutate: false,
     deviceWrite: false,
+    telegramRead: true,
+    telegramWrite: false,
+    'telegram.read': true,
+    'telegram.write': false,
     allReports: false,
     allowedReports: ['summary'],
     grafanaLink: true,
@@ -119,6 +132,16 @@ export function canAccessView(rawRole, viewId) {
  */
 export function canPerform(rawRole, capability) {
   return Boolean(getCapabilities(rawRole)[capability]);
+}
+
+/**
+ * Alias for permission-style capability checks (e.g. can(role, 'telegram.write')).
+ * @param {string|null|undefined} rawRole
+ * @param {string} permission
+ * @returns {boolean}
+ */
+export function can(rawRole, permission) {
+  return canPerform(rawRole, permission);
 }
 
 /**

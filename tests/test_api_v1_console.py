@@ -44,6 +44,37 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
     state.setdefault("events_empty", False)
     state.setdefault("dashboard_503", False)
     state.setdefault("force_error", {})
+    state.setdefault("telegram_settings", {
+        "enabled": True,
+        "mode": "simulated",
+        "configured": True,
+        "bot_token_configured": False,
+        "webhook_secret_configured": False,
+        "bot_username": "nem_soc_bot",
+        "allowed_chat_count": 1,
+        "allowed_chat_ids_masked": ["-100***9876"],
+        "min_severity": "high",
+        "rate_limit": 20,
+        "rate_window_seconds": 60,
+        "timezone": "Asia/Ho_Chi_Minh",
+        "poll_active": False,
+        "last_delivery_at": "2026-12-07T10:00:00Z",
+        "last_error": None,
+    })
+    state.setdefault("telegram_mutes", [])
+    state.setdefault("telegram_deliveries", [{
+        "id": "dlv-init-1",
+        "direction": "outbound",
+        "action": "notify",
+        "status": "sent",
+        "mode": "simulated",
+        "alert_id": "c" * 64,
+        "chat_id_masked": "-100***9876",
+        "message_id": 101,
+        "actor": "system",
+        "error": None,
+        "created_at": "2026-12-07T10:00:00Z",
+    }])
 
     def handle_route(route):
         req = route.request
@@ -483,6 +514,109 @@ def _install_api_v1_mock(page, *, role: str = "admin", state: dict | None = None
                 "page_size": 50,
             })
 
+        if path == "/api/v1/telegram/status" and req.method == "GET":
+            sent_24h = sum(1 for d in state["telegram_deliveries"] if d.get("status") in {"sent", "edited"})
+            failed_24h = sum(1 for d in state["telegram_deliveries"] if d.get("status") == "failed")
+            return fulfill_json(200, {
+                **state["telegram_settings"],
+                "stats": {
+                    "sent_24h": sent_24h,
+                    "failed_24h": failed_24h,
+                    "active_mutes": len(state["telegram_mutes"]),
+                },
+            })
+
+        if path == "/api/v1/telegram/settings" and req.method == "PATCH":
+            if role == "viewer":
+                return fulfill_json(403, {"detail": "Forbidden"})
+            body = json.loads(req.post_data or "{}")
+            for key in ("enabled", "min_severity", "timezone", "rate_limit", "rate_window_seconds"):
+                if key in body:
+                    state["telegram_settings"][key] = body[key]
+            sent_24h = sum(1 for d in state["telegram_deliveries"] if d.get("status") in {"sent", "edited"})
+            failed_24h = sum(1 for d in state["telegram_deliveries"] if d.get("status") == "failed")
+            return fulfill_json(200, {
+                **state["telegram_settings"],
+                "stats": {
+                    "sent_24h": sent_24h,
+                    "failed_24h": failed_24h,
+                    "active_mutes": len(state["telegram_mutes"]),
+                },
+            })
+
+        if path == "/api/v1/telegram/test" and req.method == "POST":
+            if role == "viewer":
+                return fulfill_json(403, {"detail": "Forbidden"})
+            entry = {
+                "id": f"dlv-test-{len(state['telegram_deliveries']) + 1}",
+                "direction": "outbound",
+                "action": "test",
+                "status": "sent",
+                "mode": state["telegram_settings"]["mode"],
+                "alert_id": None,
+                "chat_id_masked": "-100***9876",
+                "message_id": 200 + len(state["telegram_deliveries"]),
+                "actor": role,
+                "error": None,
+                "created_at": "2026-12-07T10:05:00Z",
+            }
+            state["telegram_deliveries"].insert(0, entry)
+            state["telegram_settings"]["last_delivery_at"] = entry["created_at"]
+            return fulfill_json(200, entry)
+
+        if path.startswith("/api/v1/telegram/alerts/") and path.endswith("/notify") and req.method == "POST":
+            if role == "viewer":
+                return fulfill_json(403, {"detail": "Forbidden"})
+            alert_id = path.split("/")[5]
+            entry = {
+                "id": f"dlv-notify-{len(state['telegram_deliveries']) + 1}",
+                "direction": "outbound",
+                "action": "manual_notify",
+                "status": "sent",
+                "mode": state["telegram_settings"]["mode"],
+                "alert_id": alert_id,
+                "chat_id_masked": "-100***9876",
+                "message_id": 300 + len(state["telegram_deliveries"]),
+                "actor": role,
+                "error": None,
+                "created_at": "2026-12-07T10:06:00Z",
+            }
+            state["telegram_deliveries"].insert(0, entry)
+            return fulfill_json(200, {"alert_id": alert_id, "sent": True, "deliveries": [entry]})
+
+        if path == "/api/v1/telegram/mutes" and req.method == "GET":
+            return fulfill_json(200, {"items": list(state["telegram_mutes"])})
+
+        if path == "/api/v1/telegram/mutes" and req.method == "POST":
+            if role == "viewer":
+                return fulfill_json(403, {"detail": "Forbidden"})
+            body = json.loads(req.post_data or "{}")
+            mute = {
+                "id": f"mute-{len(state['telegram_mutes']) + 1}",
+                "rule_key": body["rule_key"],
+                "target": body.get("target"),
+                "reason": body.get("reason", ""),
+                "muted_by": role,
+                "duration_minutes": int(body["duration_minutes"]),
+                "created_at": "2026-12-07T10:07:00Z",
+                "expires_at": "2026-12-07T11:07:00Z",
+            }
+            state["telegram_mutes"].append(mute)
+            return fulfill_json(201, mute)
+
+        if path.startswith("/api/v1/telegram/mutes/") and req.method == "DELETE":
+            if role == "viewer":
+                return fulfill_json(403, {"detail": "Forbidden"})
+            mute_id = path.rsplit("/", 1)[-1]
+            before = len(state["telegram_mutes"])
+            state["telegram_mutes"] = [m for m in state["telegram_mutes"] if m["id"] != mute_id]
+            if len(state["telegram_mutes"]) == before:
+                return fulfill_json(404, {"detail": "Mute not found"})
+            return fulfill_json(200, {"deleted": True, "id": mute_id})
+
+        if path == "/api/v1/telegram/deliveries" and req.method == "GET":
+            return fulfill_json(200, {"items": list(state["telegram_deliveries"]), "total": len(state["telegram_deliveries"])})
+
         if path == "/api/v1/unauthorized-trigger":
             return fulfill_json(401, {"detail": "Session revoked"})
 
@@ -625,8 +759,8 @@ def test_api_v1_console_p0_p1_p2_and_rbac_flows():
 
         # 2. Analyst vs Viewer RBAC checks
         for role_name, expected_nav in (
-            ("analyst", ["Dashboard", "Topology", "Events", "Alerts", "Devices", "Reports"]),
-            ("viewer", ["Dashboard", "Topology", "Reports"]),
+            ("analyst", ["Dashboard", "Topology", "Events", "Alerts", "Telegram ChatOps", "Devices", "Reports"]),
+            ("viewer", ["Dashboard", "Topology", "Telegram ChatOps", "Reports"]),
         ):
             r_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
             r_page = r_ctx.new_page()
@@ -661,7 +795,7 @@ def test_api_v1_console_p0_p1_p2_and_rbac_flows():
         expect(m_page.locator("#v1-health-degraded-banner")).to_be_visible()
         expect(m_page.locator("#v1-dashboard-empty")).to_be_visible()
 
-        for nav_id in ("#v1-nav-dashboard", "#v1-nav-events", "#v1-nav-alerts", "#v1-nav-topology"):
+        for nav_id in ("#v1-nav-dashboard", "#v1-nav-events", "#v1-nav-alerts", "#v1-nav-telegram", "#v1-nav-topology"):
             m_page.click("#v1-mobile-menu-btn")
             m_page.click(nav_id)
             m_page.wait_for_timeout(150)
@@ -871,4 +1005,153 @@ def test_console_login_401_and_en_raw_detail_precedence():
 
         assert errors == []
         ctx.close()
+        browser.close()
+
+
+def test_console_telegram_chatops_rbac_deeplink_and_vi_en():
+    alert_id = "c" * 64
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+
+        # 1. Analyst: ?alert=<id> deep-link -> Drawer Send to Telegram -> Telegram ChatOps CRUD -> VI/EN in-place switch -> 390px layout
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        state = _install_api_v1_mock(page, role="analyst")
+
+        page.goto(f"{BASE_URL}/console?alert={alert_id}", wait_until="networkidle")
+        page.fill("#v1-login-username", "analyst")
+        page.fill("#v1-login-password", "pw")
+        page.click("#v1-login-submit")
+        expect(page.locator("#v1-app-shell")).to_be_visible()
+
+        # Deep-link opens drawer once and clears ?alert= from URL
+        expect(page.locator("#v1-drawer-backdrop")).to_be_visible()
+        expect(page.locator("#v1-alert-notify-telegram-btn")).to_be_visible()
+        assert "alert=" not in page.url
+
+        page.click("#v1-alert-notify-telegram-btn")
+        expect(page.locator("#v1-alert-telegram-msg")).to_contain_text("Telegram")
+        notify_reqs = [r for r in state["requests"] if r["path"] == f"/api/v1/telegram/alerts/{alert_id}/notify"]
+        assert len(notify_reqs) == 1
+        assert notify_reqs[0]["auth"] == "Bearer token-analyst"
+        page.click("#v1-drawer-close")
+
+        # Navigate to Telegram ChatOps; drawer must stay closed
+        page.click("#v1-nav-telegram")
+        expect(page.locator("#v1-drawer-backdrop")).to_be_hidden()
+        expect(page.locator("#v1-tg-kpi-mode")).to_have_text("Simulated")
+        expect(page.locator("#v1-tg-readonly-notice")).to_have_count(0)
+        assert page.locator("input[name='bot_token'], input[name='webhook_secret']").count() == 0
+
+        # Update settings
+        page.select_option("#v1-tg-min-severity", "critical")
+        page.click("#v1-tg-save-btn")
+        expect(page.locator("#v1-tg-action-status")).to_contain_text("updated")
+        patch_reqs = [r for r in state["requests"] if r["path"] == "/api/v1/telegram/settings" and r["method"] == "PATCH"]
+        assert len(patch_reqs) == 1
+        assert json.loads(patch_reqs[0]["body"])["min_severity"] == "critical"
+
+        # Send test message
+        page.fill("#v1-tg-test-message", "Console E2E check")
+        page.click("#v1-tg-send-test-btn")
+        expect(page.locator("#v1-tg-action-status")).to_contain_text("sent")
+        expect(page.locator("#v1-tg-deliveries-table")).to_contain_text("Test message")
+
+        # Add & delete mute
+        page.fill("#v1-tg-mute-rule", "100305")
+        page.fill("#v1-tg-mute-duration", "45")
+        page.fill("#v1-tg-mute-target", "core-rtr-01")
+        page.fill("#v1-tg-mute-reason", "Planned maintenance")
+        page.click("#v1-tg-add-mute-btn")
+        expect(page.locator("#v1-tg-mutes-table")).to_contain_text("100305")
+        expect(page.locator("#v1-tg-mutes-table")).to_contain_text("GMT+7")
+        page.locator(".v1-tg-unmute-btn").first.click()
+        expect(page.locator("#v1-tg-mutes-table")).to_contain_text("No active rule mutes.")
+
+        # Switch VI/EN in-place without clearing RAM JWT
+        load_events = []
+        page.on("load", lambda: load_events.append(page.url))
+        page.click("#v1-lang-toggle")
+        assert load_events == []
+        expect(page.locator(".v1-page-title")).to_have_text("Telegram ChatOps")
+        expect(page.locator("#v1-tg-save-btn")).to_have_text("Lưu cấu hình")
+        expect(page.locator("#v1-tg-send-test-btn")).to_have_text("Gửi tin nhắn thử")
+        expect(page.locator("#v1-tg-mutes-table")).to_contain_text("Không có quy tắc nào đang bị tắt tiếng.")
+        assert page.locator("#v1-nav-list .v1-nav-btn").all_inner_texts() == [
+            "Bảng điều khiển",
+            "Sơ đồ mạng",
+            "Sự kiện",
+            "Cảnh báo",
+            "Telegram ChatOps",
+            "Thiết bị",
+            "Báo cáo",
+        ]
+        storage_check = page.evaluate("""() => ({
+            lsKeys: Object.keys(localStorage),
+            ssKeys: Object.keys(sessionStorage),
+            hasSecret: /token|jwt|bearer|access_token/i.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage)),
+        })""")
+        assert storage_check["ssKeys"] == []
+        assert set(storage_check["lsKeys"]) <= {"nem-theme", "nem-lang"}
+        assert storage_check["hasSecret"] is False
+
+        # Mobile 390px zero horizontal overflow on Telegram view
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(150)
+        assert page.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+        assert errors == []
+        ctx.close()
+
+        # 2. Viewer: read-only Telegram UI & hidden drawer Send to Telegram
+        v_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        v_page = v_ctx.new_page()
+        v_errors = []
+        v_page.on("pageerror", lambda err: v_errors.append(str(err)))
+        _install_api_v1_mock(v_page, role="viewer", state={
+            "telegram_mutes": [{
+                "id": "mute-v1",
+                "rule_key": "100305",
+                "target": None,
+                "reason": "Hold",
+                "muted_by": "analyst",
+                "duration_minutes": 30,
+                "created_at": "2026-12-07T10:00:00Z",
+                "expires_at": "2026-12-07T10:30:00Z",
+            }],
+        })
+
+        v_page.goto(f"{BASE_URL}/console", wait_until="networkidle")
+        v_page.fill("#v1-login-username", "viewer")
+        v_page.fill("#v1-login-password", "pw")
+        v_page.click("#v1-login-submit")
+        expect(v_page.locator("#v1-app-shell")).to_be_visible()
+
+        v_page.click("#v1-nav-telegram")
+        expect(v_page.locator("#v1-tg-readonly-notice")).to_be_visible()
+        expect(v_page.locator("#v1-tg-save-btn")).to_be_disabled()
+        expect(v_page.locator("#v1-tg-send-test-btn")).to_be_disabled()
+        expect(v_page.locator("#v1-tg-add-mute-btn")).to_be_disabled()
+        expect(v_page.locator(".v1-tg-unmute-btn").first).to_be_disabled()
+
+        # Opening an alert from delivery history must NOT expose Send to Telegram to viewer
+        v_page.locator(".v1-tg-open-alert-btn").first.click()
+        expect(v_page.locator("#v1-drawer-backdrop")).to_be_visible()
+        expect(v_page.locator("#v1-alert-notify-telegram-btn")).to_have_count(0)
+        expect(v_page.locator("#v1-alert-ack-btn")).to_have_count(0)
+
+        # Viewer nav in VI
+        v_page.click("#v1-drawer-close")
+        v_page.click("#v1-lang-toggle")
+        assert v_page.locator("#v1-nav-list .v1-nav-btn").all_inner_texts() == [
+            "Bảng điều khiển",
+            "Sơ đồ mạng",
+            "Telegram ChatOps",
+            "Báo cáo",
+        ]
+
+        assert v_errors == []
+        v_ctx.close()
         browser.close()

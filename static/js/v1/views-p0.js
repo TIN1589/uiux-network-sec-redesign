@@ -962,6 +962,11 @@ export function createAlertsController(ctx) {
           ctx.api.getAlertEvidence(alertId).catch(() => null),
         ]);
 
+        const canNotifyTelegram = typeof ctx.can === 'function'
+          ? ctx.can('telegram.write')
+          : Boolean(ctx.caps && ctx.caps.telegramWrite);
+        const telegramMsg = el('div', { id: 'v1-alert-telegram-msg', className: 'v1-page-sub', role: 'status' });
+
         const summaryCard = el('div', { className: 'v1-card' },
           el('div', { style: 'font-weight:700; margin-bottom:6px;', text: `${alert.rule_id || 'Alert'} · ${alert.severity || '—'}` }),
           el('div', { text: translateConsole('console.alerts.meta_status', { status: translateAlertStatus(alert.status) }, `Status: ${translateAlertStatus(alert.status)}`) }),
@@ -979,7 +984,7 @@ export function createAlertsController(ctx) {
               `First / Last Seen: ${formatTimestamp(alert.first_seen)} → ${formatTimestamp(alert.last_seen)}`,
             ),
           }),
-          el('div', { style: 'margin-top: 10px;' },
+          el('div', { style: 'margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;' },
             el('button', {
               type: 'button',
               id: 'v1-alert-grafana-btn',
@@ -987,7 +992,31 @@ export function createAlertsController(ctx) {
               text: translateConsole('console.dashboard.open_grafana', null, 'Open in Grafana'),
               onClick: () => openGrafanaIncident(alert.aggregate_id || alertId),
             }),
+            canNotifyTelegram
+              ? el('button', {
+                type: 'button',
+                id: 'v1-alert-notify-telegram-btn',
+                className: 'nem-btn nem-btn-outline nem-btn-sm',
+                text: translateConsole('drawer.notify_telegram', null, 'Send to Telegram'),
+                onClick: async () => {
+                  try {
+                    const res = await ctx.api.notifyAlertTelegram(alertId);
+                    const ok = !res || res.sent !== false;
+                    const msg = ok
+                      ? translateConsole('toast.telegram_notify_sent', { event_id: alertId }, `Sent alert ${alertId} to Telegram`)
+                      : translateConsole('toast.telegram_notify_failed', { event_id: alertId }, `Failed sending ${alertId} to Telegram`);
+                    telegramMsg.textContent = msg;
+                    ctx.showBanner(ok ? 'info' : 'error', msg);
+                  } catch (err) {
+                    const errMsg = formatErrorWithRequestId(err);
+                    telegramMsg.textContent = errMsg;
+                    ctx.showBanner('error', errMsg);
+                  }
+                },
+              })
+              : null,
           ),
+          telegramMsg,
         );
         body.appendChild(summaryCard);
 
@@ -1086,7 +1115,7 @@ export function createAlertsController(ctx) {
     await loadDrawer();
   }
 
-  return async function renderAlertsView(root) {
+  async function renderAlertsView(root) {
     clearEl(root);
     root.appendChild(
       el('div', { className: 'v1-page-header' },
@@ -1217,7 +1246,10 @@ export function createAlertsController(ctx) {
     root.appendChild(toolbar);
     root.appendChild(resultsArea);
     await loadAlerts(state.page);
-  };
+  }
+
+  renderAlertsView.openAlertDrawer = (alertId, onUpdated) => openAlertDrawer(alertId, onUpdated);
+  return renderAlertsView;
 }
 
 /**

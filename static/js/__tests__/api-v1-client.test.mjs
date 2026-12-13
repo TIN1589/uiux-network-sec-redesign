@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { ApiError, createApiClient, createMemoryAuthStore, normalizeBaseUrl, parseApiErrorDetail } from '../v1/api-client.js';
 import { buildTimeRangeParams, formatLinkAvailability, formatMeanResolution, normalizeCounts } from '../v1/formatters.js';
-import { canAccessView, getCapabilities, getVisibleNavItems, normalizeRole } from '../v1/rbac.js';
+import { can, canAccessView, getCapabilities, getVisibleNavItems, NAV_ITEMS, normalizeRole } from '../v1/rbac.js';
 
 function makeJsonResponse(status, body, headers = {}) {
   return new Response(body === null ? null : JSON.stringify(body), {
@@ -155,18 +155,117 @@ test('RBAC 3-role matrix enforces admin, analyst, and viewer boundaries', () => 
   assert.equal(normalizeRole('tier2'), 'analyst');
   assert.equal(normalizeRole('tier1'), 'viewer');
 
-  assert.equal(getVisibleNavItems('admin').length, 9);
+  assert.equal(getVisibleNavItems('admin').length, 10);
   assert.equal(canAccessView('admin', 'users'), true);
+  assert.equal(canAccessView('admin', 'telegram'), true);
   assert.equal(getCapabilities('admin').includeRaw, true);
   assert.equal(getCapabilities('admin').reopenAlertNew, true);
+  assert.equal(can('admin', 'telegram.write'), true);
 
-  assert.deepEqual(getVisibleNavItems('analyst').map((i) => i.id), ['dashboard', 'topology', 'events', 'alerts', 'devices', 'reports']);
+  assert.deepEqual(
+    getVisibleNavItems('analyst').map((i) => i.id),
+    ['dashboard', 'topology', 'events', 'alerts', 'telegram', 'devices', 'reports'],
+  );
   assert.equal(getCapabilities('analyst').includeRaw, false);
   assert.equal(getCapabilities('analyst').reopenAlertNew, false);
   assert.equal(getCapabilities('analyst').deviceWrite, false);
+  assert.equal(can('analyst', 'telegram.read'), true);
+  assert.equal(can('analyst', 'telegram.write'), true);
 
-  assert.deepEqual(getVisibleNavItems('viewer').map((i) => i.id), ['dashboard', 'topology', 'reports']);
+  assert.deepEqual(getVisibleNavItems('viewer').map((i) => i.id), ['dashboard', 'topology', 'telegram', 'reports']);
   assert.deepEqual(getCapabilities('viewer').allowedReports, ['summary']);
   assert.equal(getCapabilities('viewer').showManagementIp, false);
   assert.equal(getCapabilities('viewer').showSignificantEvents, false);
+  assert.equal(can('viewer', 'telegram.read'), true);
+  assert.equal(can('viewer', 'telegram.write'), false);
+
+  const tgNav = NAV_ITEMS.find((item) => item.id === 'telegram');
+  assert.equal(tgNav?.labelKey, 'nav.telegram');
+});
+
+test('api-client telegram methods enforce /api/v1 contracts, encoding, and 401/403 memory semantics', async () => {
+  const calls = [];
+  const store = createMemoryAuthStore();
+  store.setSession({ accessToken: 'tg-jwt-1', user: { username: 'analyst', role: 'analyst' } });
+
+  const client = createApiClient({
+    baseUrl: 'http://api.local/api/v1/',
+    authStore: store,
+    fetchImpl: async (url, init) => {
+      calls.push({ url, method: init.method, init, body: init.body ? JSON.parse(init.body) : null });
+      if (url.endsWith('/telegram/status')) {
+        return makeJsonResponse(200, { mode: 'simulated', enabled: true, configured: true });
+      }
+      if (url.endsWith('/telegram/settings') && init.method === 'PATCH') {
+        return makeJsonResponse(200, { enabled: false, min_severity: 'critical' });
+      }
+      if (url.endsWith('/telegram/test') && init.method === 'POST') {
+        return makeJsonResponse(200, { id: 'dlv-1', status: 'sent' });
+      }
+      if (url.includes('/telegram/alerts/') && init.method === 'POST') {
+        return makeJsonResponse(200, { alert_id: 'a/1 2', sent: true });
+      }
+      if (url.includes('/telegram/mutes') && init.method === 'GET') {
+        return makeJsonResponse(200, { items: [] });
+      }
+      if (url.endsWith('/telegram/mutes') && init.method === 'POST') {
+        return makeJsonResponse(201, { id: 'mute-1', rule_key: '100305' });
+      }
+      if (url.includes('/telegram/mutes/') && init.method === 'DELETE') {
+        return new Response(null, { status: 204 });
+      }
+      if (url.includes('/telegram/deliveries')) {
+        return makeJsonResponse(200, { items: [], total: 0 });
+      }
+      return makeJsonResponse(404, { detail: 'Unexpected route' });
+    },
+  });
+
+  await client.getTelegramStatus();
+  await client.updateTelegramSettings({ enabled: false, min_severity: 'critical' });
+  await client.sendTelegramTest({ message: 'ping' });
+  await client.notifyAlertTelegram('a/1 2');
+  await client.listTelegramMutes();
+  await client.listTelegramMutes(false);
+  await client.createTelegramMute({ rule_key: '100305', duration_minutes: 30 });
+  await client.deleteTelegramMute('mute/1');
+  await client.listTelegramDeliveries({ limit: 25, status: 'sent' });
+
+  assert.equal(calls.length, 9);
+  assert.equal(calls[0].url, 'http://api.local/api/v1/telegram/status');
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[1].url, 'http://api.local/api/v1/telegram/settings');
+  assert.equal(calls[1].method, 'PATCH');
+  assert.deepEqual(calls[1].body, { enabled: false, min_severity: 'critical' });
+  assert.equal(calls[2].url, 'http://api.local/api/v1/telegram/test');
+  assert.equal(calls[2].method, 'POST');
+  assert.deepEqual(calls[2].body, { message: 'ping' });
+  assert.equal(calls[3].url, 'http://api.local/api/v1/telegram/alerts/a%2F1%202/notify');
+  assert.equal(calls[3].method, 'POST');
+  assert.equal(calls[4].url, 'http://api.local/api/v1/telegram/mutes?active_only=true');
+  assert.equal(calls[5].url, 'http://api.local/api/v1/telegram/mutes?active_only=false');
+  assert.equal(calls[6].url, 'http://api.local/api/v1/telegram/mutes');
+  assert.equal(calls[6].method, 'POST');
+  assert.deepEqual(calls[6].body, { rule_key: '100305', duration_minutes: 30 });
+  assert.equal(calls[7].url, 'http://api.local/api/v1/telegram/mutes/mute%2F1');
+  assert.equal(calls[7].method, 'DELETE');
+  assert.equal(calls[8].url, 'http://api.local/api/v1/telegram/deliveries?limit=25&status=sent');
+  assert.equal(calls[8].method, 'GET');
+
+  for (const call of calls) {
+    assert.equal(call.init.credentials, 'omit');
+    assert.equal(call.init.headers.get('Authorization'), 'Bearer tg-jwt-1');
+  }
+
+  const errClient = createApiClient({
+    authStore: store,
+    fetchImpl: async (_url, init) => {
+      if (init.method === 'PATCH') return makeJsonResponse(403, { detail: 'Forbidden' });
+      return makeJsonResponse(401, { detail: 'Unauthorized' });
+    },
+  });
+  await assert.rejects(() => errClient.updateTelegramSettings({ enabled: true }), (e) => e.status === 403);
+  assert.equal(store.getToken(), 'tg-jwt-1');
+  await assert.rejects(() => errClient.getTelegramStatus(), (e) => e.status === 401);
+  assert.equal(store.getToken(), null);
 });

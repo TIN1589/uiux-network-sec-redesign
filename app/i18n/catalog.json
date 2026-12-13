@@ -1471,6 +1471,22 @@
     "en": "Timestamp",
     "vi": "Thời gian"
   },
+  "console.telegram.loading": {
+    "en": "Loading Telegram ChatOps status…",
+    "vi": "Đang tải trạng thái Telegram ChatOps…"
+  },
+  "console.telegram.open_alert": {
+    "en": "Open alert {id}",
+    "vi": "Mở cảnh báo {id}"
+  },
+  "console.telegram.readonly_notice": {
+    "en": "Read-only access (Viewer): Analyst or Admin role is required to change Telegram settings, send test messages, or manage rule mutes.",
+    "vi": "Chế độ chỉ đọc (Người xem): Cần quyền Phân tích viên hoặc Quản trị viên để thay đổi cấu hình Telegram, gửi tin nhắn thử hoặc quản lý tắt tiếng quy tắc."
+  },
+  "console.telegram.refresh_btn": {
+    "en": "Refresh",
+    "vi": "Làm mới"
+  },
   "console.theme.dark": {
     "en": "Dark Mode",
     "vi": "Chế độ tối"

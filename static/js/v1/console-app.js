@@ -13,6 +13,7 @@ import {
   translateConsole,
 } from './formatters.js';
 import {
+  can,
   canAccessView,
   getCapabilities,
   getNavGroupLabel,
@@ -32,6 +33,7 @@ import {
   createAuditLogsController,
   createDevicesController,
   createRulesController,
+  createTelegramController,
   createUsersController,
 } from './views-p1-p2.js';
 
@@ -97,6 +99,14 @@ function bootstrap() {
   const drawerClose = document.getElementById('v1-drawer-close');
 
   let activeView = 'dashboard';
+  let pendingAlertDeepLink = null;
+  try {
+    const initialParams = new URLSearchParams(window.location.search || '');
+    const rawAlertParam = (initialParams.get('alert') || '').trim();
+    if (rawAlertParam) pendingAlertDeepLink = rawAlertParam;
+  } catch {
+    pendingAlertDeepLink = null;
+  }
   let countdownTimer = null;
   let countdownRemaining = 0;
   let lastHealthState = { kind: 'checking', health: null, status: null };
@@ -295,6 +305,7 @@ function bootstrap() {
       user,
       role,
       caps: getCapabilities(role),
+      can: (permission) => can(role, permission),
       t: translateConsole,
       getLang: getConsoleLang,
       formatNumber,
@@ -303,6 +314,11 @@ function bootstrap() {
       openDrawer,
       closeDrawer,
       getDrawerBody: () => drawerBody,
+      openAlertDrawer: (alertId) => (
+        controllers && controllers.alerts && typeof controllers.alerts.openAlertDrawer === 'function'
+          ? controllers.alerts.openAlertDrawer(alertId)
+          : undefined
+      ),
       refreshStorageHealth,
     };
   }
@@ -316,6 +332,7 @@ function bootstrap() {
       topology: createTopologyController(ctx),
       events: createEventsController(ctx),
       alerts: createAlertsController(ctx),
+      telegram: createTelegramController(ctx),
       reports: createReportsController(ctx),
       devices: createDevicesController(ctx),
       users: createUsersController(ctx),
@@ -359,6 +376,24 @@ function bootstrap() {
     }
   }
 
+  async function consumePendingAlertDeepLink() {
+    if (!pendingAlertDeepLink) return;
+    const alertId = pendingAlertDeepLink;
+    pendingAlertDeepLink = null;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('alert')) {
+        url.searchParams.delete('alert');
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      // Ignore history mutation errors in non-standard browsing contexts.
+    }
+    if (controllers && controllers.alerts && typeof controllers.alerts.openAlertDrawer === 'function') {
+      await controllers.alerts.openAlertDrawer(alertId);
+    }
+  }
+
   async function enterAuthenticatedShell() {
     renderUserBadge();
     signinView.classList.add('v1-hidden');
@@ -366,8 +401,13 @@ function bootstrap() {
     loginError.classList.add('v1-hidden');
     loginNotice.classList.add('v1-hidden');
     controllers = buildControllers();
+    const user = authStore.getUser();
+    if (pendingAlertDeepLink && user && canAccessView(user.role, 'alerts')) {
+      activeView = 'alerts';
+    }
     renderNav();
     await navigate(activeView);
+    await consumePendingAlertDeepLink();
   }
 
   document.addEventListener('nem:langchange', () => {
@@ -416,6 +456,10 @@ function bootstrap() {
       loginError.classList.remove('v1-hidden');
     }
   });
+
+  if (authStore.isAuthenticated()) {
+    void enterAuthenticatedShell();
+  }
 }
 
 if (typeof document !== 'undefined') {

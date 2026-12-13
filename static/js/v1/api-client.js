@@ -535,5 +535,53 @@ export function createApiClient(config = {}) {
     async getAuditLogs(params = {}) {
       return (await authorizedFetch('/audit-logs', { query: params })).data;
     },
+
+    // --- Telegram ChatOps ---
+    async getTelegramStatus() {
+      return (await authorizedFetch('/telegram/status')).data;
+    },
+
+    async updateTelegramSettings(payload) {
+      return (await authorizedFetch('/telegram/settings', {
+        method: 'PATCH',
+        body: payload,
+      })).data;
+    },
+
+    async sendTelegramTest(payload = {}) {
+      return (await authorizedFetch('/telegram/test', {
+        method: 'POST',
+        body: payload,
+      })).data;
+    },
+
+    async notifyAlertTelegram(alertId) {
+      return (await authorizedFetch(`/telegram/alerts/${encodeURIComponent(alertId)}/notify`, {
+        method: 'POST',
+      })).data;
+    },
+
+    async listTelegramMutes(activeOnly = true) {
+      return (await authorizedFetch('/telegram/mutes', {
+        query: { active_only: activeOnly ? 'true' : 'false' },
+      })).data;
+    },
+
+    async createTelegramMute(payload) {
+      return (await authorizedFetch('/telegram/mutes', {
+        method: 'POST',
+        body: payload,
+      })).data;
+    },
+
+    async deleteTelegramMute(muteId) {
+      return (await authorizedFetch(`/telegram/mutes/${encodeURIComponent(muteId)}`, {
+        method: 'DELETE',
+      })).data;
+    },
+
+    async listTelegramDeliveries(params = {}) {
+      return (await authorizedFetch('/telegram/deliveries', { query: params })).data;
+    },
   };
 }
