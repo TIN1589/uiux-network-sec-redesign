@@ -2115,6 +2115,7 @@ def _telegram_template_context(request: Request) -> dict[str, Any]:
         "last_delivery_gmt7": _format_gmt7_display(status.get("last_delivery_at")) or None,
         "alerts": alerts_store,
         "user_role": auth_session.get("role", "tier1"),
+        "active_tab": "telegram",
     }
 
 
@@ -3149,11 +3150,12 @@ async def _handle_telegram_settings_update(
         details=f"Updated Telegram settings: min_severity={status_data['min_severity']}, enabled={status_data['enabled']}.",
     )
     if is_htmx:
+        toast_msg = translate("toast.telegram_settings_updated", resolve_lang(request))
         return templates.TemplateResponse(
             request=request,
             name="partials/telegram_panel_body.html",
             context=_telegram_template_context(request),
-            headers=_hx_toast("light", "Telegram settings updated."),
+            headers=_hx_toast("light", toast_msg),
         )
     return JSONResponse(status_data)
 
@@ -3206,8 +3208,13 @@ async def send_telegram_test(
         details=f"Telegram test delivery status={record.get('status')} to {record.get('chat_id_masked')}.",
     )
     if is_htmx:
+        lang = resolve_lang(request)
         style = "light" if record.get("status") == "sent" else "error"
-        msg = "Telegram test message sent." if style == "light" else f"Telegram test failed: {record.get('error') or 'error'}"
+        msg = (
+            translate("toast.telegram_test_sent", lang)
+            if style == "light"
+            else translate("toast.telegram_test_failed", lang, error=record.get("error") or "error")
+        )
         return templates.TemplateResponse(
             request=request,
             name="partials/telegram_panel_body.html",
@@ -3239,11 +3246,12 @@ async def notify_alert_to_telegram(
         details=f"Manual Telegram notification sent={result.get('sent')} for {event_id}.",
     )
     if request.headers.get("HX-Request", "").lower() == "true":
+        lang = resolve_lang(request)
         style = "light" if result.get("sent") else "error"
         toast_msg = (
-            f"Sent alert {event_id} to Telegram."
+            translate("toast.telegram_notify_sent", lang, event_id=event_id)
             if result.get("sent")
-            else f"Failed sending {event_id} to Telegram."
+            else translate("toast.telegram_notify_failed", lang, event_id=event_id)
         )
         if request.headers.get("HX-Target") == "telegram-panel-body":
             return templates.TemplateResponse(
@@ -3314,11 +3322,17 @@ async def create_telegram_mute(
         details=f"Muted Telegram rule {mute['rule_key']} for {mute['duration_minutes']}m ({mute['id']}).",
     )
     if is_htmx:
+        toast_msg = translate(
+            "toast.telegram_mute_created",
+            resolve_lang(request),
+            rule_key=mute["rule_key"],
+            minutes=mute["duration_minutes"],
+        )
         return templates.TemplateResponse(
             request=request,
             name="partials/telegram_panel_body.html",
             context=_telegram_template_context(request),
-            headers=_hx_toast("light", f"Muted rule {mute['rule_key']} for {mute['duration_minutes']}m."),
+            headers=_hx_toast("light", toast_msg),
         )
     return JSONResponse(mute, status_code=201)
 
@@ -3342,11 +3356,12 @@ async def delete_telegram_mute(
         details=f"Deleted Telegram mute rule {mute_id}.",
     )
     if request.headers.get("HX-Request", "").lower() == "true":
+        toast_msg = translate("toast.telegram_mute_deleted", resolve_lang(request), mute_id=mute_id)
         return templates.TemplateResponse(
             request=request,
             name="partials/telegram_panel_body.html",
             context=_telegram_template_context(request),
-            headers=_hx_toast("light", f"Removed mute {mute_id}."),
+            headers=_hx_toast("light", toast_msg),
         )
     return JSONResponse({"deleted": True, "id": mute_id})
 

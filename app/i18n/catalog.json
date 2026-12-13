@@ -1783,6 +1783,10 @@
     "en": "Network Telemetry",
     "vi": "Dữ liệu đo mạng"
   },
+  "drawer.notify_telegram": {
+    "en": "Send to Telegram",
+    "vi": "Gửi tới Telegram"
+  },
   "drawer.raw_payload": {
     "en": "RAW PAYLOAD",
     "vi": "DỮ LIỆU SYSLOG THÔ"
@@ -1794,6 +1798,10 @@
   "drawer.rule_meta": {
     "en": "Rule {rule_id} · {event_id}",
     "vi": "Quy tắc {rule_id} · {event_id}"
+  },
+  "drawer.telegram.heading": {
+    "en": "TELEGRAM CHATOPS",
+    "vi": "TELEGRAM CHATOPS"
   },
   "drawer.timeline.by": {
     "en": "By",
@@ -1850,6 +1858,14 @@
   "nav.scenarios_short": {
     "en": "Scenarios",
     "vi": "Kịch bản"
+  },
+  "nav.telegram": {
+    "en": "Telegram ChatOps",
+    "vi": "Telegram ChatOps"
+  },
+  "nav.telegram_short": {
+    "en": "Telegram",
+    "vi": "Telegram"
   },
   "overview.device_types.title": {
     "en": "By device type",
@@ -2567,6 +2583,342 @@
     "en": "All systems operational",
     "vi": "Mọi hệ thống hoạt động bình thường"
   },
+  "telegram.action.ack": {
+    "en": "Acknowledge",
+    "vi": "Tiếp nhận"
+  },
+  "telegram.action.callback": {
+    "en": "Callback",
+    "vi": "Phản hồi nút"
+  },
+  "telegram.action.command": {
+    "en": "Command",
+    "vi": "Lệnh"
+  },
+  "telegram.action.last": {
+    "en": "Recent alerts",
+    "vi": "Cảnh báo gần đây"
+  },
+  "telegram.action.manual_notify": {
+    "en": "Manual notify",
+    "vi": "Gửi thủ công"
+  },
+  "telegram.action.mute": {
+    "en": "Mute rule",
+    "vi": "Tắt tiếng quy tắc"
+  },
+  "telegram.action.notify": {
+    "en": "Auto notify",
+    "vi": "Tự động gửi"
+  },
+  "telegram.action.status": {
+    "en": "Status check",
+    "vi": "Kiểm tra trạng thái"
+  },
+  "telegram.action.sync_edit": {
+    "en": "Sync update",
+    "vi": "Đồng bộ cập nhật"
+  },
+  "telegram.action.test": {
+    "en": "Test message",
+    "vi": "Tin nhắn thử"
+  },
+  "telegram.deliveries.col_action": {
+    "en": "ACTION",
+    "vi": "THAO TÁC"
+  },
+  "telegram.deliveries.col_alert": {
+    "en": "ALERT ID",
+    "vi": "MÃ CẢNH BÁO"
+  },
+  "telegram.deliveries.col_chat": {
+    "en": "CHAT",
+    "vi": "NHÓM CHAT"
+  },
+  "telegram.deliveries.col_detail": {
+    "en": "DETAIL / MSG ID",
+    "vi": "CHI TIẾT / MÃ TIN"
+  },
+  "telegram.deliveries.col_direction": {
+    "en": "DIRECTION",
+    "vi": "CHIỀU"
+  },
+  "telegram.deliveries.col_status": {
+    "en": "STATUS",
+    "vi": "TRẠNG THÁI"
+  },
+  "telegram.deliveries.col_time": {
+    "en": "TIME (GMT+7)",
+    "vi": "THỜI GIAN (GMT+7)"
+  },
+  "telegram.deliveries.empty": {
+    "en": "No delivery or two-way sync records yet.",
+    "vi": "Chưa có lịch sử gửi tin hoặc đồng bộ hai chiều."
+  },
+  "telegram.deliveries.open_alert_title": {
+    "en": "Open alert {event_id} in Alert Queue",
+    "vi": "Mở cảnh báo {event_id} trong Hàng đợi"
+  },
+  "telegram.deliveries.subtitle": {
+    "en": "Recent outbound alerts, card sync edits, and inbound Telegram callbacks.",
+    "vi": "Các cảnh báo gửi đi, đồng bộ thẻ tin nhắn và phản hồi từ Telegram gần đây."
+  },
+  "telegram.deliveries.title": {
+    "en": "Delivery & Two-Way Sync History",
+    "vi": "Lịch sử Gửi tin & Đồng bộ Hai chiều"
+  },
+  "telegram.direction.inbound": {
+    "en": "Inbound",
+    "vi": "Nhận vào"
+  },
+  "telegram.direction.outbound": {
+    "en": "Outbound",
+    "vi": "Gửi đi"
+  },
+  "telegram.error_banner_label": {
+    "en": "Last Telegram delivery error:",
+    "vi": "Lỗi gửi Telegram gần nhất:"
+  },
+  "telegram.heading": {
+    "en": "Telegram ChatOps",
+    "vi": "Telegram ChatOps"
+  },
+  "telegram.kpi.active_mutes": {
+    "en": "ACTIVE RULE MUTES",
+    "vi": "QUY TẮC ĐANG TẮT TIẾNG"
+  },
+  "telegram.kpi.allowed_chats": {
+    "en": "ALLOWED CHATS",
+    "vi": "NHÓM CHAT ĐƯỢC PHÉP"
+  },
+  "telegram.kpi.configured_no": {
+    "en": "Not configured",
+    "vi": "Chưa cấu hình"
+  },
+  "telegram.kpi.configured_yes": {
+    "en": "Configured",
+    "vi": "Đã cấu hình"
+  },
+  "telegram.kpi.connection": {
+    "en": "CONNECTION & MODE",
+    "vi": "KẾT NỐI & CHẾ ĐỘ"
+  },
+  "telegram.kpi.deliveries_24h": {
+    "en": "DELIVERIES (24H)",
+    "vi": "LƯỢT GỬI (24H)"
+  },
+  "telegram.kpi.failed_24h": {
+    "en": "Failed (24h): {count}",
+    "vi": "Thất bại (24h): {count}"
+  },
+  "telegram.kpi.min_severity": {
+    "en": "Min severity: {sev}",
+    "vi": "Mức tối thiểu: {sev}"
+  },
+  "telegram.kpi.never_delivered": {
+    "en": "No delivery yet",
+    "vi": "Chưa có lượt gửi"
+  },
+  "telegram.kpi.poll_active": {
+    "en": "Polling: ON",
+    "vi": "Polling: BẬT"
+  },
+  "telegram.kpi.poll_off": {
+    "en": "Polling: OFF",
+    "vi": "Polling: TẮT"
+  },
+  "telegram.kpi.rate_limit": {
+    "en": "Rate limit: {limit} / {window}s",
+    "vi": "Giới hạn: {limit} / {window}s"
+  },
+  "telegram.kpi.status_enabled": {
+    "en": "Active",
+    "vi": "Đang bật"
+  },
+  "telegram.kpi.status_paused": {
+    "en": "Paused",
+    "vi": "Tạm dừng"
+  },
+  "telegram.mode.live": {
+    "en": "Live",
+    "vi": "Trực tiếp (Live)"
+  },
+  "telegram.mode.simulated": {
+    "en": "Simulated",
+    "vi": "Mô phỏng (Simulated)"
+  },
+  "telegram.mutes.add_btn": {
+    "en": "Mute rule",
+    "vi": "Tắt tiếng quy tắc"
+  },
+  "telegram.mutes.all_targets": {
+    "en": "All targets",
+    "vi": "Tất cả thiết bị"
+  },
+  "telegram.mutes.col_actions": {
+    "en": "ACTIONS",
+    "vi": "THAO TÁC"
+  },
+  "telegram.mutes.col_muted_by": {
+    "en": "MUTED BY",
+    "vi": "NGƯỜI TẮT"
+  },
+  "telegram.mutes.col_muted_until": {
+    "en": "MUTED UNTIL (GMT+7)",
+    "vi": "HIỆU LỰC ĐẾN (GMT+7)"
+  },
+  "telegram.mutes.col_reason": {
+    "en": "REASON",
+    "vi": "LÝ DO"
+  },
+  "telegram.mutes.col_rule": {
+    "en": "RULE KEY",
+    "vi": "MÃ QUY TẮC"
+  },
+  "telegram.mutes.col_target": {
+    "en": "TARGET",
+    "vi": "ĐỐI TƯỢNG"
+  },
+  "telegram.mutes.duration_label": {
+    "en": "Duration (minutes)",
+    "vi": "Thời lượng (phút)"
+  },
+  "telegram.mutes.empty": {
+    "en": "No active rule mutes.",
+    "vi": "Không có quy tắc nào đang bị tắt tiếng."
+  },
+  "telegram.mutes.reason_label": {
+    "en": "Reason (optional)",
+    "vi": "Lý do (tùy chọn)"
+  },
+  "telegram.mutes.reason_placeholder": {
+    "en": "e.g. Planned maintenance",
+    "vi": "vd. Bảo trì định kỳ"
+  },
+  "telegram.mutes.rule_label": {
+    "en": "Rule key",
+    "vi": "Mã quy tắc"
+  },
+  "telegram.mutes.rule_placeholder": {
+    "en": "e.g. 100305",
+    "vi": "vd. 100305"
+  },
+  "telegram.mutes.subtitle": {
+    "en": "Suppress outbound Telegram alerts for noisy rules or planned maintenance (1–10080 min).",
+    "vi": "Tạm ẩn cảnh báo Telegram cho quy tắc gây nhiễu hoặc bảo trì định kỳ (1–10080 phút)."
+  },
+  "telegram.mutes.target_label": {
+    "en": "Target (optional)",
+    "vi": "Đối tượng (tùy chọn)"
+  },
+  "telegram.mutes.target_placeholder": {
+    "en": "e.g. vnpt-edge-fw-01",
+    "vi": "vd. vnpt-edge-fw-01"
+  },
+  "telegram.mutes.title": {
+    "en": "Active Rule Mutes",
+    "vi": "Quy tắc Đang tắt tiếng"
+  },
+  "telegram.mutes.unmute_btn": {
+    "en": "Unmute",
+    "vi": "Bỏ tắt tiếng"
+  },
+  "telegram.page_title": {
+    "en": "Telegram ChatOps – Network Event Management",
+    "vi": "Telegram ChatOps – Network Event Management"
+  },
+  "telegram.readonly_notice": {
+    "en": "Read-only access (Tier-1): Tier-2 or Admin role is required to change Telegram settings, send test messages, or manage rule mutes.",
+    "vi": "Chế độ chỉ đọc (Tier-1): Cần quyền Tier-2 hoặc Quản trị viên để thay đổi cấu hình Telegram, gửi tin nhắn thử hoặc quản lý tắt tiếng quy tắc."
+  },
+  "telegram.section_aria": {
+    "en": "Telegram ChatOps Control Plane",
+    "vi": "Bảng điều khiển Telegram ChatOps"
+  },
+  "telegram.settings.bot_username": {
+    "en": "Bot: @{username}",
+    "vi": "Bot: @{username}"
+  },
+  "telegram.settings.enabled_label": {
+    "en": "Enable outbound Telegram notifications",
+    "vi": "Bật gửi cảnh báo qua Telegram"
+  },
+  "telegram.settings.min_severity_label": {
+    "en": "Minimum severity",
+    "vi": "Mức độ tối thiểu"
+  },
+  "telegram.settings.rate_limit_label": {
+    "en": "Rate limit (messages)",
+    "vi": "Giới hạn tần suất (tin nhắn)"
+  },
+  "telegram.settings.rate_window_label": {
+    "en": "Rate window (seconds)",
+    "vi": "Cửa sổ giới hạn (giây)"
+  },
+  "telegram.settings.save_btn": {
+    "en": "Save settings",
+    "vi": "Lưu cấu hình"
+  },
+  "telegram.settings.subtitle": {
+    "en": "Configure alert threshold, rate limiting, and display timezone. Bot tokens remain server-side only.",
+    "vi": "Cấu hình ngưỡng cảnh báo, giới hạn tần suất và múi giờ hiển thị. Bot token chỉ lưu phía máy chủ."
+  },
+  "telegram.settings.timezone_label": {
+    "en": "Display timezone",
+    "vi": "Múi giờ hiển thị"
+  },
+  "telegram.settings.title": {
+    "en": "Notification Settings",
+    "vi": "Cấu hình Thông báo"
+  },
+  "telegram.standalone_notice": {
+    "en": "Telegram ChatOps is available when connected to the live FastAPI server.",
+    "vi": "Telegram ChatOps chỉ khả dụng khi kết nối máy chủ FastAPI."
+  },
+  "telegram.status.edited": {
+    "en": "Edited",
+    "vi": "Đã cập nhật"
+  },
+  "telegram.status.failed": {
+    "en": "Failed",
+    "vi": "Thất bại"
+  },
+  "telegram.status.processed": {
+    "en": "Processed",
+    "vi": "Đã xử lý"
+  },
+  "telegram.status.rejected": {
+    "en": "Rejected",
+    "vi": "Từ chối"
+  },
+  "telegram.status.sent": {
+    "en": "Sent",
+    "vi": "Đã gửi"
+  },
+  "telegram.subtitle": {
+    "en": "Bidirectional SOC alert notifications, rule mutes, and delivery audit trail (GMT+7).",
+    "vi": "Cảnh báo SOC hai chiều, tắt tiếng quy tắc và nhật ký gửi tin kiểm toán (GMT+7)."
+  },
+  "telegram.test.message_label": {
+    "en": "Test message (optional)",
+    "vi": "Nội dung tin nhắn thử (tùy chọn)"
+  },
+  "telegram.test.message_placeholder": {
+    "en": "SOC connectivity check from Network Event Management",
+    "vi": "Kiểm tra kết nối SOC từ Network Event Management"
+  },
+  "telegram.test.send_btn": {
+    "en": "Send test message",
+    "vi": "Gửi tin nhắn thử"
+  },
+  "telegram.test.subtitle": {
+    "en": "Dispatch a diagnostic message to configured allowed chats.",
+    "vi": "Gửi tin nhắn kiểm tra tới các nhóm chat được phép."
+  },
+  "telegram.test.title": {
+    "en": "Connectivity Test",
+    "vi": "Kiểm tra Kết nối"
+  },
   "topbar.ago": {
     "en": "ago",
     "vi": "trước"
@@ -2698,6 +3050,34 @@
   "toast.signed_out": {
     "en": "Signed out successfully",
     "vi": "Đã đăng xuất thành công"
+  },
+  "toast.telegram_mute_created": {
+    "en": "Muted rule {rule_key} for {minutes}m",
+    "vi": "Đã tắt tiếng quy tắc {rule_key} trong {minutes} phút"
+  },
+  "toast.telegram_mute_deleted": {
+    "en": "Removed mute {mute_id}",
+    "vi": "Đã gỡ bỏ tắt tiếng {mute_id}"
+  },
+  "toast.telegram_notify_failed": {
+    "en": "Failed sending {event_id} to Telegram",
+    "vi": "Gửi cảnh báo {event_id} tới Telegram thất bại"
+  },
+  "toast.telegram_notify_sent": {
+    "en": "Sent alert {event_id} to Telegram",
+    "vi": "Đã gửi cảnh báo {event_id} tới Telegram"
+  },
+  "toast.telegram_settings_updated": {
+    "en": "Telegram settings updated",
+    "vi": "Đã cập nhật cấu hình Telegram"
+  },
+  "toast.telegram_test_failed": {
+    "en": "Telegram test failed: {error}",
+    "vi": "Gửi tin nhắn thử Telegram thất bại: {error}"
+  },
+  "toast.telegram_test_sent": {
+    "en": "Telegram test message sent",
+    "vi": "Đã gửi tin nhắn thử Telegram"
   },
   "topbar.auto_off": {
     "en": "Auto: OFF",

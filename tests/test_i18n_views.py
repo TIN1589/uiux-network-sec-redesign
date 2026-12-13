@@ -600,3 +600,152 @@ def test_auth_fields_macro_en_and_vi():
     assert 'aria-label="Hiện mật khẩu"' in html_vi
     assert "Đang bật Caps Lock" in html_vi
     assert not RAW_KEY_RE.search(html_vi)
+
+
+@pytest.mark.parametrize("route", ["/telegram", "/partials/telegram", "/partials/telegram/panel"])
+def test_telegram_routes_en_and_vi_for_tier2_and_tier1_readonly(client, monkeypatch, route):
+    """Telegram ChatOps views render clean EN/VI labels, tier1 read-only guard, and zero leaked keys/secrets."""
+    from app import main as app_main
+    from app.telegram_service import SimulatedTelegramTransport, TelegramService
+
+    svc = TelegramService(
+        env={
+            "TELEGRAM_MODE": "simulated",
+            "TELEGRAM_BOT_TOKEN": "999999:SUPER_SECRET_BOT_TOKEN_TEST",
+            "TELEGRAM_WEBHOOK_SECRET": "SUPER_SECRET_WEBHOOK_TOKEN_TEST",
+            "TELEGRAM_MIN_SEVERITY": "high",
+        },
+        transport=SimulatedTelegramTransport(),
+    )
+    svc.create_mute("100305", 30, reason="Planned maintenance", target="vnpt-edge-fw-01", muted_by="tier2")
+    monkeypatch.setattr(app_main, "telegram_service", svc)
+
+    # 1. Tier-2 analyst (mutating controls enabled)
+    csrf_t2 = client.get("/api/auth/csrf-token").json()["csrf_token"]
+    login_t2 = client.post(
+        "/api/auth/login",
+        data={"username": "tier2", "password": "vnpt-nem-2026", "csrf_token": csrf_t2},
+    )
+    assert login_t2.status_code == 200
+
+    res_en = client.get(route)
+    assert res_en.status_code == 200
+    html_en = res_en.text
+    assert "CONNECTION &amp; MODE" in html_en
+    assert "Notification Settings" in html_en
+    assert "Active Rule Mutes" in html_en
+    assert "Delivery &amp; Two-Way Sync History" in html_en
+    assert 'id="tg-readonly-notice"' not in html_en
+    assert 'hx-post="/api/telegram/settings"' in html_en
+    assert 'hx-target="#telegram-panel-body"' in html_en
+    assert 'hx-swap="outerHTML"' in html_en
+    assert 'name="bot_token"' not in html_en
+    assert "SUPER_SECRET_BOT_TOKEN_TEST" not in html_en
+    assert "SUPER_SECRET_WEBHOOK_TOKEN_TEST" not in html_en
+    assert "telegram." not in html_en
+    assert not RAW_KEY_RE.search(html_en)
+    if route == "/telegram":
+        assert 'id="nav-telegram"' in html_en
+        assert 'id="mob-nav-telegram"' in html_en
+        assert "Telegram ChatOps" in html_en
+
+    client.cookies.set(LANG_COOKIE, "vi")
+    res_vi = client.get(route)
+    assert res_vi.status_code == 200
+    html_vi = res_vi.text
+    assert "KẾT NỐI &amp; CHẾ ĐỘ" in html_vi
+    assert "Cấu hình Thông báo" in html_vi
+    assert "Quy tắc Đang tắt tiếng" in html_vi
+    assert "Lịch sử Gửi tin &amp; Đồng bộ Hai chiều" in html_vi
+    assert "Mô phỏng (Simulated)" in html_vi
+    assert "telegram." not in html_vi
+    assert not RAW_KEY_RE.search(html_vi)
+
+    # 2. Tier-1 responder (read-only notice + disabled controls)
+    client.cookies.clear()
+    csrf_t1 = client.get("/api/auth/csrf-token").json()["csrf_token"]
+    login_t1 = client.post(
+        "/api/auth/login",
+        data={"username": "tier1", "password": "vnpt-nem-2026", "csrf_token": csrf_t1},
+    )
+    assert login_t1.status_code == 200
+
+    res_t1_en = client.get(route)
+    assert res_t1_en.status_code == 200
+    assert 'id="tg-readonly-notice"' in res_t1_en.text
+    assert "Read-only access (Tier-1)" in res_t1_en.text
+    assert re.search(r'id="tg-save-settings-btn"[^>]*disabled', res_t1_en.text)
+    assert re.search(r'id="tg-send-test-btn"[^>]*disabled', res_t1_en.text)
+    assert re.search(r'id="tg-add-mute-btn"[^>]*disabled', res_t1_en.text)
+    assert not RAW_KEY_RE.search(res_t1_en.text)
+
+    client.cookies.set(LANG_COOKIE, "vi")
+    res_t1_vi = client.get(route)
+    assert res_t1_vi.status_code == 200
+    assert "Chế độ chỉ đọc (Tier-1)" in res_t1_vi.text
+    assert not RAW_KEY_RE.search(res_t1_vi.text)
+
+
+def test_alert_drawer_renders_telegram_notify_button_en_and_vi(auth_client):
+    """Alert drawer includes localized Telegram notify button with tier2 RBAC and HTMX contract."""
+    event_id = alerts_store[0]["eventId"]
+
+    res_en = auth_client.get(f"/api/alerts/{event_id}/drawer")
+    assert res_en.status_code == 200
+    assert 'id="btn-drawer-notify-telegram"' in res_en.text
+    assert f'hx-post="/api/telegram/alerts/{event_id}/notify"' in res_en.text
+    assert 'data-min-role="tier2"' in res_en.text
+    assert "Send to Telegram" in res_en.text
+    assert not RAW_KEY_RE.search(res_en.text)
+
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    res_vi = auth_client.get(f"/api/alerts/{event_id}/drawer")
+    assert res_vi.status_code == 200
+    assert 'id="btn-drawer-notify-telegram"' in res_vi.text
+    assert "Gửi tới Telegram" in res_vi.text
+    assert not RAW_KEY_RE.search(res_vi.text)
+
+
+def test_telegram_htmx_mutations_emit_localized_vi_toasts(auth_client, monkeypatch):
+    """Telegram HTMX POST/DELETE endpoints emit ASCII-safe Vietnamese HX-Trigger toasts."""
+    from app import main as app_main
+    from app.telegram_service import SimulatedTelegramTransport, TelegramService
+
+    svc = TelegramService(
+        env={"TELEGRAM_MODE": "simulated", "TELEGRAM_MIN_SEVERITY": "high"},
+        transport=SimulatedTelegramTransport(),
+    )
+    monkeypatch.setattr(app_main, "telegram_service", svc)
+    auth_client.cookies.set(LANG_COOKIE, "vi")
+    hx_headers = {"HX-Request": "true"}
+
+    res_settings = auth_client.post(
+        "/api/telegram/settings",
+        data={"enabled": "true", "min_severity": "critical", "rate_limit": "15", "rate_window_seconds": "60", "timezone": "Asia/Ho_Chi_Minh"},
+        headers=hx_headers,
+    )
+    assert res_settings.status_code == 200
+    assert json.loads(res_settings.headers["HX-Trigger"])["showToast"]["message"] == "Đã cập nhật cấu hình Telegram"
+
+    res_test = auth_client.post("/api/telegram/test", data={"message": "Ping"}, headers=hx_headers)
+    assert res_test.status_code == 200
+    assert json.loads(res_test.headers["HX-Trigger"])["showToast"]["message"] == "Đã gửi tin nhắn thử Telegram"
+
+    res_mute = auth_client.post(
+        "/api/telegram/mutes",
+        data={"rule_key": "100305", "duration_minutes": "45", "reason": "Bao tri"},
+        headers=hx_headers,
+    )
+    assert res_mute.status_code == 200
+    assert "Đã tắt tiếng quy tắc 100305 trong 45 phút" in json.loads(res_mute.headers["HX-Trigger"])["showToast"]["message"]
+
+    mute_id = svc.list_mutes()[0]["id"]
+    res_unmute = auth_client.delete(f"/api/telegram/mutes/{mute_id}", headers=hx_headers)
+    assert res_unmute.status_code == 200
+    assert f"Đã gỡ bỏ tắt tiếng {mute_id}" in json.loads(res_unmute.headers["HX-Trigger"])["showToast"]["message"]
+
+    event_id = alerts_store[0]["eventId"]
+    res_notify = auth_client.post(f"/api/telegram/alerts/{event_id}/notify", headers=hx_headers)
+    assert res_notify.status_code == 204
+    assert f"Đã gửi cảnh báo {event_id} tới Telegram" in json.loads(res_notify.headers["HX-Trigger"])["showToast"]["message"]
+

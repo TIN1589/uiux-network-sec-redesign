@@ -134,13 +134,19 @@ export function syncActiveNav(path = window.location.pathname) {
     '/overview': 'overview',
     '/alerts': 'alerts',
     '/devices': 'devices',
-    '/scenarios': 'scenarios'
+    '/scenarios': 'scenarios',
+    '/telegram': 'telegram'
   };
 
-  const currentTab = navMap[path] || 'overview';
+  let currentTab = navMap[path];
+  if (!currentTab) {
+    if (path.startsWith('/alerts/')) currentTab = 'alerts';
+    else if (path.startsWith('/telegram')) currentTab = 'telegram';
+    else currentTab = 'overview';
+  }
   state.currentTab = currentTab;
 
-  ['overview', 'alerts', 'devices', 'scenarios'].forEach(id => {
+  ['overview', 'alerts', 'devices', 'scenarios', 'telegram'].forEach(id => {
     const navBtn = document.getElementById(`nav-${id}`);
     const mobBtn = document.getElementById(`mob-nav-${id}`);
     if (navBtn) {
@@ -209,11 +215,21 @@ export function openAlertDrawer(eventId) {
 
   // If HTMX is used and running on HTTP/S, load the drawer content via API
   if (typeof htmx !== 'undefined' && drawerContainer && window.location.protocol.startsWith('http')) {
-    htmx.ajax('GET', `/api/alerts/${eventId}/drawer`, {
+    htmx.ajax('GET', `/api/alerts/${encodeURIComponent(eventId)}/drawer`, {
       target: '#alert-drawer-container',
       swap: 'innerHTML'
     });
   }
+}
+
+function consumeDeepLinkAlertDrawer() {
+  const alertsTab = document.getElementById('tab-alerts');
+  if (!alertsTab) return;
+  const eventId = (alertsTab.getAttribute('data-deep-link-event-id') || '').trim();
+  if (!eventId) return;
+  // Clear before opening so subsequent filter swaps do not re-trigger the drawer.
+  alertsTab.removeAttribute('data-deep-link-event-id');
+  openAlertDrawer(eventId);
 }
 
 export function closeAlertDrawer() {
@@ -1225,6 +1241,36 @@ document.addEventListener('htmx:afterSwap', (evt) => {
   }
 });
 
+document.addEventListener('htmx:afterSettle', () => {
+  consumeDeepLinkAlertDrawer();
+});
+
+document.addEventListener('htmx:beforeRequest', (event) => {
+  const elt = event.detail?.elt;
+  if (elt && elt.id === 'telegram-panel-body' && event.detail?.requestConfig?.verb === 'get') {
+    const active = document.activeElement;
+    if (active && elt.contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) {
+      event.preventDefault();
+    }
+  }
+});
+
+document.addEventListener('htmx:beforeSwap', (event) => {
+  const target = event.detail?.target;
+  const status = event.detail?.xhr?.status;
+  if (target && target.id === 'alert-drawer-container' && status === 404) {
+    event.detail.shouldSwap = true;
+    event.detail.isError = false;
+  }
+});
+
+document.addEventListener('showToast', (event) => {
+  const detail = event.detail || {};
+  const msg = detail.message || detail.toastMessage || (typeof detail.value === 'string' ? detail.value : '');
+  if (!msg) return;
+  showToast(detail.style || 'dark', msg);
+});
+
 // HTMX error handler
 document.addEventListener('htmx:responseError', () => {
   showToast('error', hasI18n() ? window.NEMI18n.t('toast.network_error') : 'Network error: could not fetch monitoring data');
@@ -1447,6 +1493,7 @@ window.addEventListener('DOMContentLoaded', () => {
     initOverviewCharts();
   }
   updateComputedDeltaWell();
+  consumeDeepLinkAlertDrawer();
 
   // Tự động đóng mobile sidebar khi click bất kỳ mục điều hướng nào trên di động
   document.querySelectorAll('#app-sidebar .nav-btn').forEach(btn => {

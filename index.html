@@ -250,6 +250,32 @@
 
       </a>
 
+
+
+      <a href="/telegram"
+
+         onclick="event.preventDefault(); if(window.showToast) { window.showToast('light', window.NEMI18n ? window.NEMI18n.t('telegram.standalone_notice') : 'Telegram ChatOps requires the live FastAPI server.'); }"
+
+         id="nav-telegram"
+
+         data-tooltip="Telegram ChatOps"
+
+         title="Telegram ChatOps"
+
+         data-i18n-attr="data-tooltip:nav.telegram;title:nav.telegram"
+
+         class="nav-btn">
+
+        <span class="nav-btn-inner">
+
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+
+          <span class="nav-label" data-i18n="nav.telegram">Telegram ChatOps</span>
+
+        </span>
+
+      </a>
+
     </nav>
 
   </div>
@@ -4906,6 +4932,20 @@
       <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
 
       <span data-i18n="nav.scenarios_short">Scenarios</span>
+
+    </a>
+
+    <a href="/telegram"
+
+       onclick="event.preventDefault(); if(window.showToast) { window.showToast('light', window.NEMI18n ? window.NEMI18n.t('telegram.standalone_notice') : 'Telegram ChatOps requires the live FastAPI server.'); }"
+
+       class="mob-tab-btn"
+
+       id="mob-nav-telegram">
+
+      <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+
+      <span data-i18n="nav.telegram_short">Telegram</span>
 
     </a>
 

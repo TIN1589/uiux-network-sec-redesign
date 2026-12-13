@@ -1,78 +1,348 @@
-<div class="stack-blocks">
+{% set is_read_only = user_role not in ('tier2', 'admin') %}
+{% set dir_labels = {
+  'outbound': t('telegram.direction.outbound'),
+  'inbound': t('telegram.direction.inbound')
+} %}
+{% set action_labels = {
+  'notify': t('telegram.action.notify'),
+  'manual_notify': t('telegram.action.manual_notify'),
+  'sync_edit': t('telegram.action.sync_edit'),
+  'test': t('telegram.action.test'),
+  'ack': t('telegram.action.ack'),
+  'mute': t('telegram.action.mute'),
+  'status': t('telegram.action.status'),
+  'last': t('telegram.action.last'),
+  'callback': t('telegram.action.callback'),
+  'command': t('telegram.action.command')
+} %}
+{% set status_labels = {
+  'sent': t('telegram.status.sent'),
+  'edited': t('telegram.status.edited'),
+  'failed': t('telegram.status.failed'),
+  'processed': t('telegram.status.processed'),
+  'rejected': t('telegram.status.rejected')
+} %}
+<div id="telegram-panel-body"
+     class="stack-blocks"
+     hx-get="/partials/telegram/panel"
+     hx-trigger="every 15s"
+     hx-target="this"
+     hx-swap="outerHTML">
+
+  {% if is_read_only %}
+  <div id="tg-readonly-notice" class="tg-notice-banner" role="status">
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true" style="margin-top: 2px; flex-shrink: 0;"></i>
+    <span>{{ t('telegram.readonly_notice') }}</span>
+  </div>
+  {% endif %}
+
+  {% if status.last_error %}
+  <div id="tg-error-banner" class="tg-notice-banner tg-error-banner" role="alert">
+    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="margin-top: 2px; flex-shrink: 0;"></i>
+    <div>
+      <strong>{{ t('telegram.error_banner_label') }}</strong>
+      <span class="font-mono">{{ status.last_error }}</span>
+    </div>
+  </div>
+  {% endif %}
+
   <div class="kpi-strip kpi-strip-4">
     <div class="kpi-cell">
-      <div class="kpi-header">Mode</div>
-      <div id="tg-kpi-mode" class="kpi-number font-mono" style="font-size: 24px;">{{ status.mode }}</div>
-      <div class="kpi-footer">Configured: {{ 'Yes' if status.configured else 'No' }}</div>
+      <div class="kpi-header">
+        <span class="status-dot {% if status.configured %}dot-live{% else %}dot-disconnected{% endif %}" aria-hidden="true"></span>
+        <span>{{ t('telegram.kpi.connection') }}</span>
+      </div>
+      <div id="tg-kpi-mode" class="kpi-number tg-kpi-val-compact">
+        {{ t('telegram.mode.live') if status.mode == 'live' else t('telegram.mode.simulated') }}
+      </div>
+      <div class="kpi-footer">
+        {{ t('telegram.kpi.configured_yes') if status.configured else t('telegram.kpi.configured_no') }} · {{ t('telegram.kpi.poll_active') if status.poll_active else t('telegram.kpi.poll_off') }} · {{ t('telegram.kpi.status_enabled') if status.enabled else t('telegram.kpi.status_paused') }}
+      </div>
     </div>
+
     <div class="kpi-cell">
-      <div class="kpi-header">Status</div>
-      <div id="tg-kpi-enabled" class="kpi-number" style="font-size: 24px;">{{ 'Enabled' if status.enabled else 'Paused' }}</div>
-      <div class="kpi-footer">Min severity: {{ status.min_severity }}</div>
-    </div>
-    <div class="kpi-cell">
-      <div class="kpi-header">Sent (24h)</div>
+      <div class="kpi-header">{{ t('telegram.kpi.deliveries_24h') }}</div>
       <div id="tg-kpi-sent" class="kpi-number">{{ status.stats.sent_24h }}</div>
-      <div class="kpi-footer">Failed (24h): {{ status.stats.failed_24h }}</div>
+      <div class="kpi-footer">
+        {{ t('telegram.kpi.failed_24h', count=status.stats.failed_24h) }} · {{ t('telegram.kpi.min_severity', sev=status.min_severity | upper) }}
+      </div>
     </div>
+
     <div class="kpi-cell">
-      <div class="kpi-header">Active Mutes</div>
+      <div class="kpi-header">{{ t('telegram.kpi.active_mutes') }}</div>
       <div id="tg-kpi-mutes" class="kpi-number">{{ status.stats.active_mutes }}</div>
-      <div class="kpi-footer">Rate: {{ status.rate_limit }} / {{ status.rate_window_seconds }}s</div>
+      <div class="kpi-footer">
+        {{ t('telegram.kpi.rate_limit', limit=status.rate_limit, window=status.rate_window_seconds) }}
+      </div>
     </div>
-  </div>
 
-  <div class="nem-card nem-card-pad">
-    <h2 class="nem-card-title" style="margin-bottom: 12px;">Configuration Summary</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 13px;">
-      <div>
-        <div style="color: var(--color-text-muted);">Bot Username</div>
-        <div class="font-mono">{{ status.bot_username or 'N/A' }}</div>
-      </div>
-      <div>
-        <div style="color: var(--color-text-muted);">Allowed Chats ({{ status.allowed_chat_count }})</div>
-        <div class="font-mono">{{ (status.allowed_chat_ids_masked | join(', ')) if status.allowed_chat_ids_masked else 'simulated-soc' }}</div>
-      </div>
-      <div>
-        <div style="color: var(--color-text-muted);">Timezone</div>
-        <div class="font-mono">{{ status.timezone }}</div>
-      </div>
-      <div>
-        <div style="color: var(--color-text-muted);">Last Delivery (GMT+7)</div>
-        <div class="font-mono">{{ last_delivery_gmt7 or 'Never' }}</div>
+    <div class="kpi-cell">
+      <div class="kpi-header">{{ t('telegram.kpi.allowed_chats') }}</div>
+      <div id="tg-kpi-chats" class="kpi-number">{{ status.allowed_chat_count }}</div>
+      <div class="kpi-footer">
+        <span class="font-mono">{{ (status.allowed_chat_ids_masked | join(', ')) if status.allowed_chat_ids_masked else 'simulated-soc' }}</span> · {{ last_delivery_gmt7 or t('telegram.kpi.never_delivered') }}
       </div>
     </div>
   </div>
 
+  <div class="tg-split-grid">
+    <div class="nem-card nem-card-pad">
+      <div class="nem-card-header" style="align-items: flex-start;">
+        <div>
+          <h2 class="nem-card-title">{{ t('telegram.settings.title') }}</h2>
+          <p class="nem-card-subtitle" style="margin-top: 4px;">{{ t('telegram.settings.subtitle') }}</p>
+        </div>
+        {% if status.bot_username %}
+        <span class="nem-badge badge-acknowledged font-mono">
+          {{ t('telegram.settings.bot_username', username=status.bot_username) }}
+        </span>
+        {% endif %}
+      </div>
+
+      <form id="tg-settings-form"
+            hx-post="/api/telegram/settings"
+            hx-target="#telegram-panel-body"
+            hx-swap="outerHTML">
+        <input type="hidden" name="enabled" value="false" />
+
+        <div style="margin-bottom: 16px;">
+          <label for="tg-enabled" class="tg-checkbox-row">
+            <input type="checkbox"
+                   id="tg-enabled"
+                   name="enabled"
+                   value="true"
+                   class="nem-checkbox"
+                   {% if status.enabled %}checked{% endif %}
+                   {% if is_read_only %}disabled{% endif %} />
+            <span style="font-size: 13px; font-weight: 600; color: var(--color-text-primary);">
+              {{ t('telegram.settings.enabled_label') }}
+            </span>
+          </label>
+        </div>
+
+        <div class="tg-settings-grid">
+          <div class="nem-form-group">
+            <label for="tg-min-severity" class="nem-label">{{ t('telegram.settings.min_severity_label') }}</label>
+            <div class="nem-input-wrap">
+              <select id="tg-min-severity" name="min_severity" class="nem-select" {% if is_read_only %}disabled{% endif %}>
+                <option value="low" {% if status.min_severity == 'low' %}selected{% endif %}>Low</option>
+                <option value="medium" {% if status.min_severity == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="high" {% if status.min_severity == 'high' %}selected{% endif %}>High</option>
+                <option value="critical" {% if status.min_severity == 'critical' %}selected{% endif %}>Critical</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="nem-form-group">
+            <label for="tg-timezone" class="nem-label">{{ t('telegram.settings.timezone_label') }}</label>
+            <div class="nem-input-wrap">
+              <select id="tg-timezone" name="timezone" class="nem-select font-mono" {% if is_read_only %}disabled{% endif %}>
+                <option value="Asia/Ho_Chi_Minh" {% if status.timezone == 'Asia/Ho_Chi_Minh' %}selected{% endif %}>Asia/Ho_Chi_Minh</option>
+                <option value="UTC" {% if status.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                {% if status.timezone not in ('Asia/Ho_Chi_Minh', 'UTC') %}
+                <option value="{{ status.timezone }}" selected>{{ status.timezone }}</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+
+          <div class="nem-form-group">
+            <label for="tg-rate-limit" class="nem-label">{{ t('telegram.settings.rate_limit_label') }}</label>
+            <div class="nem-input-wrap">
+              <input type="number"
+                     id="tg-rate-limit"
+                     name="rate_limit"
+                     min="1"
+                     max="1000"
+                     required
+                     value="{{ status.rate_limit }}"
+                     class="nem-input font-mono"
+                     {% if is_read_only %}disabled{% endif %} />
+            </div>
+          </div>
+
+          <div class="nem-form-group">
+            <label for="tg-rate-window" class="nem-label">{{ t('telegram.settings.rate_window_label') }}</label>
+            <div class="nem-input-wrap">
+              <input type="number"
+                     id="tg-rate-window"
+                     name="rate_window_seconds"
+                     min="1"
+                     max="3600"
+                     required
+                     value="{{ status.rate_window_seconds }}"
+                     class="nem-input font-mono"
+                     {% if is_read_only %}disabled{% endif %} />
+            </div>
+          </div>
+        </div>
+
+        <div class="tg-form-actions">
+          <button type="submit"
+                  id="tg-save-settings-btn"
+                  data-min-role="tier2"
+                  class="nem-btn nem-btn-primary"
+                  {% if is_read_only %}disabled{% endif %}>
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+            <span>{{ t('telegram.settings.save_btn') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="nem-card nem-card-pad">
+      <div class="nem-card-header" style="align-items: flex-start;">
+        <div>
+          <h2 class="nem-card-title">{{ t('telegram.test.title') }}</h2>
+          <p class="nem-card-subtitle" style="margin-top: 4px;">{{ t('telegram.test.subtitle') }}</p>
+        </div>
+      </div>
+
+      <form id="tg-test-form"
+            hx-post="/api/telegram/test"
+            hx-target="#telegram-panel-body"
+            hx-swap="outerHTML">
+        <div class="nem-form-group">
+          <label for="tg-test-message" class="nem-label">{{ t('telegram.test.message_label') }}</label>
+          <div class="nem-input-wrap">
+            <input type="text"
+                   id="tg-test-message"
+                   name="message"
+                   placeholder="{{ t('telegram.test.message_placeholder') }}"
+                   class="nem-input"
+                   {% if is_read_only %}disabled{% endif %} />
+          </div>
+        </div>
+
+        <div class="tg-form-actions">
+          <button type="submit"
+                  id="tg-send-test-btn"
+                  data-min-role="tier2"
+                  class="nem-btn nem-btn-outline"
+                  {% if is_read_only %}disabled{% endif %}>
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+            <span>{{ t('telegram.test.send_btn') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="nem-card nem-card-pad">
-    <h2 class="nem-card-title" style="margin-bottom: 12px;">Active Rule Mutes</h2>
+    <div class="nem-card-header" style="align-items: flex-start;">
+      <div>
+        <h2 class="nem-card-title">{{ t('telegram.mutes.title') }}</h2>
+        <p class="nem-card-subtitle" style="margin-top: 4px;">{{ t('telegram.mutes.subtitle') }}</p>
+      </div>
+    </div>
+
+    <form id="tg-mute-form"
+          data-min-role="tier2"
+          hx-post="/api/telegram/mutes"
+          hx-target="#telegram-panel-body"
+          hx-swap="outerHTML"
+          class="tg-mutes-form-grid"
+          style="margin-bottom: 18px;">
+      <div class="nem-form-group">
+        <label for="tg-mute-rule" class="nem-label">{{ t('telegram.mutes.rule_label') }}</label>
+        <div class="nem-input-wrap">
+          <input type="text"
+                 id="tg-mute-rule"
+                 name="rule_key"
+                 required
+                 placeholder="{{ t('telegram.mutes.rule_placeholder') }}"
+                 class="nem-input font-mono"
+                 {% if is_read_only %}disabled{% endif %} />
+        </div>
+      </div>
+
+      <div class="nem-form-group">
+        <label for="tg-mute-duration" class="nem-label">{{ t('telegram.mutes.duration_label') }}</label>
+        <div class="nem-input-wrap">
+          <input type="number"
+                 id="tg-mute-duration"
+                 name="duration_minutes"
+                 min="1"
+                 max="10080"
+                 required
+                 value="30"
+                 class="nem-input font-mono"
+                 {% if is_read_only %}disabled{% endif %} />
+        </div>
+      </div>
+
+      <div class="nem-form-group">
+        <label for="tg-mute-target" class="nem-label">{{ t('telegram.mutes.target_label') }}</label>
+        <div class="nem-input-wrap">
+          <input type="text"
+                 id="tg-mute-target"
+                 name="target"
+                 placeholder="{{ t('telegram.mutes.target_placeholder') }}"
+                 class="nem-input font-mono"
+                 {% if is_read_only %}disabled{% endif %} />
+        </div>
+      </div>
+
+      <div class="nem-form-group">
+        <label for="tg-mute-reason" class="nem-label">{{ t('telegram.mutes.reason_label') }}</label>
+        <div class="nem-input-wrap">
+          <input type="text"
+                 id="tg-mute-reason"
+                 name="reason"
+                 placeholder="{{ t('telegram.mutes.reason_placeholder') }}"
+                 class="nem-input"
+                 {% if is_read_only %}disabled{% endif %} />
+        </div>
+      </div>
+
+      <div>
+        <button type="submit"
+                id="tg-add-mute-btn"
+                class="nem-btn nem-btn-primary"
+                {% if is_read_only %}disabled{% endif %}>
+          {{ t('telegram.mutes.add_btn') }}
+        </button>
+      </div>
+    </form>
+
     <div class="nem-table-wrap">
-      <table class="nem-table">
+      <table class="nem-table tg-table">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Rule</th>
-            <th>Target</th>
-            <th>Duration</th>
-            <th>Expires (GMT+7)</th>
-            <th>Muted By</th>
+            <th>{{ t('telegram.mutes.col_rule') }}</th>
+            <th>{{ t('telegram.mutes.col_target') }}</th>
+            <th>{{ t('telegram.mutes.col_reason') }}</th>
+            <th>{{ t('telegram.mutes.col_muted_by') }}</th>
+            <th>{{ t('telegram.mutes.col_muted_until') }}</th>
+            <th>{{ t('telegram.mutes.col_actions') }}</th>
           </tr>
         </thead>
         <tbody>
           {% if mutes %}
             {% for mute in mutes %}
             <tr>
-              <td class="font-mono">{{ mute.id }}</td>
               <td class="font-mono">{{ mute.rule_key }}</td>
-              <td class="font-mono">{{ mute.target or 'All' }}</td>
-              <td>{{ mute.duration_minutes }}m</td>
-              <td class="font-mono">{{ mute.expires_at_gmt7 }}</td>
+              <td class="font-mono">{{ mute.target or t('telegram.mutes.all_targets') }}</td>
+              <td>{{ mute.reason or '-' }}</td>
               <td>{{ mute.muted_by }}</td>
+              <td class="font-mono">{{ mute.expires_at_gmt7 }}</td>
+              <td>
+                <button type="button"
+                        data-min-role="tier2"
+                        hx-delete="/api/telegram/mutes/{{ mute.id }}"
+                        hx-target="#telegram-panel-body"
+                        hx-swap="outerHTML"
+                        class="nem-btn nem-btn-outline nem-btn-sm"
+                        {% if is_read_only %}disabled{% endif %}>
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                  <span>{{ t('telegram.mutes.unmute_btn') }}</span>
+                </button>
+              </td>
             </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="6" style="color: var(--color-text-muted);">No active mutes.</td>
+              <td colspan="6" style="color: var(--color-text-muted);">{{ t('telegram.mutes.empty') }}</td>
             </tr>
           {% endif %}
         </tbody>
@@ -81,36 +351,66 @@
   </div>
 
   <div class="nem-card nem-card-pad">
-    <h2 class="nem-card-title" style="margin-bottom: 12px;">Delivery Log</h2>
+    <div class="nem-card-header" style="align-items: flex-start;">
+      <div>
+        <h2 class="nem-card-title">{{ t('telegram.deliveries.title') }}</h2>
+        <p class="nem-card-subtitle" style="margin-top: 4px;">{{ t('telegram.deliveries.subtitle') }}</p>
+      </div>
+    </div>
+
     <div class="nem-table-wrap">
-      <table class="nem-table">
+      <table class="nem-table tg-table">
         <thead>
           <tr>
-            <th>Time (GMT+7)</th>
-            <th>Direction</th>
-            <th>Action</th>
-            <th>Status</th>
-            <th>Event ID</th>
-            <th>Chat</th>
-            <th>Actor</th>
+            <th>{{ t('telegram.deliveries.col_time') }}</th>
+            <th>{{ t('telegram.deliveries.col_direction') }}</th>
+            <th>{{ t('telegram.deliveries.col_action') }}</th>
+            <th>{{ t('telegram.deliveries.col_alert') }}</th>
+            <th>{{ t('telegram.deliveries.col_chat') }}</th>
+            <th>{{ t('telegram.deliveries.col_status') }}</th>
+            <th>{{ t('telegram.deliveries.col_detail') }}</th>
           </tr>
         </thead>
         <tbody>
           {% if deliveries %}
-            {% for item in deliveries %}
+            {% for d in deliveries %}
+            {% set dlv_status = d.status or '' %}
+            {% set badge_cls = 'badge-reporting' if dlv_status in ('sent', 'edited', 'processed') else ('badge-critical' if dlv_status in ('failed', 'rejected') else 'badge-acknowledged') %}
             <tr>
-              <td class="font-mono">{{ item.created_at_gmt7 }}</td>
-              <td>{{ item.direction }}</td>
-              <td class="font-mono">{{ item.action }}</td>
-              <td>{{ item.status }}</td>
-              <td class="font-mono">{{ item.event_id or '-' }}</td>
-              <td class="font-mono">{{ item.chat_id_masked or '-' }}</td>
-              <td>{{ item.actor or '-' }}</td>
+              <td class="font-mono">{{ d.created_at_gmt7 }}</td>
+              <td>{{ dir_labels.get(d.direction, d.direction) }}</td>
+              <td class="font-mono">{{ action_labels.get(d.action, d.action) }}</td>
+              <td class="font-mono">
+                {% if d.event_id %}
+                  <a href="/alerts/{{ d.event_id }}"
+                     title="{{ t('telegram.deliveries.open_alert_title', event_id=d.event_id) }}"
+                     class="nem-btn-link font-mono">
+                    {{ d.event_id }}
+                  </a>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td class="font-mono">{{ d.chat_id_masked or '-' }}</td>
+              <td>
+                <span class="nem-badge {{ badge_cls }}">
+                  {{ status_labels.get(dlv_status, dlv_status) }}
+                </span>
+              </td>
+              <td class="font-mono">
+                {% if d.error %}
+                  {{ d.error }}
+                {% elif d.message_id %}
+                  #{{ d.message_id }}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
             </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="7" style="color: var(--color-text-muted);">No delivery records yet.</td>
+              <td colspan="7" style="color: var(--color-text-muted);">{{ t('telegram.deliveries.empty') }}</td>
             </tr>
           {% endif %}
         </tbody>

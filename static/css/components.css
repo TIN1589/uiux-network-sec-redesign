@@ -4658,3 +4658,98 @@ html[data-theme="dark"] .passkey-manager__feedback[data-kind="error"] {
 html[data-theme="dark"] .passkey-manager__feedback[data-kind="success"] {
   color: var(--color-accent-lime);
 }
+
+/* Telegram ChatOps Console Layout & Responsive Controls */
+.tg-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.tg-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tg-mutes-form-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(120px, 0.8fr) minmax(140px, 1fr) minmax(180px, 1.4fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.tg-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 40px;
+  user-select: none;
+}
+
+.tg-notice-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-surface-card-subtle);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tg-error-banner {
+  border-color: var(--color-sev-critical-border);
+  background-color: var(--color-sev-critical-bg);
+  color: var(--color-sev-critical-text);
+}
+
+.tg-kpi-val-compact {
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tg-table {
+  min-width: 680px;
+}
+
+.tg-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tg-btn-disabled,
+.nem-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1023.98px) {
+  .tg-split-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-mutes-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .tg-settings-grid,
+  .tg-mutes-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-form-actions .nem-btn,
+  .tg-mutes-form-grid .nem-btn {
+    width: 100%;
+  }
+}
+

@@ -178,13 +178,14 @@
   <div id="toast-stack" class="toast-stack" role="status" aria-live="polite"></div>
 
   <!-- MOBILE BOTTOM TAB BAR (< 768px, Req 10) -->
+  {% set is_tg_mob = (active_tab is defined and active_tab == 'telegram') or (request is defined and request and request.url is defined and request.url.path.startswith('/telegram')) %}
   <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="{{ t('nav.mobile_aria') }}">
     <a href="/"
        hx-get="/views/overview"
        hx-target="#main-content"
        hx-push-url="/"
        onclick="if(window.switchTab && document.getElementById('tab-alerts')) { event.preventDefault(); window.switchTab('overview'); }"
-       class="mob-tab-btn active"
+       class="mob-tab-btn{% if not is_tg_mob %} active{% endif %}"
        id="mob-nav-overview">
       <i class="fa-solid fa-border-all" aria-hidden="true"></i>
       <span data-i18n="nav.overview">{{ t('nav.overview') }}</span>
@@ -221,6 +222,16 @@
        id="mob-nav-scenarios">
       <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
       <span data-i18n="nav.scenarios_short">{{ t('nav.scenarios_short') }}</span>
+    </a>
+    <a href="/telegram"
+       hx-get="/partials/telegram"
+       hx-target="#main-content"
+       hx-push-url="/telegram"
+       class="mob-tab-btn{% if is_tg_mob %} active{% endif %}"
+       {% if is_tg_mob %}aria-current="page"{% endif %}
+       id="mob-nav-telegram">
+      <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+      <span data-i18n="nav.telegram_short">{{ t('nav.telegram_short') }}</span>
     </a>
   </nav>
 
