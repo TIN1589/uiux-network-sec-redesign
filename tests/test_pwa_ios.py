@@ -61,7 +61,7 @@ def test_service_worker_endpoint():
     assert response.headers.get("Service-Worker-Allowed") == "/"
     assert "CACHE_NAME" in response.text
     assert "PRECACHE_ASSETS" in response.text
-    assert "v1.0.5-passkeys" in response.text
+    assert "v1.0.6-1origin" in response.text
     assert "/static/css/charts.css" in response.text
     assert "/static/css/variables.css" in response.text
     assert "/static/vendor/htmx.min.js" in response.text

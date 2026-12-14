@@ -318,3 +318,26 @@ def test_fixture_profile_gns3_aligns_fallback_and_offline_views(
         assert devices.status_code == 200
         assert "R1" in devices.text
         assert "SW1" in devices.text
+
+
+def test_one_origin_https_webauthn_and_pwa_headers() -> None:
+    assert app_main._webauthn_rp_id("soc.vnpt-lab.local") == "soc.vnpt-lab.local"
+    assert app_main._webauthn_origins(
+        "https://soc.vnpt-lab.local", "soc.vnpt-lab.local"
+    ) == ("https://soc.vnpt-lab.local",)
+
+    with pytest.raises(RuntimeError):
+        app_main._webauthn_origins("http://192.168.1.50:8080", "192.168.1.50")
+
+    with TestClient(app_main.app) as client:
+        manifest = client.get("/manifest.webmanifest")
+        assert manifest.status_code == 200
+        assert "application/manifest+json" in manifest.headers["content-type"]
+        assert manifest.json()["display"] == "standalone"
+
+        sw = client.get("/sw.js")
+        assert sw.status_code == 200
+        assert sw.headers.get("Service-Worker-Allowed") == "/"
+        assert "no-store" in sw.headers.get("Cache-Control", "")
+        assert "/api/v1" in sw.text
+        assert "/grafana/" in sw.text

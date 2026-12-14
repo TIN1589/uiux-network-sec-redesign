@@ -26,7 +26,7 @@
 
 
 
-const CACHE_NAME = 'vnpt-nem-pwa-v1.0.5-passkeys';
+const CACHE_NAME = 'vnpt-nem-pwa-v1.0.6-1origin';
 
 
 
@@ -195,12 +195,15 @@ self.addEventListener('fetch', (event) => {
 
 
 
-  // 2. Bỏ qua các luồng Server-Sent Events (SSE) hoặc live traffic stream để tránh giữ rác trong cache
-
-  if (url.pathname.startsWith('/api/stream') || url.pathname.startsWith('/ws')) {
-
+  // 2. Bypass SSE/WS streams and 1-origin sibling upstreams (/api/v1/* and /grafana/*)
+  if (
+    url.pathname.startsWith('/api/stream') ||
+    url.pathname.startsWith('/ws') ||
+    url.pathname.startsWith('/api/v1') ||
+    url.pathname === '/grafana' ||
+    url.pathname.startsWith('/grafana/')
+  ) {
     return;
-
   }
 
 

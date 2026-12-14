@@ -21,19 +21,29 @@ def get_lan_ip() -> str:
 
 if __name__ == "__main__":
     lan_ip = get_lan_ip()
-    port = 8000
+    host = os.getenv("HOST", "0.0.0.0").strip() or "0.0.0.0"
+    port = int(os.getenv("PORT", "8000"))
+    env = os.getenv("ENV", "development").strip().lower()
+    reload_enabled = env != "production"
+    forwarded_allow_ips = os.getenv("FORWARDED_ALLOW_IPS", "127.0.0.1").strip() or "127.0.0.1"
     print("=" * 70)
     print("  NETWORK EVENT MANAGEMENT (v2.4)")
     print("  Stack: Jinja2 + HTMX + Chart.js + Modern Vanilla CSS3 + Vanilla ES6+")
+    print(f"  Bind Target:           http://{host}:{port}/")
     print(f"  Localhost (PC):        http://127.0.0.1:{port}/login")
-    print(f"  Localhost Dashboard:   http://127.0.0.1:{port}/")
     print(f"  Mobile / LAN (Wi-Fi):  http://{lan_ip}:{port}/login")
-    print(f"  Mobile Dashboard:      http://{lan_ip}:{port}/")
     if os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes"):
         print("  Authentication:        Demo accounts enabled (non-production only)")
     else:
         print("  Authentication:        Persistent accounts (DEMO_MODE is off)")
         print("  Account management:    .venv\\Scripts\\python.exe scripts/manage_auth.py --help")
     print("=" * 70)
-    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=True)
+    uvicorn.run(
+        "app.main:app",
+        host=host,
+        port=port,
+        reload=reload_enabled,
+        proxy_headers=True,
+        forwarded_allow_ips=forwarded_allow_ips,
+    )
 
