@@ -57,7 +57,7 @@ from webauthn.helpers.structs import (
 from app.auth_store import AuthStore
 from app.i18n import register_jinja_i18n, resolve_lang, translate
 from app.telegram_service import TelegramService, redact_secret
-from app.upstream_adapter import upstream_adapter
+from app.upstream_adapter import build_gns3_fallback_fixtures, upstream_adapter
 
 logger = logging.getLogger(__name__)
 
@@ -484,8 +484,15 @@ def _jinja_csrf_token() -> str:
     """
     return _generate_csrf_token(_PUBLIC_AUTH_CSRF_SESSION)
 
+
+def _jinja_open_alerts_badge_count() -> int:
+    """Return count of New alerts for mobile bottom-nav badge consistency."""
+    return sum(1 for a in _get_active_data()[0] if a.get("state") == "New")
+
+
 templates.env.globals["url_for"] = _jinja_url_for
 templates.env.globals["csrf_token"] = _jinja_csrf_token
+templates.env.globals["open_alerts_badge_count"] = _jinja_open_alerts_badge_count
 templates.env.globals["demo_mode"] = DEMO_MODE
 templates.env.globals["demo_password"] = _ADMIN_PWD_PLAIN if DEMO_MODE else ""
 templates.env.globals["show_build_version"] = SHOW_BUILD_VERSION
@@ -676,8 +683,18 @@ def alert_observed_to_utc_iso(alert: dict) -> str:
     except (ValueError, KeyError, TypeError):
         return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+_gns3_fallback_alerts, _gns3_fallback_devices = build_gns3_fallback_fixtures()
+
+
+def _fixture_profile() -> str:
+    """Return active local fixture profile ('vnpt' default or 'gns3')."""
+    return os.getenv("FIXTURE_PROFILE", "vnpt").strip().lower() or "vnpt"
+
+
 def _get_active_data() -> tuple[list[dict], list[dict], bool]:
     """Return (alerts, devices, is_upstream_live) with automatic local fallback."""
+    if _fixture_profile() == "gns3":
+        return upstream_adapter.fetch_snapshot(_gns3_fallback_alerts, _gns3_fallback_devices)
     return upstream_adapter.fetch_snapshot(alerts_store, DEVICES)
 
 
@@ -691,8 +708,8 @@ def _build_overview_topology_nodes(
     active_devices: list[dict],
     is_upstream_live: bool,
 ) -> list[dict[str, Any]] | None:
-    """Return dynamic topology cards only when UPSTREAM_API_URL is live; None preserves baseline."""
-    if not is_upstream_live:
+    """Return dynamic topology cards when UPSTREAM_API_URL is live or FIXTURE_PROFILE=gns3."""
+    if not (is_upstream_live or _fixture_profile() == "gns3"):
         return None
     open_by_asset: dict[str, int] = {}
     iface_by_asset: dict[str, str] = {}
@@ -1838,7 +1855,39 @@ def get_window_max_minutes(win: str) -> int:
         return 10080
     return 1440  # 24h
 
-def compute_overview_stats(time_window: str = "24h") -> tuple:
+def _compute_hourly_series(active_alerts: list[dict], time_window: str) -> dict[str, list[int]]:
+    """Bucket alerts into chart slots so stacked bars match Overview KPI/Donut totals."""
+    if time_window == "1h":
+        count_slots, slot_minutes = 12, 5
+    elif time_window == "7d":
+        count_slots, slot_minutes = 7, 1440
+    else:
+        count_slots, slot_minutes = 24, 60
+
+    max_mins = get_window_max_minutes(time_window)
+    series: dict[str, list[int]] = {
+        "crit": [0] * count_slots,
+        "high": [0] * count_slots,
+        "med": [0] * count_slots,
+        "low": [0] * count_slots,
+    }
+    sev_key = {"Critical": "crit", "High": "high", "Medium": "med", "Low": "low"}
+    for alert in active_alerts:
+        age = max(0, int(alert.get("ageMinutes", 0)))
+        if age > max_mins:
+            continue
+        bucket_key = sev_key.get(str(alert.get("severity") or ""))
+        if not bucket_key:
+            continue
+        idx = max(0, min(count_slots - 1, count_slots - 1 - int(age // slot_minutes)))
+        series[bucket_key][idx] += int(alert.get("hits", 1))
+    return series
+
+
+def compute_overview_stats(
+    time_window: str = "24h",
+    active_source: list[dict] | None = None,
+) -> tuple:
     """Tính toán bộ dữ liệu thống kê và danh sách hiển thị cho trang Overview.
 
     Contract thống nhất:
@@ -1850,13 +1899,14 @@ def compute_overview_stats(time_window: str = "24h") -> tuple:
 
     Args:
         time_window: Khung thời gian cần tổng hợp ('1h', '24h', '7d').
+        active_source: Danh sách alert đã fetch sẵn (tùy chọn để tránh gọi lại upstream).
 
     Returns:
         tuple: (stats_dict, queue_alerts_list, top_rules_list, top_ips_list, dev_types_list).
     """
     max_mins = get_window_max_minutes(time_window)
-    active_source, _, _ = _get_active_data()
-    active_alerts = [a for a in active_source if a.get("ageMinutes", 0) <= max_mins]
+    source = active_source if active_source is not None else _get_active_data()[0]
+    active_alerts = [a for a in source if a.get("ageMinutes", 0) <= max_mins]
 
     total_events = sum(a.get("hits", 1) for a in active_alerts)
     crit = sum(a.get("hits", 1) for a in active_alerts if a["severity"] == "Critical")
@@ -2084,6 +2134,31 @@ async def get_v1_console_page(request: Request, subpath: str = ""):
     )
 
 
+def _build_overview_context(window: str = "24h") -> dict[str, Any]:
+    """Assemble synchronized Overview metrics, topology nodes, and live hourly chart series."""
+    active_alerts, active_devices, is_upstream_live = _get_active_data()
+    stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(
+        window, active_source=active_alerts
+    )
+    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
+    hourly_series = (
+        _compute_hourly_series(active_alerts, window)
+        if (is_upstream_live or _fixture_profile() == "gns3")
+        else None
+    )
+    return {
+        "stats": stats,
+        "queue_alerts": queue_alerts,
+        "top_rules": top_rules,
+        "top_ips": top_ips,
+        "dev_types": dev_types,
+        "topology_nodes": topology_nodes,
+        "hourly_series": hourly_series,
+        "is_upstream_live": is_upstream_live,
+        "current_window": window,
+    }
+
+
 @app.get("/", response_class=HTMLResponse)
 async def get_overview_page(request: Request, window: str = "24h"):
     """Hiển thị toàn bộ trang Tổng quan (Network Monitoring Dashboard Overview) kèm Layout Master.
@@ -2104,21 +2179,10 @@ async def get_overview_page(request: Request, window: str = "24h"):
                 "app_mode": _app_mode(),
             },
         )
-    stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
-    active_alerts, active_devices, is_upstream_live = _get_active_data()
-    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     return templates.TemplateResponse(
         request=request,
         name="pages/index.html",
-        context={
-            "stats": stats,
-            "queue_alerts": queue_alerts,
-            "top_rules": top_rules,
-            "top_ips": top_ips,
-            "dev_types": dev_types,
-            "topology_nodes": topology_nodes,
-            "current_window": window
-        }
+        context=_build_overview_context(window),
     )
 
 def _format_gmt7_display(iso_value: str | None) -> str:
@@ -2177,10 +2241,8 @@ def _acknowledge_alert_internal(
     source: str = "operator",
 ) -> dict | None:
     """Update an alert to Acknowledged in alerts_store or upstream and record an audit trail entry."""
-    upstream_ok = upstream_adapter.push_acknowledge(event_id, actor=actor)
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
-    if not alert and upstream_ok:
-        alert = _find_alert_by_id(event_id)
+    upstream_adapter.push_acknowledge(event_id, actor=actor)
+    alert = _find_alert_by_id(event_id)
     if not alert:
         return None
     alert["state"] = "Acknowledged"
@@ -2337,7 +2399,11 @@ def _build_alerts_context(
         "current_state": "ALL",
         "selected_technique": valid_tech,
         "technique_name": tech_name,
-        "asset_options": [d["name"] for d in active_devices] if is_upstream_live else None,
+        "asset_options": (
+            [d["name"] for d in active_devices]
+            if (is_upstream_live or _fixture_profile() == "gns3")
+            else None
+        ),
         "deep_link_event_id": deep_link_event_id,
     }
 
@@ -2469,21 +2535,10 @@ async def get_overview_view(request: Request, window: str = "24h"):
     Returns:
         HTMLResponse: Đoạn mã HTML render từ `partials/overview_content.html`.
     """
-    stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
-    active_alerts, active_devices, is_upstream_live = _get_active_data()
-    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     return templates.TemplateResponse(
         request=request,
         name="partials/overview_content.html",
-        context={
-            "stats": stats,
-            "queue_alerts": queue_alerts,
-            "top_rules": top_rules,
-            "top_ips": top_ips,
-            "dev_types": dev_types,
-            "topology_nodes": topology_nodes,
-            "current_window": window
-        }
+        context=_build_overview_context(window),
     )
 
 @app.get("/views/alerts", response_class=HTMLResponse)
@@ -2571,21 +2626,10 @@ async def get_overview_stats(request: Request, window: str = "24h"):
     Returns:
         HTMLResponse: Đoạn mã HTML render từ template `partials/overview_content.html`.
     """
-    stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats(window)
-    active_alerts, active_devices, is_upstream_live = _get_active_data()
-    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     return templates.TemplateResponse(
         request=request,
         name="partials/overview_content.html",
-        context={
-            "stats": stats,
-            "queue_alerts": queue_alerts,
-            "top_rules": top_rules,
-            "top_ips": top_ips,
-            "dev_types": dev_types,
-            "topology_nodes": topology_nodes,
-            "current_window": window
-        }
+        context=_build_overview_context(window),
     )
 
 @app.get("/api/alerts/filter", response_class=HTMLResponse)
@@ -2647,6 +2691,14 @@ def _hx_toast(style: str, message: str) -> dict[str, str]:
     return {"HX-Trigger": json.dumps({"showToast": {"style": style, "message": message}}, ensure_ascii=True)}
 
 
+def _drawer_context(event_id: str, alert: dict) -> dict[str, Any]:
+    """Return drawer template context enriched with upstream evidence/history when enabled."""
+    enriched_alert, timeline = upstream_adapter.enrich_drawer_alert(
+        event_id, alert, get_incident_timeline(event_id)
+    )
+    return {"alert": enriched_alert, "timeline": timeline}
+
+
 @app.get("/api/alerts/{event_id}/drawer", response_class=HTMLResponse)
 async def get_alert_drawer(request: Request, event_id: str):
     """Lấy thông tin chi tiết của một cảnh báo để hiển thị slide-over drawer bên phải.
@@ -2662,15 +2714,10 @@ async def get_alert_drawer(request: Request, event_id: str):
     if not alert:
         not_found_msg = html.escape(translate("alerts.drawer.not_found", resolve_lang(request)))
         return HTMLResponse(f"<div class='p-6 text-stone-500'>{not_found_msg}</div>", status_code=404)
-    timeline = get_incident_timeline(event_id)
-    alert, timeline = upstream_adapter.enrich_drawer_alert(event_id, alert, timeline)
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
-        context={
-            "alert": alert,
-            "timeline": timeline
-        }
+        context=_drawer_context(event_id, alert),
     )
 
 @app.post("/api/alerts/{event_id}/ack", response_class=HTMLResponse)
@@ -2699,23 +2746,12 @@ async def acknowledge_alert(
             actor=session["username"],
             source="operator",
         )
-    stats, queue_alerts, top_rules, top_ips, dev_types = compute_overview_stats("24h")
-    active_alerts, active_devices, is_upstream_live = _get_active_data()
-    topology_nodes = _build_overview_topology_nodes(active_alerts, active_devices, is_upstream_live)
     toast_msg = translate("toast.alert_acknowledged", resolve_lang(request))
     return templates.TemplateResponse(
         request=request,
         name="partials/overview_content.html",
-        context={
-            "stats": stats,
-            "queue_alerts": queue_alerts,
-            "top_rules": top_rules,
-            "top_ips": top_ips,
-            "dev_types": dev_types,
-            "topology_nodes": topology_nodes,
-            "current_window": "24h"
-        },
-        headers=_hx_toast("light", toast_msg)
+        context=_build_overview_context("24h"),
+        headers=_hx_toast("light", toast_msg),
     )
 
 @app.post("/api/alerts/{event_id}/state", response_class=HTMLResponse)
@@ -2763,11 +2799,12 @@ async def update_alert_state(
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
-        context={
-            "alert": alert,
-            "timeline": get_incident_timeline(event_id)
-        },
-        headers=_hx_toast("light", toast_msg)
+        context=(
+            _drawer_context(event_id, alert)
+            if alert
+            else {"alert": None, "timeline": get_incident_timeline(event_id)}
+        ),
+        headers=_hx_toast("light", toast_msg),
     )
 
 @app.post("/api/alerts/{event_id}/action/{action_name}", response_class=HTMLResponse)
@@ -2832,8 +2869,8 @@ async def execute_containment_action(
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
-        context={"alert": alert, "timeline": get_incident_timeline(event_id)},
-        headers=_hx_toast("dark", toast_msg)
+        context=_drawer_context(event_id, alert),
+        headers=_hx_toast("dark", toast_msg),
     )
 
 @app.post("/api/alerts/{event_id}/resolve", response_class=HTMLResponse)
@@ -2892,8 +2929,8 @@ async def resolve_alert_with_disposition(
     return templates.TemplateResponse(
         request=request,
         name="partials/drawer_content.html",
-        context={"alert": alert, "timeline": get_incident_timeline(event_id)},
-        headers=_hx_toast("light", toast_msg)
+        context=_drawer_context(event_id, alert),
+        headers=_hx_toast("light", toast_msg),
     )
 
 @app.get("/api/audit-logs", response_class=JSONResponse)

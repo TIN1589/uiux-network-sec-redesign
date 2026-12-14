@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import html
 import io
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.error import URLError
@@ -31,6 +33,12 @@ class _FakeHttpResponse:
 
     def __exit__(self, *args: Any) -> bool:
         return False
+
+
+def _extract_hourly_series(markup: str) -> dict[str, list[int]]:
+    match = re.search(r"data-hourly-series='([^']+)'", markup)
+    assert match is not None, "Expected data-hourly-series attribute on #hourlyBarChart"
+    return json.loads(html.unescape(match.group(1)))
 
 
 def _login_admin(client: TestClient) -> str:
@@ -187,6 +195,26 @@ def test_upstream_adapter_renders_live_gns3_devices_and_write_through(
         assert "R2" in overview.text
         assert "FW1-pfSense" in overview.text
         assert "vnpt-core-router-01" not in overview.text
+        assert 'hx-trigger="every 5s"' in overview.text
+        assert '<span class="mob-tab-badge">1</span>' in overview.text
+        series_24h = _extract_hourly_series(overview.text)
+        assert len(series_24h["crit"]) == 24
+        assert sum(series_24h["crit"]) == 2
+        assert sum(series_24h["high"]) == 22
+        assert sum(series_24h["med"]) == 0
+        assert sum(series_24h["low"]) == 0
+
+        ov_1h = client.get("/api/overview/stats?window=1h")
+        assert ov_1h.status_code == 200
+        series_1h = _extract_hourly_series(ov_1h.text)
+        assert len(series_1h["crit"]) == 12
+        assert sum(series_1h["crit"]) + sum(series_1h["high"]) == 24
+
+        ov_7d = client.get("/api/overview/stats?window=7d")
+        assert ov_7d.status_code == 200
+        series_7d = _extract_hourly_series(ov_7d.text)
+        assert len(series_7d["crit"]) == 7
+        assert sum(series_7d["crit"]) + sum(series_7d["high"]) == 24
 
         devices = client.get("/devices")
         assert devices.status_code == 200
@@ -209,12 +237,21 @@ def test_upstream_adapter_renders_live_gns3_devices_and_write_through(
         )
         assert ack.status_code == 200
 
+        state_resp = client.post(
+            f"/api/alerts/{AGG_OSPF}/state",
+            headers={"X-CSRF-Token": csrf, "HX-Request": "true"},
+            data={"state": "Investigating"},
+        )
+        assert state_resp.status_code == 200
+        assert "r1-r2-transit" in state_resp.text
+
         resolve = client.post(
             f"/api/alerts/{AGG_OSPF}/resolve",
             headers={"X-CSRF-Token": csrf, "HX-Request": "true"},
             data={"disposition": "True Positive - Malicious", "notes": "Link restored"},
         )
         assert resolve.status_code == 200
+        assert "r1-r2-transit" in resolve.text
 
     assert any(c[0] == "POST" and c[1].endswith(f"/alerts/{AGG_OSPF}/acknowledge") for c in calls)
     assert any(
@@ -240,3 +277,44 @@ def test_upstream_adapter_falls_back_cleanly_when_upstream_unreachable(
         overview = client.get("/")
         assert overview.status_code == 200
         assert "vnpt-core-router-01" in overview.text
+        assert 'hx-trigger="every 5s"' not in overview.text
+        assert "data-hourly-series=" not in overview.text
+
+
+def test_fixture_profile_gns3_aligns_fallback_and_offline_views(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FIXTURE_PROFILE", "gns3")
+    monkeypatch.setenv("UPSTREAM_API_URL", "http://127.0.0.1:8000/api/v1")
+    monkeypatch.setenv("UPSTREAM_CACHE_TTL_SECONDS", "0")
+    upstream_adapter.invalidate_cache()
+
+    def failing_urlopen(req: Any, timeout: float = 2.5) -> io.BytesIO:
+        raise URLError("connection refused")
+
+    monkeypatch.setattr("urllib.request.urlopen", failing_urlopen)
+
+    with TestClient(app_main.app) as client:
+        _login_admin(client)
+
+        overview = client.get("/")
+        assert overview.status_code == 200
+        assert "R1" in overview.text
+        assert "R2" in overview.text
+        assert "FW1-pfSense" in overview.text
+        assert "SW1" in overview.text
+        assert "vnpt-core-router-01" not in overview.text
+        assert 'hx-trigger="every 5s"' not in overview.text
+        series = _extract_hourly_series(overview.text)
+        assert len(series["crit"]) == 24
+        assert sum(series["crit"]) + sum(series["high"]) + sum(series["med"]) + sum(series["low"]) == 14
+
+        alerts = client.get("/alerts")
+        assert alerts.status_code == 200
+        assert "GNS3-OSPF-001" in alerts.text
+        assert "FW1-pfSense" in alerts.text
+
+        devices = client.get("/devices")
+        assert devices.status_code == 200
+        assert "R1" in devices.text
+        assert "SW1" in devices.text

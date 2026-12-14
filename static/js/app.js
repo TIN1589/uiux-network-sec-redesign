@@ -1227,7 +1227,10 @@ document.addEventListener('htmx:afterSwap', (evt) => {
   selectedAlertRowIndex = -1;
   syncActiveNav(window.location.pathname);
   updateThemeToggleIcon(getCurrentTheme());
-  closeMobileSidebar();
+  const swappedId = evt.detail?.elt?.id || evt.detail?.target?.id;
+  if (swappedId !== 'tab-overview') {
+    closeMobileSidebar();
+  }
   applyRolePermissions(state.currentRole);
 
   // Khử nhịp khựng (UI Jank Elimination):
@@ -1247,6 +1250,10 @@ document.addEventListener('htmx:afterSettle', () => {
 
 document.addEventListener('htmx:beforeRequest', (event) => {
   const elt = event.detail?.elt;
+  if (elt && elt.id === 'tab-overview' && document.visibilityState !== 'visible') {
+    event.preventDefault();
+    return;
+  }
   if (elt && elt.id === 'telegram-panel-body' && event.detail?.requestConfig?.verb === 'get') {
     const active = document.activeElement;
     if (active && elt.contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) {

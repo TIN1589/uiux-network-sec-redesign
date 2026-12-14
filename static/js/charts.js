@@ -225,6 +225,23 @@ export function initOverviewCharts(data = null) {
       medData[20] = 1;  // EVT-079
     }
 
+    // Use server-bucketed series when UPSTREAM_API_URL or GNS3 fixture profile supplies live buckets
+    if (barCanvas.dataset && barCanvas.dataset.hourlySeries) {
+      try {
+        const parsed = JSON.parse(barCanvas.dataset.hourlySeries);
+        const validBucket = (arr) =>
+          Array.isArray(arr) && arr.length === countSlots && arr.every((v) => Number.isFinite(Number(v)));
+        if (parsed && validBucket(parsed.crit) && validBucket(parsed.high) && validBucket(parsed.med) && validBucket(parsed.low)) {
+          critData = parsed.crit.map((v) => Number(v) || 0);
+          highData = parsed.high.map((v) => Number(v) || 0);
+          medData = parsed.med.map((v) => Number(v) || 0);
+          lowData = parsed.low.map((v) => Number(v) || 0);
+        }
+      } catch (_err) {
+        // Ignore malformed server payload and keep standalone fallback bars
+      }
+    }
+
     // Stack order (Req 6: Critical dưới cùng, rồi High, Medium, Low)
     hourlyBarInstance = new Chart(barCanvas, {
       type: 'bar',

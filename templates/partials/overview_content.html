@@ -1,5 +1,5 @@
 {# PAGE 1: OVERVIEW (NETWORK EVENT MANAGEMENT) #}
-<section id="tab-overview" class="stack-blocks" aria-label="{{ t('overview.section_aria') }}" data-window="{{ current_window or '24h' }}">
+<section id="tab-overview" class="stack-blocks" aria-label="{{ t('overview.section_aria') }}" data-window="{{ current_window or '24h' }}"{% if is_upstream_live %} hx-get="/api/overview/stats?window={{ current_window or '24h' }}" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
 
   <!-- Title & Segmented Time Pill -->
   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
@@ -237,7 +237,7 @@
 
       <!-- Chart.js Stacked Bar Canvas -->
       <div class="hourly-chart-container">
-        <canvas id="hourlyBarChart" role="img" aria-label="{{ t('overview.hourly.chart_aria') }}"></canvas>
+        <canvas id="hourlyBarChart" role="img" aria-label="{{ t('overview.hourly.chart_aria') }}"{% if hourly_series %} data-hourly-series='{{ hourly_series | tojson }}'{% endif %}></canvas>
       </div>
     </div>
 

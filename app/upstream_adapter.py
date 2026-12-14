@@ -632,4 +632,143 @@ class UpstreamAdapter:
             return False
 
 
+def build_gns3_fallback_fixtures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return GNS3 lab-aligned fallback alerts and devices when FIXTURE_PROFILE=gns3."""
+    now_utc = datetime.now(UTC)
+    t_ospf = now_utc - timedelta(minutes=2)
+    t_scan = now_utc - timedelta(minutes=14)
+    ospf_date, ospf_hms, ospf_full = _format_gmt7(t_ospf)
+    _, ospf_first_hms, _ = _format_gmt7(t_ospf - timedelta(seconds=8))
+    scan_date, scan_hms, scan_full = _format_gmt7(t_scan)
+    _, scan_first_hms, _ = _format_gmt7(t_scan - timedelta(minutes=2))
+
+    alerts: list[dict[str, Any]] = [
+        {
+            "eventId": "GNS3-OSPF-001",
+            "ruleId": "ospf-adjacency",
+            "title": "OSPFv2 Neighbor Adjacency Down (R1)",
+            "severity": "Critical",
+            "state": "New",
+            "srcIp": "198.51.100.1",
+            "dstIp": "198.51.100.2",
+            "asset": "R1",
+            "assetType": "Router",
+            "interface": "ether3",
+            "observedRel": "2 min ago",
+            "ageMinutes": 2,
+            "observedDate": ospf_date,
+            "observedTime": ospf_hms,
+            "mitre": "T1498 · Network DoS / Flapping",
+            "threat": {
+                "framework": "MITRE ATT&CK for Network",
+                "tactic": {"id": "TA0040", "name": "Impact"},
+                "technique": {"id": "T1498", "name": "Network DoS / Flapping"},
+            },
+            "disposition": None,
+            "resolvedBy": None,
+            "resolvedAt": None,
+            "hits": 2,
+            "aggregation": {
+                "count": 2,
+                "firstSeen": ospf_first_hms,
+                "lastSeen": ospf_hms,
+            },
+            "rawSyslog": (
+                f"{ospf_date} {ospf_hms} R1 route,ospf,error OSPFv2 neighbor 192.0.2.2 "
+                "state change Full -> Down on ether3 (transit R1-R2)"
+            ),
+            "playbook": (
+                "1. Verify OSPF Area 0 neighbor state and hello/dead timers on R1 (ether3).\n"
+                "2. Check transit link interface counters and Ethernet carrier status between R1 and R2.\n"
+                "3. Confirm dual-end recovery to Full adjacency before closing incident."
+            ),
+        },
+        {
+            "eventId": "GNS3-SCAN-002",
+            "ruleId": "repeated-firewall-denies",
+            "title": "Unauthorized Scan / Firewall Block on FW1-pfSense",
+            "severity": "High",
+            "state": "Acknowledged",
+            "srcIp": "203.0.113.45",
+            "dstIp": "10.10.10.10",
+            "asset": "FW1-pfSense",
+            "assetType": "Firewall",
+            "interface": "em0",
+            "observedRel": "14 min ago",
+            "ageMinutes": 14,
+            "observedDate": scan_date,
+            "observedTime": scan_hms,
+            "mitre": "T1046 · Network Service Scanning",
+            "threat": {
+                "framework": "MITRE ATT&CK for Network",
+                "tactic": {"id": "TA0007", "name": "Discovery"},
+                "technique": {"id": "T1046", "name": "Network Service Scanning"},
+            },
+            "disposition": None,
+            "resolvedBy": None,
+            "resolvedAt": None,
+            "ackedBy": "tier1",
+            "hits": 12,
+            "aggregation": {
+                "count": 12,
+                "firstSeen": scan_first_hms,
+                "lastSeen": scan_hms,
+            },
+            "rawSyslog": (
+                f"{scan_date} {scan_hms} FW1-pfSense filterlog[100]: block in em0 "
+                "proto TCP 203.0.113.45 -> 10.10.10.10 (12 denied probes)"
+            ),
+            "playbook": (
+                "1. Inspect blocked source IP flow hits on FW1-pfSense interface em0.\n"
+                "2. Verify perimeter ACL rules and block persistent scanning sources.\n"
+                "3. Correlate scan ports against exposed DMZ/VLAN services."
+            ),
+        },
+    ]
+
+    devices: list[dict[str, Any]] = [
+        {
+            "name": "R1",
+            "role": "Router",
+            "icon": "fa-route",
+            "status": "Reporting",
+            "lastEventRel": "Last event received 2 min ago",
+            "lastEventTs": ospf_full,
+            "note": "GNS3 MikroTik CHR core router R1 (OSPF Area 0).",
+            "alertCount": 1,
+        },
+        {
+            "name": "R2",
+            "role": "Router",
+            "icon": "fa-route",
+            "status": "Reporting",
+            "lastEventRel": "Last event received 2 min ago",
+            "lastEventTs": ospf_full,
+            "note": "GNS3 MikroTik CHR transit router R2 (OSPF Area 0).",
+            "alertCount": 0,
+        },
+        {
+            "name": "FW1-pfSense",
+            "role": "Firewall",
+            "icon": "fa-shield-halved",
+            "status": "Reporting",
+            "lastEventRel": "Last event received 14 min ago",
+            "lastEventTs": scan_full,
+            "note": "GNS3 perimeter firewall FW1-pfSense (filterlog).",
+            "alertCount": 1,
+        },
+        {
+            "name": "SW1",
+            "role": "Switch",
+            "icon": "fa-network-wired",
+            "status": "Silent",
+            "lastEventRel": "No events received yet",
+            "lastEventTs": "Awaiting telemetry",
+            "note": "No alert in 15 min. This does not always mean the device is offline.",
+            "alertCount": 0,
+        },
+    ]
+    return alerts, devices
+
+
 upstream_adapter = UpstreamAdapter()
