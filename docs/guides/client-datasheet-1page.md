@@ -61,8 +61,8 @@ Toàn bộ giao diện điều hành NEM, API tác chiến `/api/v1/*` và bản
      uvicorn app.main:app --host 127.0.0.1 --port 8080 --proxy-headers --forwarded-allow-ips=127.0.0.1
      ```
 3. **Vận hành Hậu trường "1-Click" (trong `NetworkSec`):**
-   - Trước giờ trình diễn 15 phút: `./scripts/preflight_check.sh` (kiểm tra 7 chốt: migration `010`, Loki, Grafana, cổng `5514`, 8 IP GNS3, Telegram `getMe`, RAM/Swap).
-   - Tạo sự cố thật theo nhịp kịch bản từ máy hỗ trợ:
+   - Trước giờ trình diễn 15 phút: `./scripts/preflight_check.sh` (tùy chọn `--strict-gns3`; kiểm tra xanh/đỏ 7 chốt: migration `006` & `010`, Loki `/ready`, Grafana `/api/health`, cổng `5514` TCP/UDP + processor, 8 IP GNS3, Telegram `getMe`, RAM/Swap + cổng 1-Origin HTTPS).
+   - Tạo sự cố thật theo nhịp kịch bản từ máy hỗ trợ (`--mode syslog` mặc định hoặc `--mode lab` SSH/TCP trực tiếp lên GNS3):
      - `./scripts/trigger_incident.sh ospf-down`
      - `./scripts/trigger_incident.sh ospf-up`
      - `./scripts/trigger_incident.sh unauthorized-scan`
