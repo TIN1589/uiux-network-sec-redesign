@@ -115,3 +115,24 @@ def test_sensitive_and_generated_paths_are_gitignored() -> None:
     for entry in required_entries:
         assert entry in lines, f"Missing required .gitignore pattern: {entry}"
     assert "scratch" in lines or "scratch/" in lines, "Missing required .gitignore pattern: scratch/"
+
+
+def test_no_forbidden_soc_terminology_in_ui_and_runtime() -> None:
+    """Forbid SOC / soc.vnpt terminology across runtime code, templates, JS, index.html, and .env.example."""
+    forbidden_re = re.compile(r"(?:^|[^a-zA-Z])soc(?:[^a-zA-Z]|$)", re.IGNORECASE)
+    targets = [
+        ROOT / ".env.example",
+        ROOT / "index.html",
+        *(ROOT / "app").rglob("*.py"),
+        *(ROOT / "app").rglob("*.json"),
+        *(ROOT / "templates").rglob("*.html"),
+        *(ROOT / "static/js").rglob("*.js"),
+        *(ROOT / "static/js").rglob("*.mjs"),
+    ]
+    violations: list[str] = []
+    for path in targets:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            if forbidden_re.search(line):
+                violations.append(f"{path.relative_to(ROOT)}:{lineno}: {line.strip()[:80]}")
+    assert not violations, f"Forbidden SOC terminology detected: {violations}"

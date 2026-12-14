@@ -80,7 +80,7 @@
       <div class="kpi-header">{{ t('telegram.kpi.allowed_chats') }}</div>
       <div id="tg-kpi-chats" class="kpi-number">{{ status.allowed_chat_count }}</div>
       <div class="kpi-footer">
-        <span class="font-mono">{{ (status.allowed_chat_ids_masked | join(', ')) if status.allowed_chat_ids_masked else 'simulated-soc' }}</span> · {{ last_delivery_gmt7 or t('telegram.kpi.never_delivered') }}
+        <span class="font-mono">{{ (status.allowed_chat_ids_masked | join(', ')) if status.allowed_chat_ids_masked else 'simulated-nem' }}</span> · {{ last_delivery_gmt7 or t('telegram.kpi.never_delivered') }}
       </div>
     </div>
   </div>

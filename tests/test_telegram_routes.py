@@ -53,7 +53,7 @@ def isolated_telegram(monkeypatch: pytest.MonkeyPatch):
         env={
             "TELEGRAM_MODE": "simulated",
             "TELEGRAM_MIN_SEVERITY": "high",
-            "TELEGRAM_APP_URL": "https://soc.vnpt.local",
+            "TELEGRAM_APP_URL": "https://nem.vnpt.local",
         },
         transport=SimulatedTelegramTransport(),
     )
@@ -183,7 +183,7 @@ def test_rbac_and_csrf_enforced_across_telegram_control_plane(
     filtered_deliveries = client.get("/api/telegram/deliveries?limit=10&status=sent&alert_id=EVT-2610-099")
     assert filtered_deliveries.status_code == 200
     assert filtered_deliveries.json()["total"] == 1
-    assert filtered_deliveries.json()["items"][0]["chat_id_masked"] == "***-soc"
+    assert filtered_deliveries.json()["items"][0]["chat_id_masked"] == "***-nem"
 
     del_resp = client.delete(f"/api/telegram/mutes/{created_id}")
     assert del_resp.status_code == 200
@@ -224,9 +224,9 @@ def test_webhook_fail_closed_and_two_way_ack_without_outbound_echo(
         env={
             "TELEGRAM_MODE": "live",
             "TELEGRAM_BOT_TOKEN": "123456:SECRETTOKEN",
-            "TELEGRAM_WEBHOOK_SECRET": "soc-hook-secret-2026",
+            "TELEGRAM_WEBHOOK_SECRET": "nem-hook-secret-2026",
             "TELEGRAM_ALLOWED_CHAT_IDS": "-1001234567890",
-            "TELEGRAM_APP_URL": "https://soc.vnpt.local",
+            "TELEGRAM_APP_URL": "https://nem.vnpt.local",
         },
         transport=transport,
     )
@@ -259,7 +259,7 @@ def test_webhook_fail_closed_and_two_way_ack_without_outbound_echo(
     # Unlisted chat_id rejected even with valid webhook secret.
     unlisted = client.post(
         "/api/telegram/webhook",
-        headers={"X-Telegram-Bot-Api-Secret-Token": "soc-hook-secret-2026"},
+        headers={"X-Telegram-Bot-Api-Secret-Token": "nem-hook-secret-2026"},
         json={
             "callback_query": {
                 "id": "cq-bad",
@@ -276,7 +276,7 @@ def test_webhook_fail_closed_and_two_way_ack_without_outbound_echo(
     audit_before = len(app_main.AUDIT_LOGS)
     valid_ack = client.post(
         "/api/telegram/webhook",
-        headers={"X-Telegram-Bot-Api-Secret-Token": "soc-hook-secret-2026"},
+        headers={"X-Telegram-Bot-Api-Secret-Token": "nem-hook-secret-2026"},
         json={
             "callback_query": {
                 "id": "cq-good",
@@ -316,7 +316,7 @@ def test_web_ack_and_resolve_sync_to_telegram_and_deep_link_preserves_export(
     ack_resp = client.post(f"/api/alerts/{event_id}/ack")
     assert ack_resp.status_code == 200
     assert alert["state"] == "Acknowledged"
-    assert transport.messages[("simulated-soc", msg_id)]["edits"] == 1
+    assert transport.messages[("simulated-nem", msg_id)]["edits"] == 1
 
     # Web resolve syncs edit to tracked Telegram card.
     resolve_resp = client.post(
@@ -325,7 +325,7 @@ def test_web_ack_and_resolve_sync_to_telegram_and_deep_link_preserves_export(
     )
     assert resolve_resp.status_code == 200
     assert alert["state"] == "Resolved"
-    assert transport.messages[("simulated-soc", msg_id)]["edits"] == 2
+    assert transport.messages[("simulated-nem", msg_id)]["edits"] == 2
     sync_logs = [d for d in isolated_telegram.get_delivery_log(limit=20) if d["action"] == "sync_edit"]
     assert len(sync_logs) == 2
 

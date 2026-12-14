@@ -2912,16 +2912,16 @@
     "vi": "Đã gửi"
   },
   "telegram.subtitle": {
-    "en": "Bidirectional SOC alert notifications, rule mutes, and delivery audit trail (GMT+7).",
-    "vi": "Cảnh báo SOC hai chiều, tắt tiếng quy tắc và nhật ký gửi tin kiểm toán (GMT+7)."
+    "en": "Bidirectional NEM alert notifications, rule mutes, and delivery audit trail (GMT+7).",
+    "vi": "Cảnh báo NEM hai chiều, tắt tiếng quy tắc và nhật ký gửi tin kiểm toán (GMT+7)."
   },
   "telegram.test.message_label": {
     "en": "Test message (optional)",
     "vi": "Nội dung tin nhắn thử (tùy chọn)"
   },
   "telegram.test.message_placeholder": {
-    "en": "SOC connectivity check from Network Event Management",
-    "vi": "Kiểm tra kết nối SOC từ Network Event Management"
+    "en": "NEM connectivity check from Network Event Management",
+    "vi": "Kiểm tra kết nối NEM từ Network Event Management"
   },
   "telegram.test.send_btn": {
     "en": "Send test message",

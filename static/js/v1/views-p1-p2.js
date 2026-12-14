@@ -832,7 +832,7 @@ export async function renderTelegramView(root, ctx, opts = {}) {
       const maskedChats = Array.isArray(st.allowed_chat_ids_masked) ? st.allowed_chat_ids_masked : [];
       const chatsText = maskedChats.length > 0
         ? maskedChats.join(', ')
-        : (st.mode === 'simulated' ? 'simulated-soc' : translateConsole('console.common.none', null, 'None'));
+        : (st.mode === 'simulated' ? 'simulated-nem' : translateConsole('console.common.none', null, 'None'));
       const lastDeliveryText = st.last_delivery_at
         ? formatTimestamp(st.last_delivery_at)
         : translateConsole('telegram.kpi.never_delivered', null, 'No delivery yet');
@@ -975,7 +975,7 @@ export async function renderTelegramView(root, ctx, opts = {}) {
         id: 'v1-tg-test-message',
         type: 'text',
         className: 'nem-input',
-        placeholder: translateConsole('telegram.test.message_placeholder', null, 'SOC connectivity check from Network Event Management'),
+        placeholder: translateConsole('telegram.test.message_placeholder', null, 'NEM connectivity check from Network Event Management'),
         disabled: !canWrite,
       });
 
@@ -1201,7 +1201,7 @@ export async function renderTelegramView(root, ctx, opts = {}) {
     el('div', { className: 'v1-page-header' },
       el('div', {},
         el('h1', { className: 'v1-page-title', text: translateConsole('telegram.heading', null, 'Telegram ChatOps') }),
-        el('p', { className: 'v1-page-sub', text: translateConsole('telegram.subtitle', null, 'Bidirectional SOC alert notifications, rule mutes, and delivery audit trail (GMT+7).') }),
+        el('p', { className: 'v1-page-sub', text: translateConsole('telegram.subtitle', null, 'Bidirectional NEM alert notifications, rule mutes, and delivery audit trail (GMT+7).') }),
       ),
       el('button', {
         type: 'button',

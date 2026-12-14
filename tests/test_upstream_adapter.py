@@ -321,10 +321,10 @@ def test_fixture_profile_gns3_aligns_fallback_and_offline_views(
 
 
 def test_one_origin_https_webauthn_and_pwa_headers() -> None:
-    assert app_main._webauthn_rp_id("soc.vnpt-lab.local") == "soc.vnpt-lab.local"
+    assert app_main._webauthn_rp_id("nem.vnpt-lab.local") == "nem.vnpt-lab.local"
     assert app_main._webauthn_origins(
-        "https://soc.vnpt-lab.local", "soc.vnpt-lab.local"
-    ) == ("https://soc.vnpt-lab.local",)
+        "https://nem.vnpt-lab.local", "nem.vnpt-lab.local"
+    ) == ("https://nem.vnpt-lab.local",)
 
     with pytest.raises(RuntimeError):
         app_main._webauthn_origins("http://192.168.1.50:8080", "192.168.1.50")

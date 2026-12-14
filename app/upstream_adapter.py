@@ -582,7 +582,7 @@ class UpstreamAdapter:
         """Forward alert acknowledge to NetworkSec PostgreSQL API when upstream is active."""
         if not self.is_enabled() or not _HEX64_RE.fullmatch(event_id):
             return False
-        payload = {"note": (note or f"Acknowledged by {actor} via redesign SOC UI")[:1000]}
+        payload = {"note": (note or f"Acknowledged by {actor} via Network Event Management UI")[:1000]}
         try:
             self._request_json(f"/alerts/{event_id}/acknowledge", method="POST", payload=payload)
             with self._lock:

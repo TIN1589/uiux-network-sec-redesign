@@ -253,7 +253,7 @@ def test_bidirectional_sync_loop_prevention_and_unauthorized_chat_rejection() ->
             "TELEGRAM_MODE": "live",
             "TELEGRAM_BOT_TOKEN": "123:TOKEN",
             "TELEGRAM_ALLOWED_CHAT_IDS": "-1001234567890",
-            "TELEGRAM_APP_URL": "https://soc.vnpt.local",
+            "TELEGRAM_APP_URL": "https://nem.vnpt.local",
         },
         transport=transport,
     )
@@ -289,7 +289,7 @@ def test_bidirectional_sync_loop_prevention_and_unauthorized_chat_rejection() ->
     )
     fail_closed_res = asyncio.run(
         empty_allowlist_svc.handle_inbound_update(
-            {"message": {"chat": {"id": "simulated-soc"}, "text": "/status"}},
+            {"message": {"chat": {"id": "simulated-nem"}, "text": "/status"}},
             state_callbacks={},
         )
     )
@@ -310,7 +310,7 @@ def test_bidirectional_sync_loop_prevention_and_unauthorized_chat_rejection() ->
             {
                 "callback_query": {
                     "id": "cq-1",
-                    "from": {"username": "soc_lead"},
+                    "from": {"username": "nem_lead"},
                     "message": {"chat": {"id": "-1001234567890"}, "message_id": msg_id},
                     "data": "a:EVT-SYNC-1",
                 }
@@ -319,7 +319,7 @@ def test_bidirectional_sync_loop_prevention_and_unauthorized_chat_rejection() ->
         )
     )
     assert tg_ack["ok"] is True
-    assert ack_calls == [("EVT-SYNC-1", "soc_lead", "telegram")]
+    assert ack_calls == [("EVT-SYNC-1", "nem_lead", "telegram")]
     edited_card = transport.messages[("-1001234567890", msg_id)]
     assert edited_card["edits"] == 1
     assert all(
@@ -329,7 +329,7 @@ def test_bidirectional_sync_loop_prevention_and_unauthorized_chat_rejection() ->
 
     # Ping-pong prevention: sync_alert_update with source="telegram" must no-op.
     loop_guard = asyncio.run(
-        svc.sync_alert_update(event, action="acknowledge", actor="soc_lead", source="telegram")
+        svc.sync_alert_update(event, action="acknowledge", actor="nem_lead", source="telegram")
     )
     assert loop_guard["skipped"] is True
     assert loop_guard["reason"] == "source_telegram"
@@ -370,7 +370,7 @@ def test_callback_data_64_utf8_byte_limit_and_test_send_boundaries() -> None:
                     "id": "cq-long",
                     "from": {"username": "tester"},
                     "message": {
-                        "chat": {"id": "simulated-soc"},
+                        "chat": {"id": "simulated-nem"},
                         "message_id": transport.sent_history[0]["message_id"],
                     },
                     "data": ack_cb_data,
@@ -430,7 +430,7 @@ def test_inbound_commands_and_mute_callback() -> None:
 
     status_res = asyncio.run(
         svc.handle_inbound_update(
-            {"message": {"chat": {"id": "simulated-soc"}, "text": "/status@MyBot"}},
+            {"message": {"chat": {"id": "simulated-nem"}, "text": "/status@MyBot"}},
             state_callbacks=callbacks,
         )
     )
@@ -438,7 +438,7 @@ def test_inbound_commands_and_mute_callback() -> None:
 
     last_res = asyncio.run(
         svc.handle_inbound_update(
-            {"message": {"chat": {"id": "simulated-soc"}, "text": "/last"}},
+            {"message": {"chat": {"id": "simulated-nem"}, "text": "/last"}},
             state_callbacks=callbacks,
         )
     )
@@ -447,7 +447,7 @@ def test_inbound_commands_and_mute_callback() -> None:
 
     mute_cmd = asyncio.run(
         svc.handle_inbound_update(
-            {"message": {"chat": {"id": "simulated-soc"}, "text": "/mute 100999 15"}},
+            {"message": {"chat": {"id": "simulated-nem"}, "text": "/mute 100999 15"}},
             state_callbacks=callbacks,
         )
     )
@@ -460,7 +460,7 @@ def test_inbound_commands_and_mute_callback() -> None:
                 "callback_query": {
                     "id": "cq-mute",
                     "from": {"username": "ops"},
-                    "message": {"chat": {"id": "simulated-soc"}, "message_id": 1},
+                    "message": {"chat": {"id": "simulated-nem"}, "message_id": 1},
                     "data": "m:EVT-CMD-1",
                 }
             },
@@ -472,12 +472,12 @@ def test_inbound_commands_and_mute_callback() -> None:
 
     ack_cmd = asyncio.run(
         svc.handle_inbound_update(
-            {"message": {"chat": {"id": "simulated-soc"}, "text": "/ack EVT-CMD-1"}},
+            {"message": {"chat": {"id": "simulated-nem"}, "text": "/ack EVT-CMD-1"}},
             state_callbacks=callbacks,
         )
     )
     assert ack_cmd["ok"] is True
-    assert transport.messages[("simulated-soc", 1)]["edits"] == 1
+    assert transport.messages[("simulated-nem", 1)]["edits"] == 1
 
 
 def test_windows_tzdata_missing_fallback_for_asia_ho_chi_minh() -> None:

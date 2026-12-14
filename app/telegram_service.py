@@ -39,7 +39,7 @@ MIN_MUTE_MINUTES = 1
 MAX_MUTE_MINUTES = 10080
 DELIVERY_LOG_MAXLEN = 200
 DEDUP_COOLDOWN_SECONDS = 900
-SIMULATED_CHAT_ID = "simulated-soc"
+SIMULATED_CHAT_ID = "simulated-nem"
 MAX_CALLBACK_DATA_BYTES = 64
 
 _BOT_TOKEN_PATTERN = re.compile(r"bot\d+:[^\s/\"'?]+", re.IGNORECASE)
@@ -418,7 +418,7 @@ class TelegramService:
         if env_bot_username:
             self._bot_username: str | None = env_bot_username
         elif self._mode == "simulated":
-            self._bot_username = "simulated_soc_bot"
+            self._bot_username = "simulated_nem_bot"
         else:
             self._bot_username = None
 
@@ -1305,7 +1305,7 @@ class TelegramService:
             summary = cb.get_status_summary() if cb.get_status_summary is not None else {}
             status_snap = self.get_status()
             reply = (
-                "<b>SOC Bot Status</b>\n"
+                "<b>NEM Bot Status</b>\n"
                 f"Mode: <code>{html.escape(status_snap['mode'])}</code>\n"
                 f"Min severity: <code>{html.escape(status_snap['min_severity'])}</code>\n"
                 f"Active mutes: {status_snap['stats']['active_mutes']}"
