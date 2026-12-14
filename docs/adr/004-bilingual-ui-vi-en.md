@@ -6,7 +6,7 @@
 
 ## Bối cảnh
 
-Theo đặc tả đóng băng tại [`../specs/ui-design-system.md`](../specs/ui-design-system.md) (Mục 1 và Mục 6), ngôn ngữ giao diện baseline của Network Event Management là tiếng Anh, trong khi ghi chú do analyst nhập có thể là tiếng Việt. Trong thực tế triển khai cho bối cảnh demo VNPT N4.2, bảo vệ đồ án và vận hành SOC nội bộ, người dùng cần chuyển đổi linh hoạt giữa tiếng Anh (`en`) và tiếng Việt (`vi`) ngay trên giao diện mà không làm phá vỡ bộ test baseline, không thêm dependency nặng bên ngoài và không ảnh hưởng tới hợp đồng API/HTMX hay cơ chế lưu token trên RAM của `/console`.
+Theo đặc tả đóng băng tại [`../specs/ui-design-system.md`](../specs/ui-design-system.md) (Mục 1 và Mục 6), ngôn ngữ giao diện baseline của Network Event Management là tiếng Anh, trong khi ghi chú do analyst nhập có thể là tiếng Việt. Trong thực tế triển khai cho bối cảnh demo VNPT N4.2, bảo vệ đồ án và vận hành quản lý sự kiện mạng nội bộ, người dùng cần chuyển đổi linh hoạt giữa tiếng Anh (`en`) và tiếng Việt (`vi`) ngay trên giao diện mà không làm phá vỡ bộ test baseline, không thêm dependency nặng bên ngoài và không ảnh hưởng tới hợp đồng API/HTMX hay cơ chế lưu token trên RAM của `/console`.
 
 Vì `docs/specs/ui-design-system.md` là Frozen Baseline, mọi mở rộng về ngôn ngữ hiển thị được ghi nhận chính thức tại ADR này thay vì chỉnh sửa trực tiếp đặc tả gốc.
 
@@ -32,7 +32,7 @@ Vì `docs/specs/ui-design-system.md` là Frozen Baseline, mọi mở rộng về
 
    | Nhóm nội dung | Quy tắc xử lý |
    |---|---|
-   | **Thuật ngữ giữ nguyên tiếng Anh** | Tên và ID MITRE ATT&CK (Tactic/Technique), `Critical`/`High`/`Medium`/`Low`, `SIEM`, `SOC`, `IP`, `Syslog`, `Firewall`, `Router`, `Switch`, `Passkey`, `JWT`, `RBAC`, `CSV`, `GMT+7`, tên thiết bị và hostname, tên cảnh báo và payload log trong dữ liệu mẫu (`app/ui/mock_feed.py`, `app/ui/topology.py`), ghi chú do người dùng nhập. |
+   | **Thuật ngữ giữ nguyên tiếng Anh** | Tên và ID MITRE ATT&CK (Tactic/Technique), `Critical`/`High`/`Medium`/`Low`, `SIEM`, `NEM`, `IP`, `Syslog`, `Firewall`, `Router`, `Switch`, `Passkey`, `JWT`, `RBAC`, `CSV`, `GMT+7`, tên thiết bị và hostname, tên cảnh báo và payload log trong dữ liệu mẫu (`app/ui/mock_feed.py`, `app/ui/topology.py`), ghi chú do người dùng nhập. |
    | **Thành phần giao diện được dịch** | Điều hướng, tiêu đề, nhãn nút, bộ lọc, trạng thái workflow, nhãn KPI, tooltip, `aria-label`, placeholder, empty state, toast và thông báo lỗi hiển thị cho người dùng. |
    | **Hợp đồng dữ liệu & DOM** | Chỉ đổi phần hiển thị. Giữ nguyên `value` của form, query param, `id`, thuộc tính `hx-*`, class trạng thái và giá trị enum gửi lên server. |
    | **Thời gian & định dạng số** | Lưu timestamp ở UTC, hiển thị `Asia/Ho_Chi_Minh` (`GMT+7`) như hiện tại; định dạng số và ngày theo `vi-VN` hoặc `en-US` tùy ngôn ngữ đang chọn. |

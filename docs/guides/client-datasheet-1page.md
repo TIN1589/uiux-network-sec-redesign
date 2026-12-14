@@ -4,14 +4,14 @@ Tài liệu tóm tắt một trang phục vụ đánh giá kỹ thuật và chuy
 
 ---
 
-## 1. Kiến trúc Hợp nhất 1-Origin (`https://soc.vnpt-lab.local`)
+## 1. Kiến trúc Hợp nhất 1-Origin (`https://nem.vnpt-lab.local`)
 
-Toàn bộ giao diện điều hành SOC, API tác chiến `/api/v1/*` và bảng quan sát Grafana được gom về một tên miền HTTPS nội bộ duy nhất (`mkcert` + Caddy hoặc Nginx), mở khóa cookies `Secure`, WebAuthn Passkey (FIDO2) và cài đặt PWA qua mạng LAN:
+Toàn bộ giao diện điều hành NEM, API tác chiến `/api/v1/*` và bảng quan sát Grafana được gom về một tên miền HTTPS nội bộ duy nhất (`mkcert` + Caddy hoặc Nginx), mở khóa cookies `Secure`, WebAuthn Passkey (FIDO2) và cài đặt PWA qua mạng LAN:
 
 ```text
-  Laptop / Mobile SOC (LAN)
+  Laptop / Mobile Operator (LAN)
             |
-            |  HTTPS :443  (https://soc.vnpt-lab.local, TLS mkcert)
+            |  HTTPS :443  (https://nem.vnpt-lab.local, TLS mkcert)
             v
      Caddy / Nginx Reverse Proxy (1-Origin)
        ├── /*          -> redesign UI (:8080, FastAPI + HTMX + PWA + Passkey)
@@ -24,7 +24,7 @@ Toàn bộ giao diện điều hành SOC, API tác chiến `/api/v1/*` và bản
 
 | Thành phần | Vai trò chính | Cơ chế đồng bộ & dự phòng |
 | :--- | :--- | :--- |
-| `redesign` (`:8080`) | Giao diện SOC (Overview, Alerts, Devices, Scenarios, Telegram, `/console`) | Khi bật `UPSTREAM_API_URL`, lấy trực tiếp sự cố/thiết bị thật từ PostgreSQL/Loki qua `/api/v1`; tự động fallback cục bộ nếu mất kết nối |
+| `redesign` (`:8080`) | Giao diện Network Event Management (Overview, Alerts, Devices, Scenarios, Telegram, `/console`) | Khi bật `UPSTREAM_API_URL`, lấy trực tiếp sự cố/thiết bị thật từ PostgreSQL/Loki qua `/api/v1`; tự động fallback cục bộ nếu mất kết nối |
 | `NetworkSec` (`:8000` + `processor`) | Thu thập Syslog RFC 5424/RouterOS/pfSense, tương quan OSPF dual-CHR & rule YAML | Lưu raw spool bất biến (`syslog-raw`), ghi Loki trước PostgreSQL, dedup theo `event_id` |
 | `Telegram ChatOps` | Cảnh báo tức thời & ACK/Mute hai chiều Web <-> Telegram | Chống lặp ping-pong (`source='operator'` vs `'telegram'`), allowlist `ALLOWED_CHAT_IDS`, redact token |
 
@@ -49,14 +49,14 @@ Toàn bộ giao diện điều hành SOC, API tác chiến `/api/v1/*` và bản
    ```bash
    ./infra/caddy/setup_mkcert_ubuntu.sh <UBUNTU_LAN_IP>
    ```
-   Sao chép `rootCA.pem` (từ `mkcert -CAROOT`) sang laptop thuyết trình và điện thoại, cài vào Trusted Root CA và trỏ `<UBUNTU_LAN_IP> soc.vnpt-lab.local` trong file `hosts`.
+   Sao chép `rootCA.crt` sang laptop thuyết trình và điện thoại, cài vào Trusted Root CA và trỏ `<UBUNTU_LAN_IP> nem.vnpt-lab.local` trong file `hosts`.
 2. **Khởi chạy Stack 1-Origin & Cầu nối Dữ liệu Thật:**
    - Phía `NetworkSec`: sao chép `infra/caddy/ubuntu-1origin.env.example` thành `.env`, điền mật khẩu/secret, chạy:
      ```bash
      docker compose -f compose.yaml -f compose.1origin.yaml --env-file .env up -d --build --wait
      sudo caddy run --config infra/caddy/Caddyfile
      ```
-   - Phía `redesign`: cấu hình `.env` theo khối `Ubuntu 1-Origin HTTPS profile` trong `.env.example` (`AUTH_COOKIE_SECURE=true`, `WEBAUTHN_RP_ID=soc.vnpt-lab.local`, `WEBAUTHN_ORIGINS=https://soc.vnpt-lab.local`, `UPSTREAM_API_URL=http://127.0.0.1:8000/api/v1`, `UPSTREAM_API_TOKEN=<cùng API_BEARER_TOKEN>`), rồi chạy:
+   - Phía `redesign`: cấu hình `.env` theo khối `Ubuntu 1-Origin HTTPS profile` trong `.env.example` (`AUTH_COOKIE_SECURE=true`, `WEBAUTHN_RP_ID=nem.vnpt-lab.local`, `WEBAUTHN_ORIGINS=https://nem.vnpt-lab.local`, `UPSTREAM_API_URL=http://127.0.0.1:8000/api/v1`, `UPSTREAM_API_TOKEN=<cùng API_BEARER_TOKEN>`), rồi chạy:
      ```bash
      uvicorn app.main:app --host 127.0.0.1 --port 8080 --proxy-headers --forwarded-allow-ips=127.0.0.1
      ```

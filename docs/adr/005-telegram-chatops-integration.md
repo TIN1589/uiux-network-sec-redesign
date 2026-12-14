@@ -6,7 +6,7 @@
 
 ## Bối cảnh
 
-Trong quy trình tác chiến SOC theo [`../specs/siem-dashboard-standards.md`](../specs/siem-dashboard-standards.md), analyst cần nhận cảnh báo mức độ cao ngay qua kênh Telegram và có thể phản hồi nhanh (tiếp nhận, tạm hoãn/mute, mở điều tra) hoặc điều hướng thẳng về màn hình chi tiết cảnh báo trên web. Vì kiến trúc của ứng dụng hỗ trợ song song hai chế độ vận hành (`APP_MODE=legacy` HTMX cục bộ và `APP_MODE=api_v1` / `/console` đấu nối với backend `NetworkSec` theo [`003-api-v1-console-integration.md`](003-api-v1-console-integration.md)) cùng bản xem trước tĩnh `index.html`, tích hợp Telegram ChatOps phải đáp ứng đồng thời:
+Trong quy trình vận hành NEM theo [`../specs/siem-dashboard-standards.md`](../specs/siem-dashboard-standards.md), analyst cần nhận cảnh báo mức độ cao ngay qua kênh Telegram và có thể phản hồi nhanh (tiếp nhận, tạm hoãn/mute, mở điều tra) hoặc điều hướng thẳng về màn hình chi tiết cảnh báo trên web. Vì kiến trúc của ứng dụng hỗ trợ song song hai chế độ vận hành (`APP_MODE=legacy` HTMX cục bộ và `APP_MODE=api_v1` / `/console` đấu nối với backend `NetworkSec` theo [`003-api-v1-console-integration.md`](003-api-v1-console-integration.md)) cùng bản xem trước tĩnh `index.html`, tích hợp Telegram ChatOps phải đáp ứng đồng thời:
 
 1. Hoạt động an toàn mặc định ở chế độ mô phỏng (`TELEGRAM_MODE=simulated`) mà không cần token thật và không phát sinh kết nối mạng ra ngoài trong môi trường dev/test.
 2. Không rò rỉ bí mật (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`), giữ nguyên mô hình Bearer JWT chỉ trên RAM tại `/console`, và fail-closed ở mọi ranh giới xác thực/CSRF/RBAC/webhook.
