@@ -3319,11 +3319,15 @@ async def notify_alert_to_telegram(
     """Manually push a specific alert card to Telegram."""
     session = _require_role(session_id, "tier2")
     _require_csrf(request, session_id)
-    alert = next((a for a in alerts_store if a["eventId"] == event_id), None)
+    alert = _find_alert_by_id(event_id)
     if not alert:
         raise HTTPException(status_code=404, detail="Alert not found")
 
-    result = await telegram_service.notify_alert(alert, manual=True, actor=session["username"])
+    upstream_result = await asyncio.to_thread(upstream_adapter.push_telegram_notify, event_id)
+    if upstream_result is not None:
+        result = upstream_result
+    else:
+        result = await telegram_service.notify_alert(alert, manual=True, actor=session["username"])
     log_audit(
         action="TELEGRAM_MANUAL_NOTIFY",
         username=session["username"],

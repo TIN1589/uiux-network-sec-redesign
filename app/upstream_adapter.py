@@ -256,10 +256,12 @@ class UpstreamAdapter:
         *,
         method: str = "GET",
         payload: dict[str, Any] | None = None,
+        timeout: float | None = None,
     ) -> Any:
         base = self.base_url()
         if not base:
             raise RuntimeError("UPSTREAM_API_URL is not configured")
+        req_timeout = self._timeout() if timeout is None else timeout
         token = self._obtain_token(base)
         for attempt in range(2):
             headers = {"Accept": "application/json"}
@@ -271,7 +273,7 @@ class UpstreamAdapter:
                 data = json.dumps(payload).encode("utf-8")
             req = urllib.request.Request(f"{base}{path}", data=data, method=method, headers=headers)
             try:
-                with urllib.request.urlopen(req, timeout=self._timeout()) as resp:
+                with urllib.request.urlopen(req, timeout=req_timeout) as resp:
                     raw = resp.read().decode("utf-8")
                     return json.loads(raw) if raw else {}
             except urllib.error.HTTPError as exc:
@@ -630,6 +632,34 @@ class UpstreamAdapter:
         except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
             logger.warning("Upstream status update failed for %s: %s", event_id, self._redact(str(exc)))
             return False
+
+    def push_telegram_notify(self, event_id: str) -> dict[str, Any] | None:
+        """Forward manual Telegram alert notification to NetworkSec control plane when upstream is active."""
+        if not self.is_enabled() or not _HEX64_RE.fullmatch(event_id):
+            return None
+        try:
+            # Why >=8s timeout: NetworkSec calls api.telegram.org synchronously before returning 200.
+            resp = self._request_json(
+                f"/telegram/alerts/{event_id}/notify",
+                method="POST",
+                payload={},
+                timeout=max(self._timeout(), 8.0),
+            )
+            raw_deliveries = resp.get("deliveries") if isinstance(resp, dict) else []
+            deliveries = [d for d in (raw_deliveries or []) if isinstance(d, dict)]
+            sent = any(d.get("status") == "sent" for d in deliveries)
+            return {
+                "alert_id": str(resp.get("alert_id") or event_id) if isinstance(resp, dict) else event_id,
+                "sent": sent,
+                "deliveries": deliveries,
+            }
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+            logger.warning("Upstream Telegram notify failed for %s: %s", event_id, self._redact(str(exc)))
+            return {
+                "alert_id": event_id,
+                "sent": False,
+                "deliveries": [],
+            }
 
 
 def build_gns3_fallback_fixtures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
